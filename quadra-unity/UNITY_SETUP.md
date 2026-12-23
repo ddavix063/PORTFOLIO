@@ -9,7 +9,7 @@ Este guia transforma os scripts do repositório em uma primeira cena jogável. *
 - Instalar o pacote **TextMeshPro** pelo Package Manager (Window > Package Manager).
 - Para gerar um aplicativo iOS, é necessário o módulo **iOS Build Support** e um Mac com Xcode. O Unity Editor pode ser usado em outros sistemas para desenvolver e testar no computador.
 
-Crie um projeto chamado `QUADRA` usando o template **3D (URP)**. Copie `Assets/Scripts` e `Packages/manifest.json` deste repositório para as pastas equivalentes do projeto. Deixe o Unity Package Manager resolver as dependências e aguarde a compilação inicial. O `.gitignore` incluído evita versionar pastas geradas pelo Editor.
+Crie um projeto chamado `QUADRA` usando o template **3D (URP)**. Copie as pastas `Assets/Scripts`, `Assets/Editor` e o arquivo `Packages/manifest.json` deste repositório para as pastas equivalentes do projeto. Deixe o Unity Package Manager resolver as dependências e aguarde a compilação inicial. O `.gitignore` incluído evita versionar pastas geradas pelo Editor.\n\n### Gerar a primeira versão automaticamente\n\nDepois que os scripts compilarem, abra **Tools > QUADRA > Generate Prototype** e confirme. A ferramenta cria materiais provisórios, a cena `MainMenu`, a arena `Arena_01`, seis jogadores cápsula, bola, gols, câmera, HUD, joystick, botões, troca de jogador e referências básicas. As duas cenas são adicionadas a Build Settings. Abra `Assets/Scenes/MainMenu.unity` e pressione Play.\n\nEssa ferramenta gera uma *graybox* funcional para acelerar a montagem — não modelos finais, animações, arte profissional ou uma build validada. Se houver erro no Console, corrija-o antes de avançar. Os passos abaixo explicam a estrutura e permitem revisar/ajustar a cena gerada; não é necessário recriar manualmente os objetos que o gerador já criou.
 
 ## 2. Cena inicial
 
@@ -146,6 +146,6 @@ Faça os testes nesta ordem:
 
 ## Estado técnico conhecido
 
-O repositório contém scripts C#, manifesto de pacotes e documentação, mas não contém cenas Unity, prefabs, modelos 3D finais, animações, áudio ou arte final. O menu e a troca de jogador têm controladores de código, mas precisam ser montados e conectados no Editor. Seleção de equipes/formações com aplicação de atributos, tática avançada, multiplayer e testes de compilação/dispositivo continuam pendentes. A IA atual é uma base simples.
+O repositório contém scripts C#, manifesto de pacotes, uma ferramenta Editor que gera duas cenas de protótipo e documentação. As cenas geradas ainda precisam ser criadas dentro do Unity Editor e validadas; o repositório não contém cenas `.unity` pré-geradas, prefabs finais, modelos 3D profissionais, animações ou áudio. Seleção de equipes/formações com aplicação de atributos, tática avançada, multiplayer e testes de compilação/dispositivo continuam pendentes. A IA atual é uma base simples.
 
 Não publique nem distribua uma build antes de cumprir a lista de testes.
