@@ -13,6 +13,8 @@ Partidas rápidas de futebol de rua com equipes fictícias, arenas compactas, co
 O repositório já contém:
 - movimentação do atleta, joystick virtual e troca do jogador controlado;
 - posse, domínio, passe, chute e desarme da bola;
+- condução com pequenos toques laterais alternados, distância ajustada à velocidade do atleta e acompanhamento físico da bola;
+- raio real de domínio ajustado pelo atributo de controle da equipe;
 - IA coordenada inicial: um atleta pressiona a bola e os demais procuram linhas de apoio;
 - placar, cronômetro, gols e reinício da partida;
 - câmera de acompanhamento;
