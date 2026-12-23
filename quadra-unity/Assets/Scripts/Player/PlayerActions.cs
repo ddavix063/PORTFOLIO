@@ -86,8 +86,8 @@ namespace Quadra
         {
             EndContain();
             EndShield();
-            EndSprint();
             if (!CanPlayBall()) return;
+            motor.EndSprintWithCarry();
             Vector3 direction = motor.HasMoveInput ? motor.MoveDirection : transform.forward;
             ShootInDirection(direction, finesse);
         }
@@ -96,8 +96,8 @@ namespace Quadra
         {
             EndContain();
             EndShield();
-            EndSprint();
             if (!CanPlayBall()) { CancelShotCharge(); return; }
+            motor.EndSprintWithCarry();
             Vector3 direction = motor.HasMoveInput ? motor.MoveDirection : transform.forward;
             float chargeMultiplier = Mathf.Lerp(0.78f, 1.2f, Mathf.Clamp01(charge01));
             ShootInDirection(direction, finesse, chargeMultiplier);
@@ -136,8 +136,8 @@ namespace Quadra
         {
             EndContain();
             EndShield();
-            EndSprint();
             if (!CanPlayBall()) return;
+            motor.EndSprintWithCarry();
             Vector3 direction = target - transform.position;
             direction.y = Mathf.Clamp(direction.y, 0f, 0.25f);
             ShootInDirection(direction);
