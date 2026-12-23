@@ -57,6 +57,12 @@ namespace Quadra
                 if (player) player.SetGamepadInput(Vector2.zero);
         }
 
+        public void SetSecondManPress(bool active)
+        {
+            TeamAIController coordinator = GetComponent<TeamAIController>();
+            if (coordinator) coordinator.SetSecondManPress(active);
+        }
+
         private void Start()
         {
             if (players == null || players.Length == 0)
