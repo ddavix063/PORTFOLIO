@@ -147,8 +147,10 @@ namespace Quadra
             owner = null;
             body.velocity = Vector3.zero;
             body.angularVelocity = Vector3.zero;
-            transform.position = kickoffPoint ? kickoffPoint.position : Vector3.up * 0.25f;
-            transform.rotation = Quaternion.identity;
+            // Move the interpolated Rigidbody directly so its physics pose and
+            // rendered Transform cannot drift apart during kickoff/reset.
+            body.position = kickoffPoint ? kickoffPoint.position : Vector3.up * 0.25f;
+            body.rotation = Quaternion.identity;
             dribblePhase = 0f;
             lastFeintOwner = null;
             lastFeintAt = -10f;
