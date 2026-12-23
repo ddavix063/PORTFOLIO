@@ -351,3 +351,12 @@ Durante a condução, o controlador compara a direção atual com a anterior. Mu
 ## Recuperação defensiva após fintas
 
 Quando um defensor próximo identifica uma finta recente do portador, ele não congela mais completamente. A IA calcula uma direção de recuperação combinando o lado oposto ao corte e o afastamento do atacante, para tentar contornar a finta e voltar à disputa. É uma reação heurística local, não previsão avançada nem pathfinding.
+
+
+## Proteção física, contato e transição para finalização
+
+A resistência da proteção de bola agora considera o ângulo de aproximação do adversário em relação à frente do atleta. A disputa fica mais difícil quando o defensor precisa atravessar a postura protegida, sem tornar o portador invulnerável.
+
+O deslocamento por contato e o stagger usam uma resistência angular compartilhada: a postura de proteção reduz mais o impacto recebido pela frente e menos o impacto lateral/traseiro. O CharacterController continua resolvendo colisões com a geometria da arena.
+
+Na finalização após sprint, o estado de corrida é encerrado para a animação e para o consumo de stamina, mas o movimento conserva um pequeno impulso por uma janela curta. Isso suaviza a passagem entre condução acelerada e chute, sem manter o sprint ativo durante o gesto.
