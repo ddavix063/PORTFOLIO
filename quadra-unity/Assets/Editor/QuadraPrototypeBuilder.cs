@@ -293,7 +293,7 @@ namespace Quadra.EditorTools
             cameraObject.transform.position = new Vector3(0f, 9f, -8f);
 
             Canvas canvas = CreateCanvas();
-            Transform uiRoot = uiRoot.Find("SafeAreaRoot");
+            Transform uiRoot = canvas.transform.Find("SafeAreaRoot");
             TMP_Text homeScore = CreateText(uiRoot, "HomeScore", "0", new Vector2(0.38f, 0.92f), new Vector2(0.08f, 0.08f), 34);
             TMP_Text awayScore = CreateText(uiRoot, "AwayScore", "0", new Vector2(0.54f, 0.92f), new Vector2(0.08f, 0.08f), 34);
             TMP_Text clock = CreateText(uiRoot, "Clock", "03:00", new Vector2(0.5f, 0.98f), new Vector2(0.08f, 0.07f), 25);
@@ -678,7 +678,7 @@ namespace Quadra.EditorTools
             Scene scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
             CreateLight();
             Canvas canvas = CreateCanvas();
-            Transform uiRoot = uiRoot.Find("SafeAreaRoot");
+            Transform uiRoot = canvas.transform.Find("SafeAreaRoot");
             CreateText(uiRoot, "Title", "QUADRA", new Vector2(0.5f, 0.72f), new Vector2(0.4f, 0.12f), 76f);
             CreateText(uiRoot, "Subtitle", "FUTEBOL DE RUA", new Vector2(0.5f, 0.63f), new Vector2(0.3f, 0.08f), 28f);
 
