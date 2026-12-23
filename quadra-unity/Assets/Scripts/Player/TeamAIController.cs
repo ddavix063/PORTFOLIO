@@ -68,6 +68,30 @@ namespace Quadra
         private bool previousTeamHadPossession;
         private static readonly float[] SupportLanes = { -1f, 0f, 1f };
 
+        public void ResetForKickoff()
+        {
+            nextDecisionTime = Time.time;
+            automaticOutletUntil = 0f;
+            automaticOutletIndex = -1;
+            automaticOutletCarrier = null;
+            secondManPressRequested = false;
+            attackingRunUntil = 0f;
+            defensiveTransitionUntil = 0f;
+            counterAttackUntil = 0f;
+            counterAttackRunnerIndex = -1;
+            counterAttackCarrier = null;
+            previousTeamHadPossession = false;
+
+            if (players == null) return;
+            for (int i = 0; i < players.Length; i++)
+            {
+                PlayerMotor player = players[i];
+                if (!player) continue;
+                SimpleFootballAI ai = player.GetComponent<SimpleFootballAI>();
+                if (ai) ai.ResetForKickoff();
+            }
+        }
+
         public void TriggerAttackingRun()
         {
             attackingRunUntil = Time.time + 1.45f;
