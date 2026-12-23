@@ -84,7 +84,7 @@ namespace Quadra
                 else teamController.CyclePlayer();
             }
 
-            // RB is a finesse modifier in attack and a physical challenge in defence.
+            // RB modifies finesse shots in attack and starts second-man pressure in defence.
             if (Input.GetKeyDown(KeyCode.JoystickButton5))
             {
                 finesseHeld = hasBall;
