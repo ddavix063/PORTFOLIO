@@ -13,6 +13,7 @@ namespace Quadra
         [SerializeField] private float tackleDistance = 1.5f;
         [SerializeField] private float tackleCooldown = 0.7f;
         private float nextTackleTime;
+        public bool IsShielding { get; private set; }
 
         private void Awake()
         {
@@ -22,12 +23,14 @@ namespace Quadra
         private void Update()
         {
             if (!ball || !motor) return;
+            if (ball.Owner != motor && IsShielding) EndShield();
             if (Vector3.Distance(transform.position, ball.transform.position) <= controlDistance * controlMultiplier)
                 ball.TryClaim(motor, controlDistance * controlMultiplier);
         }
 
         public void Pass()
         {
+            EndShield();
             if (!CanPlayBall()) return;
             Vector3 direction = motor.HasMoveInput ? motor.MoveDirection : transform.forward;
             ball.Kick(motor, direction, false, shootingMultiplier);
@@ -37,6 +40,7 @@ namespace Quadra
 
         public void PassAt(Vector3 target)
         {
+            EndShield();
             if (!CanPlayBall()) return;
             Vector3 direction = target - transform.position;
             direction.y = 0f;
@@ -47,6 +51,7 @@ namespace Quadra
 
         public void Shoot()
         {
+            EndShield();
             if (!CanPlayBall()) return;
             Vector3 direction = motor.HasMoveInput ? motor.MoveDirection : transform.forward;
             ShootInDirection(direction);
@@ -54,6 +59,7 @@ namespace Quadra
 
         public void ShootAt(Vector3 target)
         {
+            EndShield();
             if (!CanPlayBall()) return;
             Vector3 direction = target - transform.position;
             direction.y = Mathf.Clamp(direction.y, 0f, 0.25f);
@@ -76,6 +82,7 @@ namespace Quadra
 
         public bool Tackle()
         {
+            EndShield();
             if (!ball || !motor || Time.time < nextTackleTime) return false;
             nextTackleTime = Time.time + tackleCooldown;
             bool wonBall = ball.TrySteal(motor, tackleDistance);
@@ -85,6 +92,19 @@ namespace Quadra
                 if (visualAnimator) visualAnimator.PlayTackle();
             }
             return wonBall;
+        }
+
+        public void BeginShield()
+        {
+            if (!ball || !motor || ball.Owner != motor) return;
+            IsShielding = true;
+            motor.SetShielding(true);
+        }
+
+        public void EndShield()
+        {
+            IsShielding = false;
+            if (motor) motor.SetShielding(false);
         }
 
         private bool CanPlayBall()
