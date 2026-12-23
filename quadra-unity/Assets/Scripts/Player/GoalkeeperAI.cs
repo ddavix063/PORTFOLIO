@@ -69,8 +69,6 @@ namespace Quadra
                 body.position, targetPosition, movementSpeed * Time.fixedDeltaTime);
             body.MovePosition(nextPosition);
 
-            Vector3 facing = protectsNegativeZ ? Vector3.forward : Vector3.back;
-            body.MoveRotation(Quaternion.LookRotation(facing, Vector3.up));
         }
     }
 }
