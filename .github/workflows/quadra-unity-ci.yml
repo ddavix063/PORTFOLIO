@@ -42,5 +42,5 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: QUADRA-Linux-Prototype
-          path: Build/
+          path: quadra-unity/Build/
           if-no-files-found: error
