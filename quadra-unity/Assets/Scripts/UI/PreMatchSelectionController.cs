@@ -1,0 +1,89 @@
+using TMPro;
+using UnityEngine;
+
+namespace Quadra
+{
+    /// <summary>Controls the pre-match team and formation selection screen.</summary>
+    public class PreMatchSelectionController : MonoBehaviour
+    {
+        [SerializeField] private GameObject mainMenuPanel;
+        [SerializeField] private GameObject preMatchPanel;
+        [SerializeField] private TMP_Text homeTeamLabel;
+        [SerializeField] private TMP_Text awayTeamLabel;
+        [SerializeField] private TMP_Text homeFormationLabel;
+        [SerializeField] private TMP_Text awayFormationLabel;
+        [SerializeField] private TeamDefinition[] availableTeams;
+        [SerializeField] private FormationDefinition[] availableFormations;
+        [SerializeField] private GameFlowController gameFlow;
+
+        private int homeTeamIndex;
+        private int awayTeamIndex = 1;
+        private int homeFormationIndex;
+        private int awayFormationIndex;
+
+        private void Start()
+        {
+            if (availableTeams == null || availableTeams.Length == 0)
+                Debug.LogError("QUADRA: nenhuma equipe foi cadastrada para a seleção.", this);
+            if (availableFormations == null || availableFormations.Length == 0)
+                Debug.LogError("QUADRA: nenhuma formação foi cadastrada para a seleção.", this);
+
+            homeTeamIndex = Mathf.Clamp(homeTeamIndex, 0, Mathf.Max(0, availableTeams.Length - 1));
+            awayTeamIndex = Mathf.Clamp(awayTeamIndex, 0, Mathf.Max(0, availableTeams.Length - 1));
+            RefreshLabels();
+        }
+
+        public void Open()
+        {
+            if (mainMenuPanel) mainMenuPanel.SetActive(false);
+            if (preMatchPanel) preMatchPanel.SetActive(true);
+            RefreshLabels();
+        }
+
+        public void Back()
+        {
+            if (preMatchPanel) preMatchPanel.SetActive(false);
+            if (mainMenuPanel) mainMenuPanel.SetActive(true);
+        }
+
+        public void NextHomeTeam() { homeTeamIndex = NextIndex(homeTeamIndex, availableTeams.Length); RefreshLabels(); }
+        public void PreviousHomeTeam() { homeTeamIndex = PreviousIndex(homeTeamIndex, availableTeams.Length); RefreshLabels(); }
+        public void NextAwayTeam() { awayTeamIndex = NextIndex(awayTeamIndex, availableTeams.Length); RefreshLabels(); }
+        public void PreviousAwayTeam() { awayTeamIndex = PreviousIndex(awayTeamIndex, availableTeams.Length); RefreshLabels(); }
+        public void NextHomeFormation() { homeFormationIndex = NextIndex(homeFormationIndex, availableFormations.Length); RefreshLabels(); }
+        public void PreviousHomeFormation() { homeFormationIndex = PreviousIndex(homeFormationIndex, availableFormations.Length); RefreshLabels(); }
+        public void NextAwayFormation() { awayFormationIndex = NextIndex(awayFormationIndex, availableFormations.Length); RefreshLabels(); }
+        public void PreviousAwayFormation() { awayFormationIndex = PreviousIndex(awayFormationIndex, availableFormations.Length); RefreshLabels(); }
+
+        public void ConfirmAndStart()
+        {
+            if (availableTeams == null || availableTeams.Length == 0 ||
+                availableFormations == null || availableFormations.Length == 0 || !gameFlow)
+            {
+                Debug.LogError("QUADRA: seleção pré-partida incompleta. Confira equipes, formações e GameFlow.", this);
+                return;
+            }
+
+            MatchSetupSelection.SetTeam(TeamSide.Home, availableTeams[homeTeamIndex]);
+            MatchSetupSelection.SetTeam(TeamSide.Away, availableTeams[awayTeamIndex]);
+            MatchSetupSelection.SetFormation(TeamSide.Home, availableFormations[homeFormationIndex]);
+            MatchSetupSelection.SetFormation(TeamSide.Away, availableFormations[awayFormationIndex]);
+            gameFlow.StartMatch();
+        }
+
+        private void RefreshLabels()
+        {
+            if (homeTeamLabel && availableTeams != null && availableTeams.Length > 0)
+                homeTeamLabel.text = "CASA  •  " + availableTeams[homeTeamIndex].TeamName;
+            if (awayTeamLabel && availableTeams != null && availableTeams.Length > 0)
+                awayTeamLabel.text = "VISITANTE  •  " + availableTeams[awayTeamIndex].TeamName;
+            if (homeFormationLabel && availableFormations != null && availableFormations.Length > 0)
+                homeFormationLabel.text = "FORMAÇÃO CASA  •  " + availableFormations[homeFormationIndex].FormationName;
+            if (awayFormationLabel && availableFormations != null && availableFormations.Length > 0)
+                awayFormationLabel.text = "FORMAÇÃO VISITANTE  •  " + availableFormations[awayFormationIndex].FormationName;
+        }
+
+        private static int NextIndex(int current, int count) => count <= 0 ? 0 : (current + 1) % count;
+        private static int PreviousIndex(int current, int count) => count <= 0 ? 0 : (current - 1 + count) % count;
+    }
+}
