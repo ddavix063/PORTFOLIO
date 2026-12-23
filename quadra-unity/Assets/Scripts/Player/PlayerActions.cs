@@ -72,6 +72,17 @@ namespace Quadra
             ShootInDirection(direction, finesse);
         }
 
+        public void ShootCharged(float charge01, bool finesse)
+        {
+            EndContain();
+            EndShield();
+            EndSprint();
+            if (!CanPlayBall()) return;
+            Vector3 direction = motor.HasMoveInput ? motor.MoveDirection : transform.forward;
+            float chargeMultiplier = Mathf.Lerp(0.78f, 1.2f, Mathf.Clamp01(charge01));
+            ShootInDirection(direction, finesse, chargeMultiplier);
+        }
+
         public void ThroughPass()
         {
             EndContain();
@@ -112,11 +123,11 @@ namespace Quadra
             ShootInDirection(direction);
         }
 
-        private void ShootInDirection(Vector3 direction, bool finesse = false)
+        private void ShootInDirection(Vector3 direction, bool finesse = false, float chargeMultiplier = 1f)
         {
             direction.y += shotAimHeight;
             float curveSign = Vector3.Dot(Vector3.Cross(Vector3.up, direction.normalized), motor.transform.right) >= 0f ? 1f : -1f;
-            ball.Kick(motor, direction, true, shootingMultiplier, false, finesse, curveSign);
+            ball.Kick(motor, direction, true, shootingMultiplier * chargeMultiplier, false, finesse, curveSign);
             PlayKickAnimation();
         }
 
