@@ -59,7 +59,7 @@ namespace Quadra
 
         public void SetSecondManPress(bool active)
         {
-            TeamAIController coordinator = GetComponent<TeamAIController>();
+            TeamAIController coordinator = GetComponentInParent<TeamAIController>();
             if (coordinator) coordinator.SetSecondManPress(active);
         }
 
