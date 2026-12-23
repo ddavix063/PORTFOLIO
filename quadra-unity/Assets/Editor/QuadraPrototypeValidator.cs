@@ -79,7 +79,8 @@ namespace Quadra.EditorTools
                 if (!visual.Find("Jersey") || !visual.Find("Head") || !visual.Find("Shorts")
                     || !visual.Find("Leg_Left") || !visual.Find("Leg_Right"))
                     issues.Add("Arena: modelo visual incompleto: " + player.name + ".");
-                if (!player.GetComponent<PlayerVisualAnimator>())
+                PlayerVisualAnimator visualAnimator = player.GetComponent<PlayerVisualAnimator>();
+                if (!visualAnimator)
                     issues.Add("Arena: animação procedural ausente: " + player.name + ".");
             }
             if (goals.Length < 2) issues.Add("Arena: esperados 2 GoalTrigger; encontrados " + goals.Length + ".");
