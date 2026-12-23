@@ -272,6 +272,32 @@ namespace Quadra.EditorTools
                     issues.Add("Arena: bola deve usar Continuous Dynamic para reduzir atravessamentos em alta velocidade.");
                 if (ballBody && ballBody.interpolation != RigidbodyInterpolation.Interpolate)
                     issues.Add("Arena: bola deve usar interpolação para suavizar o movimento renderizado.");
+
+                SphereCollider ballCollider = ball.GetComponent<SphereCollider>();
+                if (!ballCollider)
+                    issues.Add("Arena: a bola deve usar SphereCollider.");
+                else if (!ballCollider.sharedMaterial)
+                    issues.Add("Arena: SphereCollider da bola sem PhysicMaterial configurado.");
+                else
+                {
+                    PhysicMaterial physicsMaterial = ballCollider.sharedMaterial;
+                    if (physicsMaterial.bounciness < 0f || physicsMaterial.bounciness > 0.35f)
+                        issues.Add("Arena: quique da bola fora do intervalo esperado (0 a 0.35).");
+                    if (physicsMaterial.dynamicFriction < 0.1f || physicsMaterial.dynamicFriction > 0.8f)
+                        issues.Add("Arena: atrito dinâmico da bola fora do intervalo esperado (0.1 a 0.8).");
+                }
+
+                SerializedProperty shotLift = ballSo.FindProperty("shotLift");
+                SerializedProperty passLift = ballSo.FindProperty("passLift");
+                SerializedProperty passGroundBias = ballSo.FindProperty("passGroundBias");
+                if (shotLift == null || shotLift.floatValue <= 0f || shotLift.floatValue > 0.35f)
+                    issues.Add("Arena: elevação do chute inválida.");
+                if (passLift == null || passLift.floatValue < 0f || passLift.floatValue > 0.12f)
+                    issues.Add("Arena: elevação do passe inválida.");
+                if (shotLift != null && passLift != null && shotLift.floatValue <= passLift.floatValue)
+                    issues.Add("Arena: chute deve ter elevação maior que passe.");
+                if (passGroundBias == null || passGroundBias.floatValue < 0f || passGroundBias.floatValue > 1f)
+                    issues.Add("Arena: viés rasteiro do passe inválido.");
             }
 
             if (match)
