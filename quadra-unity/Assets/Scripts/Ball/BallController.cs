@@ -46,6 +46,8 @@ namespace Quadra
         private PlayerMotor owner;
         private float lastTouchTime;
         private float dribblePhase;
+        private float firstTouchCarryUntil;
+        private float firstTouchCarryDistance;
         [SerializeField, Min(0f)] private float postKickClaimLock = 0.32f;
         private PlayerMotor lastKicker;
         private float kickerClaimBlockedUntil;
@@ -87,6 +89,11 @@ namespace Quadra
             if (owner.IsSprinting)
                 distance = Mathf.Max(distance, sprintDribbleDistance);
             if (shielding) distance *= 0.68f;
+            if (!shielding && movement > 0.08f && Time.time < firstTouchCarryUntil)
+            {
+                float carryBlend = Mathf.Clamp01((firstTouchCarryUntil - Time.time) / 0.18f);
+                distance += firstTouchCarryDistance * carryBlend;
+            }
             Vector3 controlDirection = movement > 0.08f
                 ? owner.MoveDirection.normalized : owner.transform.forward;
             dribblePhase += Time.fixedDeltaTime * touchFrequency * Mathf.Lerp(0.45f, 1f, movement);
@@ -227,6 +234,10 @@ namespace Quadra
                     Mathf.InverseLerp(0.85f, 1.15f, controlQuality));
                 body.angularVelocity *= spinRetention;
             }
+            firstTouchCarryDistance = player.HasMoveInput
+                ? Mathf.Lerp(0.12f, 0.3f, Mathf.InverseLerp(-0.5f, 0.9f, receiveAlignment))
+                : 0f;
+            firstTouchCarryUntil = player.HasMoveInput ? Time.time + 0.18f : 0f;
             lastTouchTime = Time.time;
             PlayerVisualAnimator receiverAnimator = player.GetComponent<PlayerVisualAnimator>();
             if (receiverAnimator) receiverAnimator.PlayReceive(receiveAlignment, receiveSide);
@@ -267,6 +278,8 @@ namespace Quadra
             dribblePhase = 0f;
             lastFeintOwner = null;
             lastFeintAt = -10f;
+            firstTouchCarryUntil = 0f;
+            firstTouchCarryDistance = 0f;
             lastKicker = null;
             kickerClaimBlockedUntil = 0f;
             finesseCurveUntil = 0f;
