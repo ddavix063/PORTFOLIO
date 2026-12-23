@@ -76,6 +76,16 @@ namespace Quadra.EditorTools
             Require(ball, "Arena: BallController ausente.", issues);
             Require(team, "Arena: PlayerTeamController ausente.", issues);
 
+            SimpleFootballAI[] footballAIs = Object.FindObjectsOfType<SimpleFootballAI>();
+            foreach (SimpleFootballAI footballAI in footballAIs)
+            {
+                SerializedObject aiSo = new SerializedObject(footballAI);
+                SerializedProperty challengeDistance = aiSo.FindProperty("challengeDecisionDistance");
+                if (challengeDistance == null || challengeDistance.floatValue < 0.5f
+                    || challengeDistance.floatValue > 4f)
+                    issues.Add("Arena: distância de decisão da disputa defensiva inválida.");
+            }
+
             PlayerActions[] playerActions = Object.FindObjectsOfType<PlayerActions>();
             if (playerActions.Length != 6)
                 issues.Add("Arena: esperados seis PlayerActions nos jogadores de linha; encontrados " + playerActions.Length + ".");
