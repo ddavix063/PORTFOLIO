@@ -31,6 +31,7 @@ Inicial → Jogar → Selecionar equipe → Formação → Arena → Partida →
 - Posse e disputa de bola.
 - Proteção de bola com botão pressionado: reduz a velocidade do portador, limita os toques de condução e ajuda a manter o corpo entre o adversário e a bola.
 - Sprint com botão pressionado: acelera o atleta enquanto há movimento, consome uma reserva de energia e exige recuperação após o esgotamento; a barra de energia deve permanecer legível no HUD.
+- Finta contextual: com a posse, o botão FINTA executa um corte lateral breve, alternando o lado a cada uso; a ação desloca o atleta sem soltar a bola, possui recarga e provoca uma pequena hesitação em um marcador de IA próximo.
 - Goleiros que acompanham a largura da bola na linha de gol e antecipam a trajetória lateral de finalizações.
 - Adversários de linha que pressionam e tentam recuperar a bola; quando a bola está solta, a IA antecipa uma posição provável de interceptação; defensores sem a função de pressionar acompanham adversários distintos e protegem o lado do próprio gol.
 - Companheiros que abrem linha de passe, escolhendo entre corredores laterais e centrais conforme a pressão dos defensores e o posicionamento dos próprios colegas.
