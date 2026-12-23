@@ -174,3 +174,21 @@ Faça os testes nesta ordem:
 O repositório contém scripts C#, manifesto de pacotes, uma ferramenta Editor que gera duas cenas de protótipo e documentação. As cenas geradas ainda precisam ser criadas dentro do Unity Editor e validadas; o repositório não contém cenas `.unity` pré-geradas, prefabs finais, modelos 3D profissionais, animações ou áudio. A seleção inicial de equipes/formações e a aplicação das escolhas estão implementadas no código-fonte e no gerador, mas ainda precisam ser validadas no Unity Editor. Personalização de avatar, progressão, tática avançada, multiplayer e testes de compilação/dispositivo continuam pendentes. A IA atual é uma base simples.
 
 Não publique nem distribua uma build antes de cumprir a lista de testes.
+
+## Controles: toque e gamepad
+
+A arena gerada inclui `GamepadInputController` junto ao `PlayerTeamController`. Os controles de toque permanecem ativos e não dependem da presença de um gamepad. O analógico físico é usado quando o joystick virtual está em repouso; quando o jogador toca o joystick virtual, o toque tem prioridade. Assim, os dois métodos podem coexistir.
+
+Mapeamento padrão de gamepad (layout Xbox; equivalentes PlayStation entre parênteses):
+- Analógico esquerdo: movimentação.
+- A (Cross): passe.
+- B (Circle): desarme.
+- X (Square): chute.
+- Y (Triangle): trocar atleta.
+- LB (L1), pressionado: proteger a bola.
+- RB (R1): disputa corporal.
+- Back/Select: finta.
+- Start/Options: pausar.
+- Clique do analógico esquerdo (L3), pressionado: correr.
+
+O script usa o Input Manager legado do Unity e os eixos `Horizontal` e `Vertical`. Verifique o mapeamento real no dispositivo e no controle usado: nomes/índices de botões podem variar entre fabricantes e plataformas. O código foi integrado e validado estaticamente, mas a leitura de um controle Bluetooth em iOS ainda precisa de teste em dispositivo físico. Não considere o suporte a todos os modelos de controle certificado antes desse teste.
