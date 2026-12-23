@@ -10,6 +10,7 @@ namespace Quadra
         [SerializeField, Range(0.2f, 1f)] private float handleRange = 0.65f;
         public Vector2 Value { get; private set; }
         private Canvas canvas;
+        private int activePointerId = int.MinValue;
 
         private void Awake()
         {
@@ -17,14 +18,20 @@ namespace Quadra
             if (!baseRect) baseRect = transform as RectTransform;
         }
 
-        public void OnPointerDown(PointerEventData eventData) => OnDrag(eventData);
+        public void OnPointerDown(PointerEventData eventData)
+        {
+            if (activePointerId != int.MinValue) return;
+            activePointerId = eventData.pointerId;
+            OnDrag(eventData);
+        }
 
         public void OnDrag(PointerEventData eventData)
         {
-            if (!baseRect || !knob) return;
+            if (eventData.pointerId != activePointerId || !baseRect || !knob) return;
             Camera cam = canvas && canvas.renderMode != RenderMode.ScreenSpaceOverlay ? canvas.worldCamera : null;
             if (!RectTransformUtility.ScreenPointToLocalPointInRectangle(baseRect, eventData.position, cam, out var local)) return;
             Vector2 half = baseRect.rect.size * 0.5f;
+            if (half.x <= 0f || half.y <= 0f) return;
             Vector2 normalized = new Vector2(local.x / half.x, local.y / half.y);
             Value = Vector2.ClampMagnitude(normalized, 1f);
             knob.anchoredPosition = new Vector2(Value.x * half.x * handleRange, Value.y * half.y * handleRange);
@@ -32,6 +39,7 @@ namespace Quadra
 
         public void OnPointerUp(PointerEventData eventData)
         {
+            if (eventData.pointerId != activePointerId) return;
             ResetStick();
         }
 
@@ -42,6 +50,7 @@ namespace Quadra
 
         private void ResetStick()
         {
+            activePointerId = int.MinValue;
             Value = Vector2.zero;
             if (knob) knob.anchoredPosition = Vector2.zero;
         }
