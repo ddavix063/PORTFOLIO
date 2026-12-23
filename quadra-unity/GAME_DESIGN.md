@@ -37,6 +37,7 @@ Inicial → Jogar → Selecionar equipe → Formação → Arena → Partida →
 - Adversários de linha que pressionam e tentam recuperar a bola; quando a bola está solta, a IA antecipa uma posição provável de interceptação; defensores sem a função de pressionar acompanham adversários distintos e protegem o lado do próprio gol.
 - Companheiros que abrem linha de passe, escolhendo entre corredores laterais e centrais conforme a pressão dos defensores e o posicionamento dos próprios colegas.
 - Movimentação de apoio com separação local entre companheiros, reduzindo sobreposição e aglomeração em corridas para receber o passe.
+- Atletas controlados pela IA devem usar sprint em deslocamentos longos e respeitar a mesma reserva de energia e recuperação do jogador humano.
 - Finalização inicial da IA direcionada ao gol adversário quando o atleta está em alcance de chute.
 - Passe da IA direcionado a um companheiro elegível em posição avançada, avaliando defensores na linha do passe e a pressão sobre o receptor; avanço do portador em direção ao gol.
 - Detecção de gol e reinício após gol.
