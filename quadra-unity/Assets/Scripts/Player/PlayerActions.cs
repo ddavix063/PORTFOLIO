@@ -118,6 +118,7 @@ namespace Quadra
             if (distance > bodyChallengeRange || distance < 0.01f) return false;
 
             nextBodyChallengeTime = Time.time + bodyChallengeCooldown;
+            EndShield();
             PlayerActions opponentActions = opponent.GetComponent<PlayerActions>();
             bool opponentShielding = opponentActions && opponentActions.IsShielding;
             bool wonBall = ball.TrySteal(motor, opponentShielding ? 1.35f : 1.8f);
@@ -128,12 +129,9 @@ namespace Quadra
             opponent.ApplyContactPush(contactDirection.normalized, pushDistance * sprintBonus);
             motor.ApplyContactPush(-contactDirection.normalized, wonBall ? 0.04f : 0.1f);
 
-            if (wonBall)
-            {
-                EndSprint();
-                PlayerVisualAnimator visualAnimator = GetComponent<PlayerVisualAnimator>();
-                if (visualAnimator) visualAnimator.PlayTackle();
-            }
+            PlayerVisualAnimator visualAnimator = GetComponent<PlayerVisualAnimator>();
+            if (visualAnimator) visualAnimator.PlayTackle();
+            if (wonBall) EndSprint();
             return wonBall;
         }
 
