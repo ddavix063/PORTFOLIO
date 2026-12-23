@@ -67,6 +67,19 @@ namespace Quadra.EditorTools
             Require(eventSystem, "Arena: EventSystem ausente.", issues);
 
             if (players.Length < 6) issues.Add("Arena: esperados 6 PlayerMotor; encontrados " + players.Length + ".");
+            foreach (PlayerMotor player in players)
+            {
+                if (!player) continue;
+                Transform visual = player.transform.Find("Visual");
+                if (!visual)
+                {
+                    issues.Add("Arena: jogador sem raiz visual: " + player.name + ".");
+                    continue;
+                }
+                if (!visual.Find("Jersey") || !visual.Find("Head") || !visual.Find("Shorts")
+                    || !visual.Find("Leg_Left") || !visual.Find("Leg_Right"))
+                    issues.Add("Arena: modelo visual incompleto: " + player.name + ".");
+            }
             if (goals.Length < 2) issues.Add("Arena: esperados 2 GoalTrigger; encontrados " + goals.Length + ".");
 
             if (ball && !ball.GetComponent<Rigidbody>())
