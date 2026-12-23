@@ -20,8 +20,13 @@ namespace Quadra
         [SerializeField, Min(0f)] private float diveTriggerOffset = 0.65f;
         [SerializeField, Min(1f)] private float diveSpeedMultiplier = 1.65f;
         [SerializeField, Range(10f, 80f)] private float diveLeanAngle = 48f;
+        [SerializeField, Range(1f, 1.8f)] private float diveColliderRadiusMultiplier = 1.35f;
+        [SerializeField, Range(0f, 0.5f)] private float diveColliderReach = 0.2f;
 
         private Rigidbody body;
+        private CapsuleCollider hitCollider;
+        private float baseColliderRadius;
+        private Vector3 baseColliderCenter;
         private Transform visualRoot;
         private float diveTimer;
         private float nextDiveTime;
@@ -30,6 +35,12 @@ namespace Quadra
         private void Awake()
         {
             body = GetComponent<Rigidbody>();
+            hitCollider = GetComponent<CapsuleCollider>();
+            if (hitCollider)
+            {
+                baseColliderRadius = hitCollider.radius;
+                baseColliderCenter = hitCollider.center;
+            }
             Transform visual = transform.Find("Visual");
             if (visual) visualRoot = visual;
             body.isKinematic = true;
@@ -102,6 +113,13 @@ namespace Quadra
             Vector3 nextPosition = Vector3.MoveTowards(
                 body.position, targetPosition, currentSpeed * Time.fixedDeltaTime);
             body.MovePosition(nextPosition);
+
+            if (hitCollider)
+            {
+                hitCollider.radius = baseColliderRadius * (diving ? diveColliderRadiusMultiplier : 1f);
+                hitCollider.center = baseColliderCenter
+                    + (diving ? Vector3.right * diveDirection * diveColliderReach : Vector3.zero);
+            }
 
             if (visualRoot)
             {
