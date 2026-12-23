@@ -1,0 +1,57 @@
+using UnityEngine;
+
+namespace Quadra
+{
+    [RequireComponent(typeof(CharacterController))]
+    public class PlayerMotor : MonoBehaviour
+    {
+        [SerializeField] private TouchStick movementStick;
+        [SerializeField] private Transform cameraTransform;
+        [SerializeField] private float moveSpeed = 6.2f;
+        [SerializeField] private float turnSpeed = 14f;
+        [SerializeField] private float gravity = -22f;
+        private CharacterController controller;
+        private Vector3 verticalVelocity;
+        private Vector2 externalInput;
+
+        public Vector3 MoveDirection { get; private set; }
+        public bool HasMoveInput => MoveDirection.sqrMagnitude > 0.02f;
+
+        private void Awake()
+        {
+            controller = GetComponent<CharacterController>();
+            if (!cameraTransform && Camera.main) cameraTransform = Camera.main.transform;
+        }
+
+        private void Update()
+        {
+            Vector2 input = movementStick ? movementStick.Value : externalInput;
+#if UNITY_EDITOR || UNITY_STANDALONE
+            if (!movementStick)
+                input = new Vector2(Input.GetAxisRaw("Horizontal"), Input.GetAxisRaw("Vertical"));
+#endif
+            Vector3 forward = cameraTransform ? Vector3.ProjectOnPlane(cameraTransform.forward, Vector3.up).normalized : Vector3.forward;
+            Vector3 right = cameraTransform ? Vector3.ProjectOnPlane(cameraTransform.right, Vector3.up).normalized : Vector3.right;
+            Vector3 desired = Vector3.ClampMagnitude(forward * input.y + right * input.x, 1f);
+            MoveDirection = desired;
+            if (desired.sqrMagnitude > 0.001f)
+            {
+                Quaternion target = Quaternion.LookRotation(desired, Vector3.up);
+                transform.rotation = Quaternion.Slerp(transform.rotation, target, turnSpeed * Time.deltaTime);
+            }
+            if (controller.isGrounded && verticalVelocity.y < 0f) verticalVelocity.y = -2f;
+            verticalVelocity.y += gravity * Time.deltaTime;
+            controller.Move((desired * moveSpeed + verticalVelocity) * Time.deltaTime);
+        }
+
+        public void SetInput(Vector2 input) => externalInput = Vector2.ClampMagnitude(input, 1f);
+
+        public void ResetTo(Vector3 position, Quaternion rotation)
+        {
+            controller.enabled = false;
+            transform.SetPositionAndRotation(position, rotation);
+            controller.enabled = true;
+            verticalVelocity = Vector3.zero;
+        }
+    }
+}
