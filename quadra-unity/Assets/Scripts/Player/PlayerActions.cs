@@ -123,7 +123,9 @@ namespace Quadra
             EndShield();
             PlayerActions opponentActions = opponent.GetComponent<PlayerActions>();
             bool opponentShielding = opponentActions && opponentActions.IsShielding;
-            bool wonBall = ball.TrySteal(motor, opponentShielding ? 1.35f : 1.8f);
+            // BallController applies the shielding resistance once. Passing the
+            // unmodified base range here avoids stacking the penalty twice.
+            bool wonBall = ball.TrySteal(motor, 1.8f);
 
             float pushDistance = wonBall ? 0.34f : 0.18f;
             if (opponentShielding) pushDistance *= 0.45f;
