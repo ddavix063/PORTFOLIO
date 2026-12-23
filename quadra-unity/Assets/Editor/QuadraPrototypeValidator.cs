@@ -265,10 +265,13 @@ namespace Quadra.EditorTools
             const string keeperPath = "Assets/Scripts/Player/GoalkeeperAI.cs";
             const string matchPath = "Assets/Scripts/Core/MatchManager.cs";
             const string actionsPath = "Assets/Scripts/Player/PlayerActions.cs";
+            const string teamAIPath = "Assets/Scripts/Player/TeamAIController.cs";
+            const string simpleAIPath = "Assets/Scripts/Player/SimpleFootballAI.cs";
             const string stickPath = "Assets/Scripts/Player/TouchStick.cs";
             if (!System.IO.File.Exists(gamepadPath) || !System.IO.File.Exists(motorPath)
                 || !System.IO.File.Exists(flowPath) || !System.IO.File.Exists(keeperPath)
                 || !System.IO.File.Exists(matchPath) || !System.IO.File.Exists(actionsPath)
+                || !System.IO.File.Exists(teamAIPath) || !System.IO.File.Exists(simpleAIPath)
                 || !System.IO.File.Exists(stickPath))
             {
                 issues.Add("Projeto: scripts de recuperação de controles, reset ou goleiro ausentes.");
@@ -281,6 +284,8 @@ namespace Quadra.EditorTools
             string keeper = System.IO.File.ReadAllText(keeperPath);
             string match = System.IO.File.ReadAllText(matchPath);
             string actions = System.IO.File.ReadAllText(actionsPath);
+            string teamAI = System.IO.File.ReadAllText(teamAIPath);
+            string simpleAI = System.IO.File.ReadAllText(simpleAIPath);
             string stick = System.IO.File.ReadAllText(stickPath);
             if (!gamepad.Contains("usingInputSystemPad")
                 || !gamepad.Contains("ReleaseHeldControls();")
@@ -296,6 +301,14 @@ namespace Quadra.EditorTools
                 || !actions.Contains("nextSlideTackleTime = Time.time;")
                 || !match.Contains("actions.ResetForKickoff();"))
                 issues.Add("Atletas: reinício não limpa estados e recargas das ações individuais.");
+            if (!teamAI.Contains("public void ResetForKickoff()")
+                || !teamAI.Contains("secondManPressRequested = false;")
+                || !teamAI.Contains("counterAttackUntil = 0f;")
+                || !teamAI.Contains("ai.ResetForKickoff();")
+                || !simpleAI.Contains("public void ResetForKickoff()")
+                || !simpleAI.Contains("hasTacticalOrder = false;")
+                || !match.Contains("ResetTeamAI();"))
+                issues.Add("IA: reinício não limpa ordens táticas, pressão e transições das equipes.");
             if (!flow.Contains("private void OnDisable()")
                 || !flow.Contains("Time.timeScale = 1f;"))
                 issues.Add("Fluxo: encerramento/troca de cena não restaura a escala de tempo.");
