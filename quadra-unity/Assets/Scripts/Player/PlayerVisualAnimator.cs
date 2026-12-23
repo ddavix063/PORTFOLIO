@@ -36,6 +36,9 @@ namespace Quadra
         private Vector3 smoothedVisualPosition;
         private Quaternion smoothedVisualRotation;
         private bool wasStaggered;
+        private bool shotChargeActive;
+        private bool shotChargeFinesse;
+        private float shotCharge01;
 
         private void Awake()
         {
@@ -85,8 +88,29 @@ namespace Quadra
 
         private void PlayRecovery() => StartAction(9, 0.3f, 1f);
 
+        public void BeginShotCharge(bool finesse)
+        {
+            shotChargeActive = true;
+            shotChargeFinesse = finesse;
+            shotCharge01 = 0f;
+        }
+
+        public void SetShotCharge(float charge01)
+        {
+            if (!shotChargeActive) return;
+            shotCharge01 = Mathf.Clamp01(charge01);
+        }
+
+        public void CancelShotCharge()
+        {
+            shotChargeActive = false;
+            shotCharge01 = 0f;
+            shotChargeFinesse = false;
+        }
+
         private void StartAction(int type, float duration, float side, float strength = 1f)
         {
+            CancelShotCharge();
             actionType = type;
             actionStartedAt = Time.time;
             actionDuration = duration;
@@ -232,6 +256,20 @@ namespace Quadra
             else
             {
                 actionType = 0;
+            }
+
+            if (shotChargeActive)
+            {
+                float chargePose = Mathf.SmoothStep(0f, 1f, shotCharge01);
+                float finesseBias = shotChargeFinesse ? 0.72f : 1f;
+                leftLegAngle -= chargePose * 13f * finesseBias;
+                rightLegAngle += chargePose * 5f;
+                leftArmAngle -= chargePose * 9f;
+                rightArmAngle += chargePose * 17f;
+                leftArmSpread -= chargePose * 5f;
+                rightArmSpread += chargePose * 5f;
+                actionLean -= chargePose * 5f;
+                actionBob -= chargePose * 0.018f;
             }
 
             ApplyLimbPose(leftLeg, leftLegBase, leftLegAngle, 0f, deltaTime);
