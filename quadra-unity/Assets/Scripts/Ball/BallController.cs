@@ -7,10 +7,14 @@ namespace Quadra
     {
         [Header("Possession")]
         [SerializeField] private Transform kickoffPoint;
-        [SerializeField] private float dribbleDistance = 0.78f;
+        [SerializeField] private float dribbleDistance = 0.72f;
         [SerializeField] private float dribbleHeight = 0.22f;
         [SerializeField] private float dribbleFollowSpeed = 15f;
         [SerializeField] private float claimDistance = 1.35f;
+        [SerializeField] private float runningDribbleDistance = 0.98f;
+        [SerializeField] private float sideTouchAmount = 0.13f;
+        [SerializeField] private float touchFrequency = 7.5f;
+        [SerializeField] private float maxFollowVelocity = 10f;
 
         [Header("Kick")]
         [SerializeField] private float maxShotForce = 13f;
@@ -20,6 +24,7 @@ namespace Quadra
         private Rigidbody body;
         private PlayerMotor owner;
         private float lastTouchTime;
+        private float dribblePhase;
 
         public PlayerMotor Owner => owner;
         public float LastTouchTime => lastTouchTime;
@@ -36,13 +41,22 @@ namespace Quadra
         {
             if (!owner) return;
 
+            float movement = owner.MoveDirection.magnitude;
+            float distance = Mathf.Lerp(dribbleDistance, runningDribbleDistance, Mathf.Clamp01(movement));
+            dribblePhase += Time.fixedDeltaTime * touchFrequency * Mathf.Lerp(0.45f, 1f, movement);
+
+            // Pequenos toques alternados dão vida à condução sem prender a bola ao atleta.
+            float side = movement > 0.08f
+                ? Mathf.Sin(dribblePhase) * sideTouchAmount * movement
+                : 0f;
+
             Vector3 target = owner.transform.position
-                + owner.transform.forward * dribbleDistance
+                + owner.transform.forward * distance
+                + owner.transform.right * side
                 + Vector3.up * dribbleHeight;
 
-            // A velocidade acompanha o atleta sem teletransportar a bola.
             Vector3 delta = target - body.position;
-            body.velocity = Vector3.ClampMagnitude(delta * dribbleFollowSpeed, 10f);
+            body.velocity = Vector3.ClampMagnitude(delta * dribbleFollowSpeed, maxFollowVelocity);
             body.angularVelocity *= 0.92f;
         }
 
@@ -107,6 +121,7 @@ namespace Quadra
             body.angularVelocity = Vector3.zero;
             transform.position = kickoffPoint ? kickoffPoint.position : Vector3.up * 0.25f;
             transform.rotation = Quaternion.identity;
+            dribblePhase = 0f;
         }
     }
 }
