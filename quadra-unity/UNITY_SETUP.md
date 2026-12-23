@@ -437,3 +437,8 @@ A pausa agora mantém o botão Start/Options funcional: enquanto o jogo está pa
 ## Fluxo após o fim da partida
 
 O painel de resultado agora oferece duas saídas claras: jogar novamente, que reinicia placar, cronômetro, bola, atletas e goleiros; ou retornar ao menu principal, carregando a cena MainMenu. O validador estrutural confere a existência do painel, que ele comece oculto, e os nomes dos métodos conectados aos dois botões. A navegação real entre cenas precisa ser testada no Editor/Play Mode.
+
+
+## Configurações de áudio
+
+A tela Configurações inclui um controle deslizante de volume geral (0–100%). A alteração é aplicada em tempo real por AudioListener.volume e o percentual aparece ao lado do controle. O valor inicial acompanha o volume atual do aplicativo durante a execução. O validador verifica o controlador, as referências e a estrutura do slider.
