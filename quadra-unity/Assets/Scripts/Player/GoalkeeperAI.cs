@@ -27,6 +27,10 @@ namespace Quadra
         [SerializeField, Range(1f, 2.2f)] private float saveMaxHeight = 1.75f;
         [SerializeField, Range(0.1f, 1.5f)] private float saveCooldown = 0.45f;
         [SerializeField, Range(1f, 3f)] private float goalHalfWidth = 2.55f;
+        [Header("One-on-One Positioning")]
+        [SerializeField, Range(3f, 8f)] private float oneOnOneTriggerDistance = 5.5f;
+        [SerializeField, Range(0.2f, 1.8f)] private float oneOnOneAdvance = 1.15f;
+        [SerializeField, Range(0.1f, 0.8f)] private float oneOnOneLateralBias = 0.35f;
 
         private Rigidbody body;
         private CapsuleCollider hitCollider;
@@ -69,6 +73,7 @@ namespace Quadra
 
             Vector3 ballPosition = ball.PhysicsPosition;
             float targetX = 0f;
+            float targetZ = goalLineZ;
             float predictedCrossingX = 0f;
             bool hasPredictedShot = false;
             bool ballInDefensiveHalf = protectsNegativeZ
@@ -151,8 +156,22 @@ namespace Quadra
             bool diving = diveTimer > 0f;
             if (diving) diveTimer = Mathf.Max(0f, diveTimer - Time.fixedDeltaTime);
 
+            if (!hasPredictedShot && ballInDefensiveHalf && ball.Owner)
+            {
+                float fieldDirection = protectsNegativeZ ? 1f : -1f;
+                float attackerDepth = (ball.Owner.transform.position.z - goalLineZ) * fieldDirection;
+                if (attackerDepth > 0f && attackerDepth < oneOnOneTriggerDistance)
+                {
+                    float urgency = 1f - Mathf.Clamp01(attackerDepth / oneOnOneTriggerDistance);
+                    targetZ += fieldDirection * oneOnOneAdvance * urgency;
+                    targetX = Mathf.Lerp(targetX,
+                        ball.Owner.transform.position.x * 0.65f,
+                        oneOnOneLateralBias * urgency);
+                }
+            }
+
             targetX = Mathf.Clamp(targetX, -maxLateralRange, maxLateralRange);
-            Vector3 targetPosition = new Vector3(targetX, body.position.y, goalLineZ);
+            Vector3 targetPosition = new Vector3(targetX, body.position.y, targetZ);
             float currentSpeed = movementSpeed * (diving ? diveSpeedMultiplier : 1f);
             Vector3 nextPosition = Vector3.MoveTowards(
                 body.position, targetPosition, currentSpeed * Time.fixedDeltaTime);
