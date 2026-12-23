@@ -43,6 +43,7 @@ namespace Quadra
         public void RegisterGoal(TeamSide scoringSide)
         {
             if (!running) return;
+            running = false; // trava imediatamente para impedir gols duplicados no mesmo contato.
             if (scoringSide == TeamSide.Home) homeScore++;
             else awayScore++;
             RefreshUI();
@@ -56,7 +57,8 @@ namespace Quadra
             if (ball) ball.ResetBall();
             TeleportTeam(homeSpawnPoints);
             TeleportTeam(awaySpawnPoints);
-            if (timeRemaining > 0f) running = true;
+            running = true;
+            if (timeRemaining <= 0f) EndMatch();
         }
 
         private static void TeleportTeam(Transform[] points)
@@ -84,6 +86,7 @@ namespace Quadra
 
         public void RestartMatch()
         {
+            StopAllCoroutines();
             homeScore = 0;
             awayScore = 0;
             timeRemaining = matchLengthSeconds;
