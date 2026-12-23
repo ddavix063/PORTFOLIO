@@ -43,6 +43,21 @@ namespace Quadra
 
             PlayerActions actions = teamController.ActiveActions;
             bool hasBall = actions && actions.HasPossession;
+            if (shotChargeActive)
+            {
+                if (actions == shotChargePlayer && actions.HasPossession)
+                {
+                    float heldCharge = Mathf.Clamp01((Time.time - shotChargeStartedAt) / shotChargeDuration);
+                    actions.UpdateShotCharge(heldCharge);
+                }
+                else
+                {
+                    if (shotChargePlayer) shotChargePlayer.CancelShotCharge();
+                    shotChargeActive = false;
+                    shotChargeFinesse = false;
+                    shotChargePlayer = null;
+                }
+            }
 #if ENABLE_INPUT_SYSTEM
             Gamepad currentPad = Gamepad.current;
             if (currentPad != null)
@@ -79,6 +94,7 @@ namespace Quadra
                     shotChargeStartedAt = Time.time;
                     shotChargeFinesse = finesseHeld;
                     shotChargePlayer = actions;
+                    actions.BeginShotCharge(shotChargeFinesse);
                 }
                 else actions.Tackle();
             }
@@ -87,6 +103,7 @@ namespace Quadra
                 float charge = Mathf.Clamp01((Time.time - shotChargeStartedAt) / shotChargeDuration);
                 if (actions == shotChargePlayer && actions.HasPossession)
                     actions.ShootCharged(charge, shotChargeFinesse || finesseHeld);
+                if (shotChargePlayer) shotChargePlayer.CancelShotCharge();
                 shotChargeActive = false;
                 shotChargeFinesse = false;
                 shotChargePlayer = null;
@@ -297,6 +314,7 @@ namespace Quadra
             shieldHeld = false;
             containHeld = false;
             finesseHeld = false;
+            if (shotChargePlayer) shotChargePlayer.CancelShotCharge();
             shotChargeActive = false;
             shotChargeFinesse = false;
             shotChargePlayer = null;
