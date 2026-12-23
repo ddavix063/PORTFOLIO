@@ -152,14 +152,14 @@ namespace Quadra
 
         public void SetShielding(bool value)
         {
+            if (value && !shielding) SetSprinting(false);
             shielding = value;
-            if (value) SetSprinting(false);
         }
 
         public void SetContainMode(bool value)
         {
+            if (value && !containMode) SetSprinting(false);
             containMode = value;
-            if (value) SetSprinting(false);
         }
 
         public bool BeginSlideLunge(Vector3 direction)
