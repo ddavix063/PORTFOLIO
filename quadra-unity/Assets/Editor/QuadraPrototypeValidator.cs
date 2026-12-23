@@ -163,6 +163,13 @@ namespace Quadra.EditorTools
 
             if (ball && !ball.GetComponent<Rigidbody>())
                 issues.Add("Arena: a bola precisa de Rigidbody.");
+            if (ball)
+            {
+                SerializedObject ballSo = new SerializedObject(ball);
+                SerializedProperty claimLock = ballSo.FindProperty("postKickClaimLock");
+                if (claimLock == null || claimLock.floatValue < 0f)
+                    issues.Add("Arena: bloqueio de retomada após chute inválido na bola.");
+            }
 
             if (match)
             {
