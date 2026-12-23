@@ -26,6 +26,7 @@ namespace Quadra.EditorTools
             ValidateReceivingAndShieldSource(issues);
             ValidateDribbleAndFeintResponseSource(issues);
             ValidateShieldContactAndShotCarrySource(issues);
+            ValidateHighSpeedControlAndInterceptionSource(issues);
             ValidateInputSystemPackage(issues);
             ValidateArena(issues);
             ValidateMenu(issues);
@@ -186,6 +187,39 @@ namespace Quadra.EditorTools
             if (!actions.Contains("motor.EndSprintWithCarry();")
                 || !actions.Contains("public void ShootCharged(float charge01, bool finesse)"))
                 issues.Add("Projeto: finalização não preserva a transição de movimento.");
+        }
+
+        private static void ValidateHighSpeedControlAndInterceptionSource(List<string> issues)
+        {
+            const string ballPath = "Assets/Scripts/Ball/BallController.cs";
+            const string teamAIPath = "Assets/Scripts/Player/TeamAIController.cs";
+            const string simpleAIPath = "Assets/Scripts/Player/SimpleFootballAI.cs";
+            const string actionsPath = "Assets/Scripts/Player/PlayerActions.cs";
+            if (!System.IO.File.Exists(ballPath) || !System.IO.File.Exists(teamAIPath)
+                || !System.IO.File.Exists(simpleAIPath) || !System.IO.File.Exists(actionsPath))
+            {
+                issues.Add("Projeto: scripts de condução/recepção/interceptação ausentes.");
+                return;
+            }
+
+            string ball = System.IO.File.ReadAllText(ballPath);
+            string teamAI = System.IO.File.ReadAllText(teamAIPath);
+            string simpleAI = System.IO.File.ReadAllText(simpleAIPath);
+            string actions = System.IO.File.ReadAllText(actionsPath);
+            if (!ball.Contains("dribbleAcceleration * Time.fixedDeltaTime")
+                || !ball.Contains("distance -= turnIntensity * 0.14f")
+                || !ball.Contains("actualSpeed"))
+                issues.Add("Projeto: condução adaptativa em velocidade/curvas ausente.");
+            if (!ball.Contains("effectiveMaxClaimSpeed") || !ball.Contains("speedAbsorption"))
+                issues.Add("Projeto: recepção de passes fortes não considera técnica e velocidade.");
+            if (!teamAI.Contains("looseBallDeceleration")
+                || !teamAI.Contains("(1f - Mathf.Exp(-looseBallDeceleration * time))"))
+                issues.Add("Projeto: previsão de bola dividida não considera desaceleração.");
+            if (!simpleAI.Contains("carrierInterceptLeadTime")
+                || !simpleAI.Contains("maxCarrierInterceptLead"))
+                issues.Add("Projeto: pressão defensiva não antecipa a bola em condução.");
+            if (!actions.Contains("public void Pass()") || !actions.Contains("motor.EndSprintWithCarry();"))
+                issues.Add("Projeto: transição de sprint para ações com bola ausente.");
         }
 
         private static void ValidateInputSystemPackage(List<string> issues)
