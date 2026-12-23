@@ -16,6 +16,7 @@ namespace Quadra
         [SerializeField] private float idleBreathAmount = 0.018f;
 
         private Vector3 visualBasePosition;
+        private Quaternion visualBaseRotation;
         private Quaternion leftArmBase;
         private Quaternion rightArmBase;
         private Quaternion leftLegBase;
@@ -36,6 +37,7 @@ namespace Quadra
                 if (!leftLeg) leftLeg = visualRoot.Find("Leg_Left");
                 if (!rightLeg) rightLeg = visualRoot.Find("Leg_Right");
                 visualBasePosition = visualRoot.localPosition;
+                visualBaseRotation = visualRoot.localRotation;
             }
 
             if (leftArm) leftArmBase = leftArm.localRotation;
@@ -73,6 +75,7 @@ namespace Quadra
             float leftArmAngle = oppositeSwing * 0.72f;
             float rightArmAngle = swing * 0.72f;
             float actionBob = 0f;
+            float actionLean = 0f;
 
             float actionProgress = actionDuration > 0f ? (Time.time - actionStartedAt) / actionDuration : 1f;
             if (actionProgress >= 0f && actionProgress < 1f)
@@ -83,6 +86,7 @@ namespace Quadra
                     leftLegAngle -= pulse * 52f;
                     rightArmAngle += pulse * 48f;
                     actionBob += pulse * 0.035f;
+                    actionLean -= pulse * 7f;
                 }
                 else if (actionType == 2)
                 {
@@ -91,6 +95,7 @@ namespace Quadra
                     leftArmAngle -= pulse * 42f;
                     rightArmAngle -= pulse * 42f;
                     actionBob -= pulse * 0.06f;
+                    actionLean += pulse * 15f;
                 }
             }
             else
@@ -107,6 +112,8 @@ namespace Quadra
                 ? Mathf.Abs(Mathf.Sin(phase * 2f)) * 0.055f
                 : Mathf.Sin(Time.time * 2.1f + phaseOffset) * idleBreathAmount;
             visualRoot.localPosition = visualBasePosition + Vector3.up * (bob + actionBob);
+            float runningLean = -movement * 4.5f;
+            visualRoot.localRotation = visualBaseRotation * Quaternion.Euler(runningLean + actionLean, 0f, 0f);
         }
     }
 }
