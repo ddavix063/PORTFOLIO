@@ -28,6 +28,7 @@ namespace Quadra
 
         public PlayerMotor Owner => owner;
         public float LastTouchTime => lastTouchTime;
+        public Vector3 Velocity => body ? body.velocity : Vector3.zero;
         public bool IsOwned => owner != null;
 
         private void Awake()
