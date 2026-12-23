@@ -457,3 +457,7 @@ Os seis atletas controlados pela IA agora compartilham uma única busca pelos go
 ## Frame pacing em dispositivos móveis
 
 O gerador adiciona MobilePerformanceSettings ao fluxo do menu e da arena. Em iOS e Android, o componente desativa VSync e solicita 60 FPS como limite-alvo, com clamp configurável entre 30 e 120. Em outras plataformas, não altera o frame pacing. Isso define uma meta, não garante 60 FPS: resolução, GPU, temperatura, física e carga real precisam ser medidos no Profiler e em aparelhos físicos.
+
+## Otimização do controle de posse da bola
+
+BallController agora guarda a referência de PlayerActions do atleta que está com a posse. A referência é atualizada somente quando a posse muda ou é liberada; o FixedUpdate deixa de executar GetComponent a cada passo de física. A lógica de proteção de bola e condução continua consultando o mesmo estado de shielding. O validador verifica que a busca não voltou para o loop de física.
