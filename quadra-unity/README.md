@@ -20,7 +20,7 @@ O repositório já contém:
 - IA coordenada inicial: um atleta pressiona a bola quando o adversário tem a posse ou a bola está solta; quando a bola está livre, o perseguidor antecipa sua posição usando a velocidade atual; os demais defensores acompanham adversários distintos e tentam permanecer entre eles e o próprio gol; atletas controlados pela IA usam sprint em deslocamentos longos e administram a própria energia; quando carregam a bola sob pressão próxima, também usam proteção de posse; com a posse da própria equipe, os demais avaliam três corredores de apoio, buscando espaço longe dos marcadores e evitando aglomeração entre companheiros e aplicando separação local durante a movimentação;
 - decisão inicial de finalização da IA: cada atleta recebe a posição do gol adversário e, quando está em alcance de ação e próximo o suficiente do gol, tenta chutar na direção dele;
 - passe direcionado da IA: procura um companheiro em posição avançada e em distância viável, penalizando linhas de passe ocupadas e receptores pressionados; quando carrega a bola, o atleta controlado pela IA avança em direção ao gol adversário;
-- dois goleiros controlados por IA, que acompanham a bola na linha do gol e antecipam a posição lateral de chutes direcionados à própria meta;
+- dois goleiros controlados por IA, que acompanham a bola, antecipam cruzamentos e executam defesas calculadas por alcance/altura, produzindo rebotes físicos controlados e mantendo a bola livre para disputa;
 - placar, cronômetro, gols e reinício da partida;
 - câmera de acompanhamento;
 - dados de equipes e formações reutilizáveis, com atributos de velocidade, controle e chute aplicados aos atletas;
@@ -43,6 +43,8 @@ O repositório já contém:
 - liberação explícita de proteção e sprint na IA quando um defensor reage a uma finta, evitando manter estados de ação ativos após a interrupção do movimento.
 
 O gerador cria duas equipes fictícias e três formações iniciais. O botão CORPO executa uma disputa física de curta distância: o sprint aumenta ligeiramente o impulso, a proteção de bola reduz o deslocamento sofrido e a tentativa de roubo respeita a distância de contato. A IA também usa essa ação quando pressiona um portador adversário. O botão CORRER funciona enquanto pressionado; a energia só é consumida durante a corrida em movimento, recupera automaticamente fora do sprint e exige recuperação mínima após esgotar. O botão FINTA executa um corte lateral curto com a bola dominada, alterna automaticamente o lado da finta e tem recarga para impedir repetição contínua. A tela pré-partida permite alternar a equipe da casa, a visitante e a formação de cada lado. As escolhas são transportadas para a arena; velocidade altera a movimentação, controle altera a distância de domínio e chute altera a força de passe/finalização. A seleção e a aplicação da paleta visual já estão implementadas no código e no gerador, mas ainda precisam ser executadas e validadas dentro do Unity Editor.
+
+O sistema de goleiros agora combina acompanhamento lateral, reação procedural de mergulho e defesa ativa: quando a trajetória prevista cruza a linha dentro do alcance e da faixa de altura, o Rigidbody da bola recebe uma deflexão controlada. O rebote sai para a quadra, com componente lateral e limite de velocidade; a defesa não concede posse ao goleiro. Esse comportamento ainda exige calibração no Play Mode.
 
 Documentação:
 - [Documento de visão e design](GAME_DESIGN.md)
