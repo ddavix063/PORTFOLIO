@@ -396,6 +396,9 @@ namespace Quadra.EditorTools
                 SetObject(ai, "actions", actions);
                 SetObject(ai, "homePosition", spawn.transform);
                 SetBool(ai, "chaseBall", !home);
+                SetVector3(ai, "attackGoalPosition", home
+                    ? new Vector3(0f, 0.9f, 8.15f)
+                    : new Vector3(0f, 0.9f, -8.15f));
                 players[i] = motor;
             }
             return players;
