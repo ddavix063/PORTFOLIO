@@ -18,6 +18,7 @@ O repositório já contém:
 - IA coordenada inicial: um atleta pressiona a bola quando o adversário tem a posse ou a bola está solta; quando a bola está livre, o perseguidor antecipa sua posição usando a velocidade atual; os demais defensores acompanham adversários distintos e tentam permanecer entre eles e o próprio gol; com a posse da própria equipe, os demais procuram linhas de apoio à frente do portador;
 - decisão inicial de finalização da IA: cada atleta recebe a posição do gol adversário e, quando está em alcance de ação e próximo o suficiente do gol, tenta chutar na direção dele;
 - passe direcionado da IA: procura um companheiro em posição avançada e em distância viável, penalizando linhas de passe ocupadas e receptores pressionados; quando carrega a bola, o atleta controlado pela IA avança em direção ao gol adversário;
+- dois goleiros controlados por IA, que acompanham a bola na linha do gol e antecipam a posição lateral de chutes direcionados à própria meta;
 - placar, cronômetro, gols e reinício da partida;
 - câmera de acompanhamento;
 - dados de equipes e formações reutilizáveis, com atributos de velocidade, controle e chute aplicados aos atletas;
@@ -31,7 +32,7 @@ O repositório já contém:
 - controlador para aplicar as escolhas da pré-partida e as formações aos pontos de posicionamento;
 - botões táteis de passe, chute, desarme, proteção de bola por pressão contínua, troca de jogador e pausa;
 - menu inicial, configurações básicas e fluxo entre cenas;
-- ferramenta do Editor que gera uma arena 3v3 provisória e as cenas de menu/partida;
+- ferramenta do Editor que gera uma arena 3 contra 3 com goleiros (quatro atletas por lado), além das cenas de menu/partida;
 - validador estrutural das cenas geradas.
 
 O gerador cria duas equipes fictícias e três formações iniciais. A tela pré-partida permite alternar a equipe da casa, a visitante e a formação de cada lado. As escolhas são transportadas para a arena; velocidade altera a movimentação, controle altera a distância de domínio e chute altera a força de passe/finalização. A seleção e a aplicação da paleta visual já estão implementadas no código e no gerador, mas ainda precisam ser executadas e validadas dentro do Unity Editor.
