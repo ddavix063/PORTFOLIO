@@ -812,9 +812,11 @@ namespace Quadra.EditorTools
             GameObject preMatchStart = CreateButton(preMatchPanel.transform, "PreMatchStart", "COMEÇAR", new Vector2(0.72f, 0.02f), new Vector2(0.32f, 0.12f));
             GameObject settingsPanel = CreatePanel(uiRoot, "SettingsPanel", new Vector2(0.5f, 0.42f), new Vector2(0.35f, 0.32f));
             CreateText(settingsPanel.transform, "SettingsTitle", "CONFIGURAÇÕES", new Vector2(0.5f, 0.78f), new Vector2(0.9f, 0.2f), 30f);
-            TMP_Text volumeLabel = CreateText(settingsPanel.transform, "VolumeLabel", "VOLUME  100%", new Vector2(0.5f, 0.56f), new Vector2(0.82f, 0.16f), 22f);
+            TMP_Text volumeLabel = CreateText(settingsPanel.transform, "VolumeLabel", "VOLUME  100%", new Vector2(0.5f, 0.68f), new Vector2(0.82f, 0.14f), 22f);
             Slider volumeSlider = CreateVolumeSlider(settingsPanel.transform);
-            GameObject back = CreateButton(settingsPanel.transform, "BackButton", "VOLTAR", new Vector2(0.5f, 0.20f), new Vector2(0.5f, 0.2f));
+            TMP_Text qualityLabel = CreateText(settingsPanel.transform, "QualityLabel", "QUALIDADE: PADRÃO", new Vector2(0.5f, 0.31f), new Vector2(0.82f, 0.14f), 18f);
+            GameObject qualityButton = CreateButton(settingsPanel.transform, "QualityButton", "ALTERAR QUALIDADE", new Vector2(0.5f, 0.15f), new Vector2(0.58f, 0.16f));
+            GameObject back = CreateButton(settingsPanel.transform, "BackButton", "VOLTAR", new Vector2(0.5f, 0.035f), new Vector2(0.42f, 0.12f));
             GameObject start = CreateButton(mainPanel.transform, "StartButton", "JOGAR", new Vector2(0.5f, 0.68f), new Vector2(0.58f, 0.22f));
             GameObject settings = CreateButton(mainPanel.transform, "SettingsButton", "CONFIGURAÇÕES", new Vector2(0.5f, 0.36f), new Vector2(0.58f, 0.22f));
             GameObject quit = CreateButton(mainPanel.transform, "QuitButton", "SAIR", new Vector2(0.5f, 0.08f), new Vector2(0.58f, 0.18f));
@@ -826,6 +828,9 @@ namespace Quadra.EditorTools
             AudioSettingsController audioSettings = flowObject.AddComponent<AudioSettingsController>();
             SetObject(audioSettings, "masterVolumeSlider", volumeSlider);
             SetObject(audioSettings, "masterVolumeLabel", volumeLabel);
+            QualitySettingsController qualitySettings = flowObject.AddComponent<QualitySettingsController>();
+            SetObject(qualitySettings, "cycleQualityButton", qualityButton.GetComponent<Button>());
+            SetObject(qualitySettings, "qualityLabel", qualityLabel);
             SetString(flow, "arenaSceneName", "Arena_01");
             PreMatchSelectionController selection = flowObject.AddComponent<PreMatchSelectionController>();
             SetObject(selection, "mainMenuPanel", mainPanel);
