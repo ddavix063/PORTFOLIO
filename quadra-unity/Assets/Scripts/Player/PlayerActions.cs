@@ -13,6 +13,9 @@ namespace Quadra
         [SerializeField] private float tackleDistance = 1.5f;
         [SerializeField] private float tackleCooldown = 0.7f;
         private float nextTackleTime;
+        [SerializeField, Min(0.2f)] private float feintCooldown = 1.15f;
+        private float nextFeintTime;
+        private float nextFeintSide = 1f;
         public bool IsShielding { get; private set; }
         public bool IsSprinting => motor && motor.IsSprinting;
 
@@ -98,6 +101,19 @@ namespace Quadra
                 if (visualAnimator) visualAnimator.PlayTackle();
             }
             return wonBall;
+        }
+
+        public bool Feint()
+        {
+            if (!ball || !motor || ball.Owner != motor || Time.time < nextFeintTime || IsShielding) return false;
+            EndSprint();
+            if (!motor.PerformFeint(motor.MoveDirection, nextFeintSide)) return false;
+            nextFeintTime = Time.time + feintCooldown;
+            nextFeintSide *= -1f;
+            ball.RegisterFeint(motor);
+            PlayerVisualAnimator visualAnimator = GetComponent<PlayerVisualAnimator>();
+            if (visualAnimator) visualAnimator.PlayFeint(-nextFeintSide);
+            return true;
         }
 
         public void BeginShield()
