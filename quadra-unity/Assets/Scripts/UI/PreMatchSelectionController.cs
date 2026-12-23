@@ -98,14 +98,35 @@ namespace Quadra
 
         private void RefreshLabels()
         {
-            if (homeTeamLabel && availableTeams != null && availableTeams.Length > 0)
-                homeTeamLabel.text = "CASA  •  " + availableTeams[homeTeamIndex].TeamName + "\nVEL " + availableTeams[homeTeamIndex].Pace + "   CONT " + availableTeams[homeTeamIndex].Control + "   CHUTE " + availableTeams[homeTeamIndex].Shooting;
-            if (awayTeamLabel && availableTeams != null && availableTeams.Length > 0)
-                awayTeamLabel.text = "VISITANTE  •  " + availableTeams[awayTeamIndex].TeamName + "\nVEL " + availableTeams[awayTeamIndex].Pace + "   CONT " + availableTeams[awayTeamIndex].Control + "   CHUTE " + availableTeams[awayTeamIndex].Shooting;
-            if (homeFormationLabel && availableFormations != null && availableFormations.Length > 0)
-                homeFormationLabel.text = "FORMAÇÃO CASA  •  " + availableFormations[homeFormationIndex].FormationName;
-            if (awayFormationLabel && availableFormations != null && availableFormations.Length > 0)
-                awayFormationLabel.text = "FORMAÇÃO VISITANTE  •  " + availableFormations[awayFormationIndex].FormationName;
+            TeamDefinition homeTeam = availableTeams != null && homeTeamIndex >= 0
+                && homeTeamIndex < availableTeams.Length ? availableTeams[homeTeamIndex] : null;
+            TeamDefinition awayTeam = availableTeams != null && awayTeamIndex >= 0
+                && awayTeamIndex < availableTeams.Length ? availableTeams[awayTeamIndex] : null;
+            FormationDefinition homeFormation = availableFormations != null && homeFormationIndex >= 0
+                && homeFormationIndex < availableFormations.Length
+                ? availableFormations[homeFormationIndex] : null;
+            FormationDefinition awayFormation = availableFormations != null && awayFormationIndex >= 0
+                && awayFormationIndex < availableFormations.Length
+                ? availableFormations[awayFormationIndex] : null;
+
+            if (homeTeamLabel)
+                homeTeamLabel.text = homeTeam
+                    ? "CASA  •  " + homeTeam.TeamName + "\nVEL " + homeTeam.Pace
+                        + "   CONT " + homeTeam.Control + "   CHUTE " + homeTeam.Shooting
+                    : "CASA  •  EQUIPE INDISPONÍVEL";
+            if (awayTeamLabel)
+                awayTeamLabel.text = awayTeam
+                    ? "VISITANTE  •  " + awayTeam.TeamName + "\nVEL " + awayTeam.Pace
+                        + "   CONT " + awayTeam.Control + "   CHUTE " + awayTeam.Shooting
+                    : "VISITANTE  •  EQUIPE INDISPONÍVEL";
+            if (homeFormationLabel)
+                homeFormationLabel.text = homeFormation
+                    ? "FORMAÇÃO CASA  •  " + homeFormation.FormationName
+                    : "FORMAÇÃO CASA  •  INDISPONÍVEL";
+            if (awayFormationLabel)
+                awayFormationLabel.text = awayFormation
+                    ? "FORMAÇÃO VISITANTE  •  " + awayFormation.FormationName
+                    : "FORMAÇÃO VISITANTE  •  INDISPONÍVEL";
         }
 
         private static int NextIndex(int current, int count) => count <= 0 ? 0 : (current + 1) % count;
