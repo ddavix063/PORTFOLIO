@@ -94,7 +94,7 @@ No GameManager:
 1. Crie um objeto com Box Collider em cada linha de gol e marque `Is Trigger`.
 2. Adicione `GoalTrigger`.
 3. Defina `Scoring Side` no Inspector: o gol que a equipe visitante ataca deve creditar a equipe visitante; o outro deve creditar a equipe da casa.
-4. Arraste o GameManager para a referência de MatchManager, se o script expuser esse campo.
+4. Arraste o GameManager (que contém MatchManager) para o campo `Match Manager` do GoalTrigger.
 
 **Importante:** valide a orientação dos gols em jogo. O lado que marca é determinado pela configuração do componente, não pelo nome do objeto.
 
@@ -112,7 +112,7 @@ O Canvas deve usar Canvas Scaler em `Scale With Screen Size`.
 1. Crie dois botões UI: passe e chute.
 2. Adicione `TouchActionButton` a cada botão.
 3. Arraste o PlayerActions do atleta controlado para a referência correspondente.
-4. Configure a ação de um botão como passe e a do outro como chute, conforme as opções exibidas pelo componente.
+4. No Inspector, defina `Action Type` como `Pass` em um botão e `Shoot` no outro.
 
 O Input Manager legado é usado apenas como fallback no Editor/Standalone quando não há joystick atribuído. O controle por toque deve ser validado em um aparelho real.
 
@@ -126,7 +126,7 @@ O Input Manager legado é usado apenas como fallback no Editor/Standalone quando
 
 ## 9. Câmera
 
-Adicione `FollowCamera` à câmera principal e configure o alvo para o atleta controlado. Ajuste distância, altura e suavização no Inspector. Confira a câmera em orientação paisagem e retrato antes de definir a orientação final do jogo.
+Adicione `FollowCamera` à câmera principal e arraste o Transform do atleta controlado para o campo `Target`. Ajuste distância, altura e suavização no Inspector. Confira a câmera em orientação paisagem e retrato antes de definir a orientação final do jogo.
 
 ## 10. Teste obrigatório antes de chamar de jogável
 
