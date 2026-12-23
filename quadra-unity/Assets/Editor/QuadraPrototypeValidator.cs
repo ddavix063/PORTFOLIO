@@ -421,6 +421,8 @@ namespace Quadra.EditorTools
         {
             if (PlayerSettings.defaultInterfaceOrientation != UIOrientation.LandscapeLeft)
                 issues.Add("Player Settings: orientação padrão do jogo deve ser Landscape Left.");
+            if (PlayerSettings.iOS.targetOSVersionString != "13.0")
+                issues.Add("Player Settings: versão mínima de iOS deve ser 13.0 ou superior para evitar o alvo incorreto documentado no Unity 2022.3.74f1.");
             if (PlayerSettings.allowedAutorotateToPortrait || PlayerSettings.allowedAutorotateToPortraitUpsideDown)
                 issues.Add("Player Settings: orientação retrato deve permanecer desativada para o layout atual.");
             if (!PlayerSettings.allowedAutorotateToLandscapeLeft || !PlayerSettings.allowedAutorotateToLandscapeRight)
