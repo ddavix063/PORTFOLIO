@@ -294,9 +294,9 @@ namespace Quadra.EditorTools
 
             Canvas canvas = CreateCanvas();
             Transform uiRoot = canvas.transform.Find("SafeAreaRoot");
-            TMP_Text homeScore = CreateText(uiRoot, "HomeScore", "0", new Vector2(0.38f, 0.92f), new Vector2(0.08f, 0.08f), 34);
-            TMP_Text awayScore = CreateText(uiRoot, "AwayScore", "0", new Vector2(0.54f, 0.92f), new Vector2(0.08f, 0.08f), 34);
-            TMP_Text clock = CreateText(uiRoot, "Clock", "03:00", new Vector2(0.5f, 0.98f), new Vector2(0.08f, 0.07f), 25);
+            TMP_Text homeScore = CreateText(uiRoot, "HomeScore", "0", new Vector2(0.40f, 0.94f), new Vector2(0.07f, 0.06f), 32);
+            TMP_Text awayScore = CreateText(uiRoot, "AwayScore", "0", new Vector2(0.60f, 0.94f), new Vector2(0.07f, 0.06f), 32);
+            TMP_Text clock = CreateText(uiRoot, "Clock", "03:00", new Vector2(0.50f, 0.94f), new Vector2(0.06f, 0.06f), 25);
             SetObject(matchManager, "homeScoreText", homeScore);
             SetObject(matchManager, "awayScoreText", awayScore);
             SetObject(matchManager, "clockText", clock);
