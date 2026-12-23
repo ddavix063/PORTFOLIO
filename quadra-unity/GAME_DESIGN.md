@@ -29,6 +29,7 @@ Inicial → Jogar → Selecionar equipe → Formação → Arena → Partida →
 - Passe direcionado a um companheiro.
 - Chute com direção e força.
 - Posse e disputa de bola.
+- Proteção de bola com botão pressionado: reduz a velocidade do portador, limita os toques de condução e ajuda a manter o corpo entre o adversário e a bola.
 - Adversários que pressionam e tentam recuperar a bola; quando a bola está solta, a IA antecipa uma posição provável de interceptação; defensores sem a função de pressionar acompanham adversários distintos e protegem o lado do próprio gol.
 - Companheiros que abrem linha de passe.
 - Finalização inicial da IA direcionada ao gol adversário quando o atleta está em alcance de chute.
