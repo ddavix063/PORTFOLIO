@@ -261,35 +261,35 @@ namespace Quadra.EditorTools
                 Transform uiRoot = canvas.transform.Find("SafeAreaRoot");
                 if (uiRoot)
                 {
-                ValidateActionButton(uiRoot, "PassButton", 0, issues);
-                ValidateActionButton(uiRoot, "ShootButton", 1, issues);
-                ValidateActionButton(uiRoot, "TackleButton", 2, issues);
-                ValidateActionButton(uiRoot, "ShieldButton", 3, issues);
-                ValidateActionButton(uiRoot, "SprintButton", 4, issues);
-                ValidateActionButton(uiRoot, "FeintButton", 5, issues);
-                ValidateActionButton(uiRoot, "BodyCheckButton", 6, issues);
-                ValidateActionButton(uiRoot, "SwitchPlayerButton", -1, issues);
-                ValidateActionButton(uiRoot, "PauseButton", -1, issues);
-                Vector2 referenceResolution = canvas.GetComponent<CanvasScaler>()
-                    ? canvas.GetComponent<CanvasScaler>().referenceResolution
-                    : new Vector2(1920f, 1080f);
-                ValidateTouchTargetLayout(uiRoot, referenceResolution, issues);
-
-                Transform stickTransform = uiRoot.Find("MovementStick");
-                if (!stickTransform)
-                    issues.Add("Arena: joystick virtual ausente.");
-                else
-                {
-                    Component stickComponent = stickTransform.GetComponent("TouchStick");
-                    if (!stickComponent)
-                        issues.Add("Arena: objeto MovementStick sem componente TouchStick.");
-                    if (!stickTransform.Find("Knob"))
-                        issues.Add("Arena: joystick sem elemento visual Knob.");
-                    RectTransform stickRect = stickTransform as RectTransform;
-                    if (!stickRect || stickRect.rect.width < 100f || stickRect.rect.height < 100f)
-                        issues.Add("Arena: área de toque do joystick pequena demais.");
-                }
-                }
+                    ValidateActionButton(uiRoot, "PassButton", 0, issues);
+                    ValidateActionButton(uiRoot, "ShootButton", 1, issues);
+                    ValidateActionButton(uiRoot, "TackleButton", 2, issues);
+                    ValidateActionButton(uiRoot, "ShieldButton", 3, issues);
+                    ValidateActionButton(uiRoot, "SprintButton", 4, issues);
+                    ValidateActionButton(uiRoot, "FeintButton", 5, issues);
+                    ValidateActionButton(uiRoot, "BodyCheckButton", 6, issues);
+                    ValidateActionButton(uiRoot, "SwitchPlayerButton", -1, issues);
+                    ValidateActionButton(uiRoot, "PauseButton", -1, issues);
+                    Vector2 referenceResolution = canvas.GetComponent<CanvasScaler>()
+                        ? canvas.GetComponent<CanvasScaler>().referenceResolution
+                        : new Vector2(1920f, 1080f);
+                    ValidateTouchTargetLayout(uiRoot, referenceResolution, issues);
+    
+                    Transform stickTransform = uiRoot.Find("MovementStick");
+                    if (!stickTransform)
+                        issues.Add("Arena: joystick virtual ausente.");
+                    else
+                    {
+                        Component stickComponent = stickTransform.GetComponent("TouchStick");
+                        if (!stickComponent)
+                            issues.Add("Arena: objeto MovementStick sem componente TouchStick.");
+                        if (!stickTransform.Find("Knob"))
+                            issues.Add("Arena: joystick sem elemento visual Knob.");
+                        RectTransform stickRect = stickTransform as RectTransform;
+                        if (!stickRect || stickRect.rect.width < 100f || stickRect.rect.height < 100f)
+                            issues.Add("Arena: área de toque do joystick pequena demais.");
+                    }
+                    }
             }
 
             Transform safeUiRoot = canvas ? canvas.transform.Find("SafeAreaRoot") : null;
