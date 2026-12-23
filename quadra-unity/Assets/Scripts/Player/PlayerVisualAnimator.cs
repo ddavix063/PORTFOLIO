@@ -24,7 +24,8 @@ namespace Quadra
         private float phaseOffset;
         private float actionStartedAt = -10f;
         private float actionDuration;
-        private int actionType; // 1 = kick, 2 = tackle
+        private int actionType; // 1 = kick, 2 = tackle, 3 = feint
+        private float feintSide = 1f;
 
         private void Awake()
         {
@@ -61,6 +62,14 @@ namespace Quadra
             actionDuration = 0.52f;
         }
 
+        public void PlayFeint(float side)
+        {
+            actionType = 3;
+            feintSide = Mathf.Sign(side);
+            actionStartedAt = Time.time;
+            actionDuration = 0.32f;
+        }
+
         private void LateUpdate()
         {
             if (!visualRoot || !motor) return;
@@ -77,6 +86,7 @@ namespace Quadra
             float rightArmAngle = swing * 0.72f;
             float actionBob = 0f;
             float actionLean = 0f;
+            float actionYaw = 0f;
 
             float actionProgress = actionDuration > 0f ? (Time.time - actionStartedAt) / actionDuration : 1f;
             if (actionProgress >= 0f && actionProgress < 1f)
@@ -98,6 +108,16 @@ namespace Quadra
                     actionBob -= pulse * 0.06f;
                     actionLean += pulse * 15f;
                 }
+                else if (actionType == 3)
+                {
+                    leftLegAngle += pulse * 24f * feintSide;
+                    rightLegAngle -= pulse * 24f * feintSide;
+                    leftArmAngle -= pulse * 28f;
+                    rightArmAngle += pulse * 28f;
+                    actionBob += pulse * 0.025f;
+                    actionLean -= pulse * 5f;
+                    actionYaw = pulse * 9f * feintSide;
+                }
             }
             else
             {
@@ -114,7 +134,7 @@ namespace Quadra
                 : Mathf.Sin(Time.time * 2.1f + phaseOffset) * idleBreathAmount;
             visualRoot.localPosition = visualBasePosition + Vector3.up * (bob + actionBob);
             float runningLean = -movement * (motor.IsSprinting ? 8f : 4.5f);
-            visualRoot.localRotation = visualBaseRotation * Quaternion.Euler(runningLean + actionLean, 0f, 0f);
+            visualRoot.localRotation = visualBaseRotation * Quaternion.Euler(runningLean + actionLean, actionYaw, 0f);
         }
     }
 }
