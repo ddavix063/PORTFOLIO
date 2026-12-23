@@ -29,20 +29,37 @@ namespace Quadra
         {
             int chaserIndex = -1;
             float nearestDistance = float.MaxValue;
+            bool teamHasPossession = false;
 
-            for (int i = 0; i < players.Length; i++)
+            // Do not send a defender to chase a ball already controlled by a teammate.
+            if (ball.Owner)
             {
-                PlayerMotor player = players[i];
-                if (!player) continue;
-
-                SimpleFootballAI ai = player.GetComponent<SimpleFootballAI>();
-                if (!ai || !ai.isActiveAndEnabled) continue;
-
-                float distance = (player.transform.position - ball.transform.position).sqrMagnitude;
-                if (distance < nearestDistance)
+                for (int i = 0; i < players.Length; i++)
                 {
-                    nearestDistance = distance;
-                    chaserIndex = i;
+                    if (players[i] == ball.Owner)
+                    {
+                        teamHasPossession = true;
+                        break;
+                    }
+                }
+            }
+
+            if (!teamHasPossession)
+            {
+                for (int i = 0; i < players.Length; i++)
+                {
+                    PlayerMotor player = players[i];
+                    if (!player) continue;
+
+                    SimpleFootballAI ai = player.GetComponent<SimpleFootballAI>();
+                    if (!ai || !ai.isActiveAndEnabled) continue;
+
+                    float distance = (player.transform.position - ball.transform.position).sqrMagnitude;
+                    if (distance < nearestDistance)
+                    {
+                        nearestDistance = distance;
+                        chaserIndex = i;
+                    }
                 }
             }
 
@@ -58,8 +75,9 @@ namespace Quadra
 
                 bool isChaser = i == chaserIndex;
                 float lane = (i - (players.Length - 1) * 0.5f) * supportWidth;
+                Vector3 supportDirection = teamHasPossession ? attackDirection : -attackDirection;
                 Vector3 supportPoint = ball.transform.position
-                    - attackDirection * supportDepth
+                    + supportDirection * supportDepth
                     + Vector3.right * lane;
 
                 supportPoint.x = Mathf.Clamp(supportPoint.x, -courtHalfExtents.x, courtHalfExtents.x);
