@@ -43,11 +43,14 @@ namespace Quadra
             if (!owner) return;
 
             float movement = owner.MoveDirection.magnitude;
+            PlayerActions ownerActions = owner.GetComponent<PlayerActions>();
+            bool shielding = ownerActions && ownerActions.IsShielding;
             float distance = Mathf.Lerp(dribbleDistance, runningDribbleDistance, Mathf.Clamp01(movement));
+            if (shielding) distance *= 0.68f;
             dribblePhase += Time.fixedDeltaTime * touchFrequency * Mathf.Lerp(0.45f, 1f, movement);
 
             // Pequenos toques alternados dão vida à condução sem prender a bola ao atleta.
-            float side = movement > 0.08f
+            float side = !shielding && movement > 0.08f
                 ? Mathf.Sin(dribblePhase) * sideTouchAmount * movement
                 : 0f;
 
@@ -57,7 +60,9 @@ namespace Quadra
                 + Vector3.up * dribbleHeight;
 
             Vector3 delta = target - body.position;
-            body.velocity = Vector3.ClampMagnitude(delta * dribbleFollowSpeed, maxFollowVelocity);
+            float followMultiplier = shielding ? 0.72f : 1f;
+            body.velocity = Vector3.ClampMagnitude(delta * dribbleFollowSpeed * followMultiplier,
+                shielding ? maxFollowVelocity * 0.72f : maxFollowVelocity);
             body.angularVelocity *= 0.92f;
         }
 
