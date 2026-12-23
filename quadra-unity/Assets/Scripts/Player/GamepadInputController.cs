@@ -138,7 +138,12 @@ namespace Quadra
             if (pad.leftShoulder.wasPressedThisFrame)
             {
                 if (hasBall) teamController.TriggerAttackingRun();
-                else teamController.SelectNearestToBall();
+                else
+                {
+                    teamController.SelectNearestToBall();
+                    actions = teamController.ActiveActions;
+                    hasBall = actions && actions.HasPossession;
+                }
             }
 
             if (actions)
