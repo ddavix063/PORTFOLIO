@@ -225,11 +225,17 @@ A previsão lateral do goleiro só é aplicada quando a bola está se deslocando
 
 Quando a bola viaja em direção ao gol, a previsão calcula o ponto de cruzamento. Se a bola estiver próxima da linha e o ponto previsto exigir deslocamento lateral significativo, o goleiro inicia uma reação curta: aumenta temporariamente a velocidade lateral e inclina o modelo visual na direção da defesa. A recarga impede que a animação seja reiniciada a cada passo de física. Os parâmetros de duração, recarga, distância de disparo, velocidade e inclinação são validados pelo menu **Tools > QUADRA > Validate Prototype**.
 
-Esta é uma reação procedural simples, não uma defesa física completa: o collider continua vertical, não há animação de corpo inteiro, captura da bola ou garantia de bloqueio do chute. Ajustar e testar chutes centrais, cruzados e rasteiros no Play Mode.
+Esta é uma reação procedural simples; a defesa ativa e o rebote físico são tratados separadamente na seção de defesas. Ainda não há animação de corpo inteiro nem captura da bola. Ajustar e testar chutes centrais, cruzados, rasteiros e altos no Play Mode.
 
+
+## Goleiros — defesas ativas e rebotes
+
+Quando um chute cruza a linha protegida, o goleiro estima o ponto e a altura de chegada da bola, considera o deslocamento lateral que consegue fazer e só tenta a defesa dentro de uma janela curta junto à linha. A defesa aplica uma deflexão física controlada no Rigidbody: a bola perde parte da velocidade, recebe impulso para fora do gol e um componente lateral, e continua livre para qualquer atleta disputar. O goleiro não ganha posse. A recarga impede defesas repetidas no mesmo lance.
+
+Os parâmetros de alcance, profundidade, altura e recarga da defesa, além da retenção e dos limites de velocidade do rebote, são verificados pelo validador. O cálculo é uma aproximação balística simples; colisões, quique, ângulos e sensação final ainda precisam ser calibrados no Play Mode. Chutes muito altos, muito abertos ou fora do alcance não devem ser tratados como defesas.
 
 ## Goleiros — alcance físico durante a defesa
 
-Além da inclinação visual e do deslocamento acelerado, o CapsuleCollider do goleiro aumenta temporariamente seu raio durante o mergulho e desloca levemente seu centro na direção da defesa. Isso amplia a área física de bloqueio por um intervalo curto; a bola continua usando a colisão física normal do Rigidbody e pode desviar conforme os materiais físicos configurados. Ao terminar o mergulho, raio e centro originais são restaurados.
+Além da inclinação visual e do deslocamento acelerado, o CapsuleCollider do goleiro aumenta temporariamente seu raio durante o mergulho e desloca levemente seu centro na direção da defesa. Isso amplia a área física de contato por um intervalo curto. A defesa ativa também calcula o cruzamento previsto e aplica um rebote controlado quando a bola está dentro do alcance configurado. Ao terminar o mergulho, raio e centro originais são restaurados.
 
 O validador verifica o intervalo do multiplicador de raio, alcance lateral adicional e presença/tamanho do CapsuleCollider. Isso ainda não representa animação de queda, agarrão ou defesa garantida: a resposta do rebote depende da simulação física e precisa ser ajustada no Play Mode.
