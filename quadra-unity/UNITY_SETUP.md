@@ -192,3 +192,8 @@ Mapeamento padrão de gamepad (layout Xbox; equivalentes PlayStation entre parê
 - Clique do analógico esquerdo (L3), pressionado: correr.
 
 O script usa o Input Manager legado do Unity e os eixos `Horizontal` e `Vertical`. Verifique o mapeamento real no dispositivo e no controle usado: nomes/índices de botões podem variar entre fabricantes e plataformas. O código foi integrado e validado estaticamente, mas a leitura de um controle Bluetooth em iOS ainda precisa de teste em dispositivo físico. Não considere o suporte a todos os modelos de controle certificado antes desse teste.
+
+
+## Animação procedural dos atletas
+
+Os seis jogadores de linha recebem `PlayerVisualAnimator` com referências explícitas ao próprio `PlayerMotor` e ao objeto visual `Visual`. O animador também tenta resolver essas dependências em tempo de execução como proteção contra ordem de inicialização diferente. O validador verifica a presença dos seis animadores e as duas referências obrigatórias de cada um. As animações são procedurais e provisórias; não substituem animações finais com rig e captura de movimento.
