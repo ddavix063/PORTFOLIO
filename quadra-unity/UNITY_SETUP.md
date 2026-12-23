@@ -197,3 +197,8 @@ O script usa o Input Manager legado do Unity e os eixos `Horizontal` e `Vertical
 ## Animação procedural dos atletas
 
 Os seis jogadores de linha recebem `PlayerVisualAnimator` com referências explícitas ao próprio `PlayerMotor` e ao objeto visual `Visual`. O animador também tenta resolver essas dependências em tempo de execução como proteção contra ordem de inicialização diferente. O validador verifica a presença dos seis animadores e as duas referências obrigatórias de cada um. As animações são procedurais e provisórias; não substituem animações finais com rig e captura de movimento.
+
+
+## Física e saída da bola
+
+O gerador configura a bola com `SphereCollider` e um `PhysicMaterial` de atrito moderado e quique baixo. O Rigidbody permanece dinâmico, interpolado e com detecção Continuous Dynamic. Em `BallController`, passes recebem viés horizontal e elevação pequena; chutes usam um perfil de elevação separado e ajustável. O validador verifica o collider, os limites do material físico e se a elevação de chute é maior que a de passe. Os valores são ponto de partida: a sensação final de peso, quique, alcance e precisão precisa ser ajustada no Play Mode e em aparelho real.
