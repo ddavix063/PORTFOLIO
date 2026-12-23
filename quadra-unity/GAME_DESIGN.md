@@ -33,7 +33,7 @@ Inicial → Jogar → Selecionar equipe → Formação → Arena → Partida →
 - Disputa física contextual: o botão CORPO tenta ganhar posição e deslocar o portador adversário em curta distância; o sprint aumenta moderadamente o impacto e a proteção reduz a eficácia do contato.
 - Sprint com botão pressionado: acelera o atleta enquanto há movimento, consome uma reserva de energia e exige recuperação após o esgotamento; a barra de energia deve permanecer legível no HUD.
 - Finta contextual: com a posse, o botão FINTA executa um corte lateral breve, alternando o lado a cada uso; a ação desloca o atleta sem soltar a bola, possui recarga e provoca uma pequena hesitação em um marcador de IA próximo.
-- Goleiros que acompanham a largura da bola na linha de gol e antecipam a trajetória lateral de finalizações.
+- Goleiros que acompanham a largura da bola, antecipam chutes e tentam defesas físicas dentro do alcance; bolas defendidas devem voltar à quadra com rebote controlado, sem conceder posse automática ao goleiro.
 - Adversários de linha que pressionam e tentam recuperar a bola; quando a bola está solta, a IA antecipa uma posição provável de interceptação; defensores sem a função de pressionar acompanham adversários distintos e protegem o lado do próprio gol.
 - Companheiros que abrem linha de passe, escolhendo entre corredores laterais e centrais conforme a pressão dos defensores e o posicionamento dos próprios colegas.
 - Movimentação de apoio com separação local entre companheiros, reduzindo sobreposição e aglomeração em corridas para receber o passe.
@@ -58,6 +58,7 @@ Esses itens só entram quando a partida-base estiver divertida, estável e otimi
 - Iniciar e concluir uma partida sem travamentos.
 - Todos os botões respondem corretamente em tela sensível ao toque.
 - O jogador consegue passar, chutar, marcar e sofrer gols.
+- Chutes centrais, cruzados e rasteiros podem ser defendidos; o rebote permanece disputável e não fica preso ao goleiro.
 - A IA não fica parada nem persegue a bola sem lógica.
 - O enquadramento mantém a ação visível.
 - O jogo mantém desempenho aceitável em iPhone real.
