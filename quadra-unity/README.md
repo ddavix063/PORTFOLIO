@@ -11,13 +11,13 @@ Partidas rápidas de futebol de rua com equipes fictícias, arenas compactas, co
 **Protótipo de código e documentação — ainda não é uma build jogável.**
 
 Já existem scripts-base para:
-- movimentação do atleta e joystick virtual;
+- movimentação do atleta, joystick virtual e troca do jogador controlado;
 - posse, domínio, passe e chute da bola;
 - IA simples de movimentação;
 - placar, cronômetro, gols e reinício da partida;
 - câmera de acompanhamento;
 - dados de equipes e formações;
-- botões de passe e chute por toque.
+- botões de passe, chute e troca por toque;\n- controlador inicial de menu, pausa e carregamento de cena;\n- manifesto de pacotes Unity (URP, TextMeshPro e UGUI).
 
 Documentação:
 - [Documento de visão e design](GAME_DESIGN.md)
