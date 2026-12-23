@@ -4,13 +4,13 @@ Este guia transforma os scripts do repositório em uma primeira cena jogável. *
 
 ## 1. Ambiente
 
-- Unity 2022.3 LTS ou uma versão LTS posterior compatível.
+- Unity Editor **2022.3.74f1**, fixado em `ProjectSettings/ProjectVersion.txt`.
 - Template **3D (URP)**.
 - O `Packages/manifest.json` inclui URP, TextMeshPro, UGUI e Input System 1.7.0. Depois da primeira importação, abra **Window > TextMeshPro > Import TMP Essential Resources** e importe os recursos essenciais.
 - Em **Edit > Project Settings > Player > Other Settings**, defina **Active Input Handling** como **Both** e reinicie o Editor. Isso mantém o fallback do Input Manager e ativa a leitura moderna de gamepads pelo Input System. Em macOS, use **Unity > Settings** para abrir as preferências do projeto.
 - Para gerar um aplicativo iOS, é necessário o módulo **iOS Build Support** e um Mac com Xcode. O Unity Editor pode ser usado em outros sistemas para desenvolver e testar no computador.
 
-Crie um projeto chamado `QUADRA` usando o template **3D (URP)**. Copie as pastas `Assets/Scripts`, `Assets/Editor` e o arquivo `Packages/manifest.json` deste repositório para as pastas equivalentes do projeto. Deixe o Unity Package Manager resolver as dependências e aguarde a compilação inicial. O `.gitignore` incluído evita versionar pastas geradas pelo Editor.
+No Unity Hub, escolha **Add > Add project from disk** e selecione diretamente a pasta `quadra-unity` deste repositório. O projeto já inclui `Assets`, `Packages/manifest.json` e `ProjectSettings/ProjectVersion.txt`, portanto não crie outro projeto nem copie as pastas manualmente. Abra com Unity Editor 2022.3.74f1, aguarde o Unity Package Manager resolver as dependências e a importação terminar. O `.gitignore` evita versionar pastas geradas pelo Editor.
 
 ### Gerar a primeira versão automaticamente
 
