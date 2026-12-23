@@ -67,6 +67,7 @@ namespace Quadra.EditorTools
             FollowCamera follow = Object.FindObjectOfType<FollowCamera>();
             GoalTrigger[] goals = Object.FindObjectsOfType<GoalTrigger>();
             PlayerMotor[] players = Object.FindObjectsOfType<PlayerMotor>();
+            PlayerVisualAnimator[] visualAnimators = Object.FindObjectsOfType<PlayerVisualAnimator>();
             GoalkeeperAI[] goalkeepers = Object.FindObjectsOfType<GoalkeeperAI>();
             Canvas canvas = Object.FindObjectOfType<Canvas>();
             EventSystem eventSystem = Object.FindObjectOfType<EventSystem>();
@@ -153,6 +154,14 @@ namespace Quadra.EditorTools
             Require(eventSystem, "Arena: EventSystem ausente.", issues);
 
             if (players.Length != 6) issues.Add("Arena: esperados exatamente 6 PlayerMotor (3 por equipe); encontrados " + players.Length + ".");
+            if (visualAnimators.Length < 8)
+                issues.Add("Arena: esperados animadores visuais nos seis atletas e dois goleiros; encontrados " + visualAnimators.Length + ".");
+            foreach (PlayerVisualAnimator animator in visualAnimators)
+            {
+                SerializedObject animatorSo = new SerializedObject(animator);
+                CheckReference(animatorSo, "motor", "Arena: PlayerVisualAnimator sem referência ao PlayerMotor: " + animator.name + ".", issues);
+                CheckReference(animatorSo, "visualRoot", "Arena: PlayerVisualAnimator sem Visual root: " + animator.name + ".", issues);
+            }
             if (goalkeepers.Length != 2) issues.Add("Arena: esperados exatamente 2 GoalkeeperAI; encontrados " + goalkeepers.Length + ".");
             foreach (GoalkeeperAI goalkeeper in goalkeepers)
             {
