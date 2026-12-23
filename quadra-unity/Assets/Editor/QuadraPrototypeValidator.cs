@@ -1188,6 +1188,18 @@ namespace Quadra.EditorTools
             if (Object.FindObjectsOfType<Button>().Length < 13)
                 issues.Add("Menu: faltam botões da seleção pré-partida.");
 
+            const string audioSettingsPath = "Assets/Scripts/UI/AudioSettingsController.cs";
+            if (!System.IO.File.Exists(audioSettingsPath))
+                issues.Add("Projeto: AudioSettingsController.cs ausente.");
+            else
+            {
+                string audioSource = System.IO.File.ReadAllText(audioSettingsPath);
+                if (!audioSource.Contains("masterVolumeSlider.onValueChanged.AddListener(SetMasterVolume)")
+                    || !audioSource.Contains("AudioListener.volume = Mathf.Clamp01(value)")
+                    || !audioSource.Contains("SetValueWithoutNotify"))
+                    issues.Add("Projeto: controlador de volume não aplica, inicializa ou atualiza o volume geral.");
+            }
+
             AudioSettingsController audioSettings = Object.FindObjectOfType<AudioSettingsController>();
             Require(audioSettings, "Menu: AudioSettingsController ausente.", issues);
             if (audioSettings)
