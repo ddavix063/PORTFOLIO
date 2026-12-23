@@ -5,7 +5,7 @@ namespace Quadra
 {
     public class TouchActionButton : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
     {
-        public enum ActionType { Pass, Shoot, Tackle, Shield, Sprint }
+        public enum ActionType { Pass, Shoot, Tackle, Shield, Sprint, Feint }
         [SerializeField] private ActionType actionType;
         [SerializeField] private PlayerActions playerActions;
 
@@ -17,6 +17,7 @@ namespace Quadra
             else if (actionType == ActionType.Tackle) playerActions.Tackle();
             else if (actionType == ActionType.Shield) playerActions.BeginShield();
             else if (actionType == ActionType.Sprint) playerActions.BeginSprint();
+            else if (actionType == ActionType.Feint) playerActions.Feint();
         }
 
         public void OnPointerUp(PointerEventData eventData)
