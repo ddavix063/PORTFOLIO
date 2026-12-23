@@ -33,6 +33,8 @@ O repositório já contém:
 - três formações táticas iniciais (1-1-1, 2-1 e 1-2), com posicionamento ancorado no lado correto da quadra;
 - controlador para aplicar as escolhas da pré-partida e as formações aos pontos de posicionamento;
 - botões táteis de passe, chute, desarme, proteção de bola, sprint por pressão contínua, finta e disputa física (CORPO), troca de jogador e pausa;
+- HUD móvel reorganizado em grade compacta, com placar e cronômetro separados, ajuste automático à safe area do aparelho e orientação padrão em paisagem;
+- validador estrutural que detecta áreas de toque sobrepostas ou fora dos limites seguros;
 - sistema de fôlego: sprint aumenta a velocidade enquanto há movimento, consome energia gradualmente, recupera automaticamente quando não está em sprint e bloqueia temporariamente a corrida ao esgotar; barra de energia no HUD;
 - botão de finta com corte lateral curto, alternância de lado, animação procedural e breve hesitação da IA defensora próxima; a finta exige posse da bola e tem tempo de recarga;
 - menu inicial, configurações básicas e fluxo entre cenas;
@@ -59,7 +61,7 @@ Documentação:
 1. Gerar as cenas no Unity e corrigir eventuais erros de compilação.
 2. Validar seleção de equipes/formações e aplicação das escolhas na arena.
 3. Validar movimentação, posse, passe, chute, gols e reinício em uma partida completa.
-4. Ajustar controles e interface para telas de iPhone.
+4. Gerar novamente as cenas e validar o HUD em diferentes telas de iPhone, incluindo safe area, áreas de toque e orientação paisagem.
 5. Substituir os atletas provisórios por modelos, rig e animações próprios.
 6. Melhorar a IA para marcação, apoio, ocupação de espaço e tomada de decisão.
 7. Compilar e testar em aparelho real.
