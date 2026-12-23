@@ -24,6 +24,7 @@ namespace Quadra
         [SerializeField, Range(0.5f, 2f)] private float shotLaneClearance = 0.95f;
         [SerializeField, Range(0f, 5f)] private float maxShotLaneRisk = 1.6f;
         [SerializeField, Range(0.5f, 2f)] private float shotTargetOffset = 1.25f;
+        [SerializeField, Range(0f, 2.5f)] private float passLeadDistance = 1.2f;
         [SerializeField] private float looseBallLeadTime = 0.18f;
         [SerializeField] private float maxLooseBallLead = 1.8f;
         [SerializeField, Min(0.5f)] private float teammateSeparationRadius = 1.35f;
@@ -66,6 +67,7 @@ namespace Quadra
             attackDirection.Normalize();
 
             PlayerMotor bestPlayer = null;
+            Vector3 bestTarget = Vector3.zero;
             float bestScore = float.MaxValue;
             if (teammates != null)
             {
@@ -73,7 +75,16 @@ namespace Quadra
                 {
                     PlayerMotor candidate = teammates[i];
                     if (!candidate || candidate == motor) continue;
-                    Vector3 offset = candidate.transform.position - transform.position;
+
+                    // Lead a moving teammate into the space they are running toward,
+                    // instead of aiming every pass at the receiver's current feet.
+                    Vector3 receiverPosition = candidate.transform.position;
+                    Vector3 receiverMovement = candidate.MoveDirection;
+                    receiverMovement.y = 0f;
+                    receiverPosition += Vector3.ClampMagnitude(receiverMovement * passLeadDistance,
+                        passLeadDistance);
+
+                    Vector3 offset = receiverPosition - transform.position;
                     offset.y = 0f;
                     float distance = offset.magnitude;
                     float forwardProgress = Vector3.Dot(offset, attackDirection);
@@ -86,7 +97,6 @@ namespace Quadra
                     {
                         Vector3 passerPosition = transform.position;
                         passerPosition.y = 0f;
-                        Vector3 receiverPosition = candidate.transform.position;
                         receiverPosition.y = 0f;
                         Vector3 passSegment = receiverPosition - passerPosition;
                         float segmentLengthSquared = passSegment.sqrMagnitude;
@@ -113,11 +123,12 @@ namespace Quadra
                     {
                         bestScore = score;
                         bestPlayer = candidate;
+                        bestTarget = receiverPosition;
                     }
                 }
             }
 
-            targetPosition = bestPlayer ? bestPlayer.transform.position : Vector3.zero;
+            targetPosition = bestPlayer ? bestTarget : Vector3.zero;
             return bestPlayer != null;
         }
 
