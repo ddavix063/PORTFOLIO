@@ -427,3 +427,8 @@ A rotina após gol agora chama explicitamente o reset dos goleiros, assim como a
 ## Bloqueio de comandos durante pausa
 
 O GamepadInputController agora interrompe a leitura de comandos quando Time.timeScale está zerado e libera estados contínuos que ainda estiverem ativos. Isso evita que sprint, proteção, contenção ou carga de chute permaneçam pressionados durante a pausa e sejam reaplicados pelo loop de entrada. O controle volta a ser lido normalmente após retomar a partida.
+
+
+## Retomada da pausa pelo controle e bloqueio do toque
+
+A pausa agora mantém o botão Start/Options funcional: enquanto o jogo está parado, o controlador aceita apenas esse comando e chama Resume, sem processar movimento, chute ou ações de jogo. O caminho Input System e o fallback legado foram contemplados. Os botões de toque também cancelam ações contínuas se a partida entrar em pausa e recusam novos toques de gameplay até a retomada. Isso evita que sprint, proteção ou carregamento de chute atravessem a pausa.
