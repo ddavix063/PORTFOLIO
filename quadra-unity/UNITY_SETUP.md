@@ -205,3 +205,6 @@ O gerador configura a bola com `SphereCollider` e um `PhysicMaterial` de atrito 
 
 
 A recepção também tem um primeiro toque controlado: atletas podem dominar passes em movimento até o limite de velocidade configurado, com redução gradual da velocidade linear e angular da bola ao conquistar a posse. Isso evita que todo passe precise praticamente parar antes de ser recebido. O validador confere os limites dessa configuração. O ajuste final depende de testar passes curtos, longos e fortes no Play Mode.
+
+
+A disputa corporal usa a distância-base de roubo uma única vez. A resistência extra de quem protege a bola é aplicada centralmente por `BallController.TrySteal`, evitando penalidade duplicada. O validador também procura a antiga chamada com penalidade empilhada.
