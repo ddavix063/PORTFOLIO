@@ -1200,6 +1200,18 @@ namespace Quadra.EditorTools
                     issues.Add("Projeto: controlador de volume não aplica, inicializa ou atualiza o volume geral.");
             }
 
+            const string simpleAiPath = "Assets/Scripts/Player/SimpleFootballAI.cs";
+            if (!System.IO.File.Exists(simpleAiPath))
+                issues.Add("Projeto: SimpleFootballAI.cs ausente.");
+            else
+            {
+                string simpleAiSource = System.IO.File.ReadAllText(simpleAiPath);
+                if (!simpleAiSource.Contains("GetSharedGoalkeepers()")
+                    || !simpleAiSource.Contains("ResetSharedGoalkeeperCache")
+                    || !simpleAiSource.Contains("RuntimeInitializeLoadType.SubsystemRegistration"))
+                    issues.Add("Projeto: cache compartilhado de goleiros não possui inicialização e limpeza por sessão.");
+            }
+
             const string qualitySettingsPath = "Assets/Scripts/UI/QualitySettingsController.cs";
             if (!System.IO.File.Exists(qualitySettingsPath))
                 issues.Add("Projeto: QualitySettingsController.cs ausente.");
