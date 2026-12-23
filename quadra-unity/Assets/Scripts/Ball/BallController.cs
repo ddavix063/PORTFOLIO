@@ -19,7 +19,9 @@ namespace Quadra
         [Header("Kick")]
         [SerializeField] private float maxShotForce = 13f;
         [SerializeField] private float passForce = 7f;
-        [SerializeField] private float lift = 0.12f;
+        [SerializeField, Range(0f, 0.35f)] private float shotLift = 0.18f;
+        [SerializeField, Range(0f, 0.12f)] private float passLift = 0.025f;
+        [SerializeField, Range(0f, 1f)] private float passGroundBias = 0.92f;
 
         private Rigidbody body;
         private PlayerMotor owner;
@@ -90,14 +92,23 @@ namespace Quadra
             lastKicker = kicker;
             kickerClaimBlockedUntil = Time.time + postKickClaimLock;
 
-            Vector3 aim = direction.sqrMagnitude > 0.01f
-                ? direction.normalized
-                : kicker.transform.forward;
+            Vector3 horizontalAim = Vector3.ProjectOnPlane(direction, Vector3.up);
+            if (horizontalAim.sqrMagnitude < 0.01f)
+                horizontalAim = Vector3.ProjectOnPlane(kicker.transform.forward, Vector3.up);
+            horizontalAim.Normalize();
+
+            // Passes stay low and travel mostly along the floor. Shots receive
+            // a deliberate, tunable launch angle instead of sharing pass lift.
+            float verticalLaunch = shot
+                ? Mathf.Max(0f, shotLift + Mathf.Clamp(direction.y, -0.05f, 0.18f))
+                : passLift;
+            Vector3 launchDirection = (horizontalAim * (shot ? 1f : passGroundBias)
+                + Vector3.up * verticalLaunch).normalized;
 
             float force = (shot ? maxShotForce : passForce) * Mathf.Clamp(powerMultiplier, 0.75f, 1.25f);
             body.velocity = Vector3.zero;
             body.angularVelocity = Vector3.zero;
-            body.AddForce((aim + Vector3.up * lift).normalized * force, ForceMode.VelocityChange);
+            body.AddForce(launchDirection * force, ForceMode.VelocityChange);
         }
 
         public bool TryClaim(PlayerMotor player, float distance = -1f)
