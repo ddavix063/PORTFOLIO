@@ -141,6 +141,12 @@ namespace Quadra.EditorTools
                 if (challengeDistance == null || challengeDistance.floatValue < 0.5f
                     || challengeDistance.floatValue > 4f)
                     issues.Add("Arena: distância de decisão da disputa defensiva inválida.");
+                SerializedProperty failedRetry = aiSo.FindProperty("failedChallengeRetryDelay");
+                SerializedProperty successfulRecovery = aiSo.FindProperty("successfulChallengeRecovery");
+                if (failedRetry == null || failedRetry.floatValue < 0.1f || failedRetry.floatValue > 0.8f)
+                    issues.Add("Arena: intervalo de nova tentativa após disputa perdida inválido.");
+                if (successfulRecovery == null || successfulRecovery.floatValue < 0.4f || successfulRecovery.floatValue > 1.5f)
+                    issues.Add("Arena: recuperação após disputa vencida inválida.");
             }
 
             PlayerActions[] playerActions = Object.FindObjectsOfType<PlayerActions>();
