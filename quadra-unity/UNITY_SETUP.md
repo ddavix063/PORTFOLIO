@@ -214,3 +214,8 @@ A IA defensiva pode iniciar a tentativa de disputa corporal antes de entrar no r
 
 
 A IA de equipe distribui os jogadores de apoio entre faixas preferenciais (esquerda, central e direita), ponderadas pela distância, pressão adversária e ocupação por companheiros. O campo `supportLanePreferenceWeight` controla o quanto cada atleta tende a preservar sua faixa. Na recomposição defensiva, os marcadores recebem índices distintos dos adversários quando um jogador está destacado para pressionar a bola. Validar no Play Mode se a distribuição permanece natural em diferentes formações.
+
+
+## Goleiros — previsão de trajetória
+
+A previsão lateral do goleiro só é aplicada quando a bola está se deslocando em direção à linha protegida e o cruzamento previsto ocorre dentro de `predictionLimit`. Não se deve limitar artificialmente tempos de chegada longos ao horizonte máximo, pois isso faz o goleiro reagir a uma posição de interceptação prematura. O validador verifica o horizonte de previsão, a velocidade de deslocamento e o alcance lateral. Testar chutes cruzados e rasteiros no Play Mode; mergulhos e animações de defesa ainda não fazem parte deste protótipo.
