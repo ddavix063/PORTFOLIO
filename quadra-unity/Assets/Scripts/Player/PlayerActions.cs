@@ -290,7 +290,7 @@ namespace Quadra
             if (!motor.PerformFeint(motor.MoveDirection, chosenSide)) return false;
             nextFeintTime = Time.time + feintCooldown;
             nextFeintSide = -chosenSide;
-            ball.RegisterFeint(motor);
+            ball.RegisterFeint(motor, chosenSide);
             PlayerVisualAnimator visualAnimator = GetComponent<PlayerVisualAnimator>();
             if (visualAnimator) visualAnimator.PlayFeint(chosenSide);
             return true;
