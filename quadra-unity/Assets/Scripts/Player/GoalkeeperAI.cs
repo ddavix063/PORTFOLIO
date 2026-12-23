@@ -26,6 +26,7 @@ namespace Quadra
         [SerializeField, Range(0.05f, 0.5f)] private float saveMinHeight = 0.12f;
         [SerializeField, Range(1f, 2.2f)] private float saveMaxHeight = 1.75f;
         [SerializeField, Range(0.1f, 1.5f)] private float saveCooldown = 0.45f;
+        [SerializeField, Range(1f, 3f)] private float goalHalfWidth = 2.55f;
 
         private Rigidbody body;
         private CapsuleCollider hitCollider;
@@ -113,11 +114,12 @@ namespace Quadra
                 bool crossingInsideReach = Mathf.Abs(predictedCrossingX - reachableKeeperX) <= saveReach;
                 bool crossingAtReachableHeight = crossingHeight >= saveMinHeight
                     && crossingHeight <= saveMaxHeight;
+                bool crossingInsideGoalMouth = Mathf.Abs(predictedCrossingX) <= goalHalfWidth;
 
                 // Resolve the save at the goal plane, not from a distance: this
                 // avoids magnetically pulling the ball toward the goalkeeper.
                 if (Time.time >= nextSaveTime && distanceToGoal <= saveDepth
-                    && crossingInsideReach && crossingAtReachableHeight)
+                    && crossingInsideReach && crossingAtReachableHeight && crossingInsideGoalMouth)
                 {
                     Vector3 reboundNormal = protectsNegativeZ ? Vector3.forward : Vector3.back;
                     float lateralDirection = Mathf.Sign(predictedCrossingX - body.position.x);
@@ -132,7 +134,8 @@ namespace Quadra
                 }
             }
 
-            if (hasPredictedShot && Time.time >= nextDiveTime
+            if (hasPredictedShot && Mathf.Abs(predictedCrossingX) <= goalHalfWidth
+                && Time.time >= nextDiveTime
                 && Mathf.Abs(predictedCrossingX - body.position.x) >= diveTriggerOffset
                 && Mathf.Abs(goalLineZ - ballPosition.z) <= 4.5f)
             {
