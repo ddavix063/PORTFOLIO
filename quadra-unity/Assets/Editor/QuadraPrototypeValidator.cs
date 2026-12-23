@@ -289,6 +289,9 @@ namespace Quadra.EditorTools
                 SerializedProperty transitionRecoveryDuration = aiSo.FindProperty("transitionRecoveryDuration");
                 SerializedProperty transitionRetreatDepth = aiSo.FindProperty("transitionRetreatDepth");
                 SerializedProperty transitionCompactSpacing = aiSo.FindProperty("transitionCompactSpacing");
+                SerializedProperty counterAttackDuration = aiSo.FindProperty("counterAttackDuration");
+                SerializedProperty counterAttackSupportDepth = aiSo.FindProperty("counterAttackSupportDepth");
+                SerializedProperty counterAttackRunnerDepth = aiSo.FindProperty("counterAttackRunnerDepth");
                 SerializedProperty courtExtents = aiSo.FindProperty("courtHalfExtents");
                 SerializedProperty interceptHorizon = aiSo.FindProperty("interceptHorizon");
                 SerializedProperty interceptSampleStep = aiSo.FindProperty("interceptSampleStep");
@@ -316,6 +319,12 @@ namespace Quadra.EditorTools
                     issues.Add("Arena: profundidade de recuo na transição defensiva inválida.");
                 if (transitionCompactSpacing == null || transitionCompactSpacing.floatValue < 0.4f || transitionCompactSpacing.floatValue > 1.5f)
                     issues.Add("Arena: espaçamento compacto da transição defensiva inválido.");
+                if (counterAttackDuration == null || counterAttackDuration.floatValue < 0.4f || counterAttackDuration.floatValue > 2.5f)
+                    issues.Add("Arena: duração da transição ofensiva inválida.");
+                if (counterAttackSupportDepth == null || counterAttackSupportDepth.floatValue < 0.5f || counterAttackSupportDepth.floatValue > 2.5f)
+                    issues.Add("Arena: profundidade de apoio no contra-ataque inválida.");
+                if (counterAttackRunnerDepth == null || counterAttackRunnerDepth.floatValue < 0.8f || counterAttackRunnerDepth.floatValue > 3.5f)
+                    issues.Add("Arena: profundidade da corrida de contra-ataque inválida.");
 
                 const string teamAiSourcePath = "Assets/Scripts/Player/TeamAIController.cs";
                 if (!System.IO.File.Exists(teamAiSourcePath))
@@ -326,7 +335,9 @@ namespace Quadra.EditorTools
                     if (!teamAiSource.Contains("GetDefensiveMark")
                         || !teamAiSource.Contains("assigned[bestOpponentIndex] = true;")
                         || !teamAiSource.Contains("defensiveTransitionUntil")
-                        || !teamAiSource.Contains("recoveryAnchor"))
+                        || !teamAiSource.Contains("recoveryAnchor")
+                        || !teamAiSource.Contains("GetBestCounterAttackRunner")
+                        || !teamAiSource.Contains("counterAttackUntil"))
                         issues.Add("Projeto: marcação dinâmica ou recomposição compacta após perda da posse ausente.");
                 }
 
