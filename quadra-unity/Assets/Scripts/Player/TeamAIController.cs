@@ -419,8 +419,14 @@ namespace Quadra
                     float travelTime = toPoint.magnitude / Mathf.Max(1f, interceptSpeedEstimate);
                     if (travelTime > ballTime + 0.18f) continue;
 
-                    float lateralMiss = Vector3.Distance(point, origin + horizontalVelocity.normalized
-                        * Mathf.Min(Vector3.Distance(origin, point), speed * ballTime));
+                    Vector3 playerOffset = candidate.transform.position - origin;
+                    playerOffset.y = 0f;
+                    float alongPath = Mathf.Clamp(Vector3.Dot(playerOffset, horizontalVelocity.normalized),
+                        0f, speed * passReceptionHorizon);
+                    Vector3 closestPathPoint = origin + horizontalVelocity.normalized * alongPath;
+                    float lateralMiss = Vector3.Distance(candidate.transform.position, closestPathPoint);
+                    if (lateralMiss > passReceptionLaneRadius + 1.25f) continue;
+
                     float score = ballTime + travelTime * passReceptionArrivalWeight
                         + lateralMiss * 0.35f;
                     if (score < bestScore)
