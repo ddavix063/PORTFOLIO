@@ -43,8 +43,17 @@ namespace Quadra
             if (!teamController) return;
             if (Time.timeScale <= 0f)
             {
-                if (sprintHeld || shieldHeld || containHeld || shotChargeActive || skillWasActive)
-                    ReleaseHeldControls();
+                ReleaseHeldControls();
+#if ENABLE_INPUT_SYSTEM
+                Gamepad pausedPad = Gamepad.current;
+                if (pausedPad != null && pausedPad.startButton.wasPressedThisFrame && gameFlow)
+                    gameFlow.Resume();
+                else if (pausedPad == null && Input.GetKeyDown(KeyCode.JoystickButton7) && gameFlow)
+                    gameFlow.Resume();
+#else
+                if (Input.GetKeyDown(KeyCode.JoystickButton7) && gameFlow)
+                    gameFlow.Resume();
+#endif
                 return;
             }
 
