@@ -1200,6 +1200,23 @@ namespace Quadra.EditorTools
                     issues.Add("Projeto: controlador de volume não aplica, inicializa ou atualiza o volume geral.");
             }
 
+            const string ballControllerPath = "Assets/Scripts/Ball/BallController.cs";
+            if (!System.IO.File.Exists(ballControllerPath))
+                issues.Add("Projeto: BallController.cs ausente.");
+            else
+            {
+                string ballSource = System.IO.File.ReadAllText(ballControllerPath);
+                int fixedStart = ballSource.IndexOf("private void FixedUpdate()");
+                int fixedEnd = ballSource.IndexOf("public void RegisterFeint", fixedStart);
+                string fixedBlock = fixedStart >= 0 && fixedEnd > fixedStart
+                    ? ballSource.Substring(fixedStart, fixedEnd - fixedStart) : string.Empty;
+                if (!ballSource.Contains("private PlayerActions ownerActions;")
+                    || !ballSource.Contains("private void SetOwner(PlayerMotor newOwner)")
+                    || !ballSource.Contains("ownerActions = owner ? owner.GetComponent<PlayerActions>() : null;")
+                    || fixedBlock.Contains("GetComponent<PlayerActions>()"))
+                    issues.Add("Projeto: cache de PlayerActions da posse da bola ausente ou com busca repetida no FixedUpdate.");
+            }
+
             const string mobilePerformancePath = "Assets/Scripts/Core/MobilePerformanceSettings.cs";
             if (!System.IO.File.Exists(mobilePerformancePath))
                 issues.Add("Projeto: MobilePerformanceSettings.cs ausente.");
