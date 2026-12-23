@@ -187,6 +187,22 @@ namespace Quadra.EditorTools
             SetObject(switcher, "teamController", teamController);
             SetBool(switcher, "selectNearestToBall", false);
 
+            GameObject pausePanel = CreatePanel(canvas.transform, "PausePanel", new Vector2(0.5f, 0.5f), new Vector2(0.38f, 0.34f));
+            CreateText(pausePanel.transform, "PauseTitle", "JOGO PAUSADO", new Vector2(0.5f, 0.75f), new Vector2(0.9f, 0.2f), 34f);
+            GameObject resume = CreateButton(pausePanel.transform, "ResumeButton", "CONTINUAR", new Vector2(0.5f, 0.45f), new Vector2(0.58f, 0.2f));
+            GameObject returnMenu = CreateButton(pausePanel.transform, "ReturnMenuButton", "MENU PRINCIPAL", new Vector2(0.5f, 0.18f), new Vector2(0.58f, 0.2f));
+            pausePanel.SetActive(false);
+            GameObject pauseButton = CreateButton(canvas.transform, "PauseButton", "II", new Vector2(0.94f, 0.92f), new Vector2(0.07f, 0.08f));
+
+            GameObject flowObject = new GameObject("ArenaGameFlow");
+            GameFlowController flow = flowObject.AddComponent<GameFlowController>();
+            SetObject(flow, "pausePanel", pausePanel);
+            SetBool(flow, "showMainMenuOnStart", false);
+            SetString(flow, "mainMenuSceneName", "MainMenu");
+            UnityEventTools.AddPersistentListener(pauseButton.GetComponent<Button>().onClick, flow.TogglePause);
+            UnityEventTools.AddPersistentListener(resume.GetComponent<Button>().onClick, flow.Resume);
+            UnityEventTools.AddPersistentListener(returnMenu.GetComponent<Button>().onClick, flow.ReturnToMainMenu);
+
             EnsureEventSystem();
             EditorSceneManager.SaveScene(scene, "Assets/Scenes/Arena_01.unity");
         }
