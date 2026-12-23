@@ -32,6 +32,13 @@ namespace Quadra
             {
                 homeTeamIndex = Mathf.Clamp(homeTeamIndex, 0, availableTeams.Length - 1);
                 awayTeamIndex = Mathf.Clamp(awayTeamIndex, 0, availableTeams.Length - 1);
+                if (availableTeams.Length > 1 && homeTeamIndex == awayTeamIndex)
+                    awayTeamIndex = NextIndex(homeTeamIndex, availableTeams.Length);
+            }
+            if (availableFormations != null && availableFormations.Length > 0)
+            {
+                homeFormationIndex = Mathf.Clamp(homeFormationIndex, 0, availableFormations.Length - 1);
+                awayFormationIndex = Mathf.Clamp(awayFormationIndex, 0, availableFormations.Length - 1);
             }
             RefreshLabels();
         }
@@ -60,10 +67,9 @@ namespace Quadra
 
         public void ConfirmAndStart()
         {
-            if (availableTeams == null || availableTeams.Length == 0 ||
-                availableFormations == null || availableFormations.Length == 0 || !gameFlow)
+            if (!HasValidSelections())
             {
-                Debug.LogError("QUADRA: seleção pré-partida incompleta. Confira equipes, formações e GameFlow.", this);
+                Debug.LogError("QUADRA: seleção inválida. Confira equipes, formações, índices e GameFlow antes de iniciar.", this);
                 return;
             }
 
@@ -72,6 +78,22 @@ namespace Quadra
             MatchSetupSelection.SetFormation(TeamSide.Home, availableFormations[homeFormationIndex]);
             MatchSetupSelection.SetFormation(TeamSide.Away, availableFormations[awayFormationIndex]);
             gameFlow.StartMatch();
+        }
+
+        private bool HasValidSelections()
+        {
+            if (!gameFlow || availableTeams == null || availableTeams.Length == 0
+                || availableFormations == null || availableFormations.Length == 0)
+                return false;
+            if (homeTeamIndex < 0 || homeTeamIndex >= availableTeams.Length
+                || awayTeamIndex < 0 || awayTeamIndex >= availableTeams.Length
+                || homeFormationIndex < 0 || homeFormationIndex >= availableFormations.Length
+                || awayFormationIndex < 0 || awayFormationIndex >= availableFormations.Length)
+                return false;
+            if (!availableTeams[homeTeamIndex] || !availableTeams[awayTeamIndex]
+                || !availableFormations[homeFormationIndex] || !availableFormations[awayFormationIndex])
+                return false;
+            return availableTeams.Length < 2 || homeTeamIndex != awayTeamIndex;
         }
 
         private void RefreshLabels()
