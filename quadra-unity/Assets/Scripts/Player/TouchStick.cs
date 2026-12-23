@@ -48,6 +48,16 @@ namespace Quadra
             ResetStick();
         }
 
+        private void OnApplicationFocus(bool hasFocus)
+        {
+            if (!hasFocus) ResetStick();
+        }
+
+        private void OnApplicationPause(bool paused)
+        {
+            if (paused) ResetStick();
+        }
+
         private void ResetStick()
         {
             activePointerId = int.MinValue;
