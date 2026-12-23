@@ -145,7 +145,7 @@ namespace Quadra.EditorTools
             Canvas canvas = CreateCanvas();
             TMP_Text homeScore = CreateText(canvas.transform, "HomeScore", "0", new Vector2(0.38f, 0.92f), new Vector2(0.08f, 0.08f), 34);
             TMP_Text awayScore = CreateText(canvas.transform, "AwayScore", "0", new Vector2(0.54f, 0.92f), new Vector2(0.08f, 0.08f), 34);
-            TMP_Text clock = CreateText(canvas.transform, "Clock", "03:00", new Vector2(0.46f, 0.92f), new Vector2(0.08f, 0.07f), 25);
+            TMP_Text clock = CreateText(canvas.transform, "Clock", "03:00", new Vector2(0.5f, 0.98f), new Vector2(0.08f, 0.07f), 25);
             SetObject(matchManager, "homeScoreText", homeScore);
             SetObject(matchManager, "awayScoreText", awayScore);
             SetObject(matchManager, "clockText", clock);
@@ -213,16 +213,22 @@ namespace Quadra.EditorTools
                 spawn.transform.position = home ? homePositions[i] : awayPositions[i];
                 spawn.transform.rotation = Quaternion.Euler(0f, home ? 0f : 180f, 0f);
 
-                GameObject player = GameObject.CreatePrimitive(PrimitiveType.Capsule);
-                player.name = prefix + "_Player_0" + (i + 1);
+                GameObject player = new GameObject(prefix + "_Player_0" + (i + 1));
                 player.transform.SetParent(spawn.transform);
                 player.transform.localPosition = Vector3.zero;
-                player.transform.localScale = new Vector3(0.72f, 0.95f, 0.72f);
-                player.GetComponent<Renderer>().sharedMaterial = material;
-                Object.DestroyImmediate(player.GetComponent<CapsuleCollider>());
                 CharacterController character = player.AddComponent<CharacterController>();
                 character.height = 1.8f;
                 character.radius = 0.34f;
+                character.center = new Vector3(0f, 0.9f, 0f);
+
+                GameObject visual = GameObject.CreatePrimitive(PrimitiveType.Capsule);
+                visual.name = "Visual";
+                visual.transform.SetParent(player.transform);
+                visual.transform.localPosition = new Vector3(0f, 0.95f, 0f);
+                visual.transform.localScale = new Vector3(0.72f, 0.95f, 0.72f);
+                visual.GetComponent<Renderer>().sharedMaterial = material;
+                Object.DestroyImmediate(visual.GetComponent<CapsuleCollider>());
+
                 PlayerMotor motor = player.AddComponent<PlayerMotor>();
                 PlayerActions actions = player.AddComponent<PlayerActions>();
                 SetObject(actions, "motor", motor);
@@ -314,7 +320,11 @@ namespace Quadra.EditorTools
             RectTransform rect = go.GetComponent<RectTransform>();
             rect.anchorMin = anchor;
             rect.anchorMax = anchor;
-            rect.sizeDelta = new Vector2(1920f * normalizedSize.x, 1080f * normalizedSize.y);
+            RectTransform parentRect = parent as RectTransform;
+            Vector2 referenceSize = parentRect && parentRect.sizeDelta.sqrMagnitude > 1f
+                ? parentRect.sizeDelta
+                : new Vector2(1920f, 1080f);
+            rect.sizeDelta = new Vector2(referenceSize.x * normalizedSize.x, referenceSize.y * normalizedSize.y);
             rect.anchoredPosition = Vector2.zero;
             go.GetComponent<Image>().color = new Color(0.06f, 0.07f, 0.08f, 0.62f);
             return go;
