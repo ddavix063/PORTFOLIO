@@ -208,3 +208,6 @@ A recepção também tem um primeiro toque controlado: atletas podem dominar pas
 
 
 A disputa corporal usa a distância-base de roubo uma única vez. A resistência extra de quem protege a bola é aplicada centralmente por `BallController.TrySteal`, evitando penalidade duplicada. O validador também procura a antiga chamada com penalidade empilhada.
+
+
+A IA defensiva pode iniciar a tentativa de disputa corporal antes de entrar no raio de domínio da bola. `challengeDecisionDistance` controla a distância de decisão; a própria ação `BodyChallenge` continua exigindo proximidade válida entre os atletas e em relação à bola. Ajustar no Play Mode para evitar tentativas visivelmente fora de alcance.
