@@ -114,16 +114,18 @@ namespace Quadra
                 body.position, targetPosition, currentSpeed * Time.fixedDeltaTime);
             body.MovePosition(nextPosition);
 
+            float localDiveDirection = Mathf.Sign(
+                transform.InverseTransformDirection(Vector3.right * diveDirection).x);
             if (hitCollider)
             {
                 hitCollider.radius = baseColliderRadius * (diving ? diveColliderRadiusMultiplier : 1f);
                 hitCollider.center = baseColliderCenter
-                    + (diving ? Vector3.right * diveDirection * diveColliderReach : Vector3.zero);
+                    + (diving ? Vector3.right * localDiveDirection * diveColliderReach : Vector3.zero);
             }
 
             if (visualRoot)
             {
-                float lean = diving ? -diveDirection * diveLeanAngle : 0f;
+                float lean = diving ? -localDiveDirection * diveLeanAngle : 0f;
                 Quaternion targetRotation = Quaternion.Euler(0f, 0f, lean);
                 float blend = 1f - Mathf.Exp(-14f * Time.fixedDeltaTime);
                 visualRoot.localRotation = Quaternion.Slerp(visualRoot.localRotation, targetRotation, blend);
