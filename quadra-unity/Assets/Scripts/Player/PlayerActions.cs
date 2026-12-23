@@ -109,6 +109,8 @@ namespace Quadra
         public bool BodyChallenge()
         {
             if (!ball || !motor || Time.time < nextBodyChallengeTime) return false;
+            if (Vector3.Distance(motor.transform.position, ball.transform.position) > bodyChallengeRange + 0.35f)
+                return false;
             PlayerMotor opponent = ball.Owner;
             if (!opponent || opponent == motor) return false;
 
