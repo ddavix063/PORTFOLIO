@@ -299,6 +299,16 @@ namespace Quadra.EditorTools
             if (!match.Contains("IsBallOutOfPlay()") || !match.Contains("ResetAfterBallOut()")
                 || !match.Contains("ballOutHalfExtents") || !match.Contains("ballOutMaximumHeight"))
                 issues.Add("Partida: bola fora não possui detecção e reinício seguro.");
+            const string teamAiPath = "Assets/Scripts/Player/TeamAIController.cs";
+            if (!System.IO.File.Exists(teamAiPath))
+                issues.Add("Projeto: TeamAIController ausente para validação tática.");
+            else
+            {
+                string teamAi = System.IO.File.ReadAllText(teamAiPath);
+                if (!teamAi.Contains("sidelinePressure")
+                    || !teamAi.Contains("Mathf.Lerp(1f, 0.72f, sidelinePressure)"))
+                    issues.Add("IA: apoio ofensivo não comprime os corredores perto das laterais.");
+            }
             if (!stick.Contains("activePointerId") || !stick.Contains("eventData.pointerId != activePointerId")
                 || !stick.Contains("ResetStick()"))
                 issues.Add("Controles touch: joystick não isola o toque que o está controlando.");
