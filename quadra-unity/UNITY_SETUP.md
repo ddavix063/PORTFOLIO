@@ -412,3 +412,8 @@ Se o objeto do goleiro for desativado durante um mergulho, o componente agora re
 ## Ajuste tático de apoio nas laterais
 
 O apoio ofensivo agora reduz gradualmente a largura dos corredores quando o portador se aproxima da linha lateral. Isso evita que os companheiros mantenham uma distribuição excessivamente aberta e oferece opções de passe mais próximas por dentro. Em zonas centrais, a largura dinâmica anterior é preservada e ainda pode se expandir moderadamente conforme a velocidade do portador. O ajuste é posicional e heurístico; precisa ser observado em ataques pelas duas laterais para garantir que não concentre jogadores demais.
+
+
+## Reposicionamento dos goleiros nos reinícios
+
+O MatchManager agora também guarda a referência dos goleiros e solicita que cada um retorne à posição inicial após gol, bola fora ou reinício manual da partida. O método limpa temporizadores de mergulho/defesa, restaura o CapsuleCollider e neutraliza a inclinação visual. Isso impede que um goleiro permaneça adiantado após uma jogada interrompida. A rotina depende de os goleiros estarem ativos quando o MatchManager inicializa; confirmar essa integração na cena gerada.
