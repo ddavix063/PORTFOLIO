@@ -140,6 +140,15 @@ namespace Quadra
 
             Vector3 delta = target - transform.position;
             delta.y = 0f;
+            bool opponentFeintingNearby = ball.Owner && ball.Owner != motor
+                && ball.LastFeintOwner == ball.Owner && Time.time - ball.LastFeintAt < 0.22f
+                && distanceToBall < 2.1f;
+            if (opponentFeintingNearby)
+            {
+                motor.SetWorldDirection(Vector3.zero);
+                return;
+            }
+
             motor.SetWorldDirection(delta.magnitude > stopDistance ? delta.normalized : Vector3.zero);
 
             if (distanceToBall <= kickDistance && actions && Time.time >= nextActionTime)
