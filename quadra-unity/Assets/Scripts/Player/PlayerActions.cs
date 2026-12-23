@@ -39,6 +39,18 @@ namespace Quadra
         {
             if (!CanPlayBall()) return;
             Vector3 direction = motor.HasMoveInput ? motor.MoveDirection : transform.forward;
+            ShootInDirection(direction);
+        }
+
+        public void ShootAt(Vector3 target)
+        {
+            if (!CanPlayBall()) return;
+            Vector3 direction = target - transform.position;
+            ShootInDirection(direction);
+        }
+
+        private void ShootInDirection(Vector3 direction)
+        {
             direction.y += shotAimHeight;
             ball.Kick(motor, direction, true, shootingMultiplier);
             PlayerVisualAnimator visualAnimator = GetComponent<PlayerVisualAnimator>();
