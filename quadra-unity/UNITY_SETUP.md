@@ -340,3 +340,14 @@ O primeiro toque também identifica de qual lado a bola chega em relação ao at
 Enquanto o atleta possui a bola e `PlayerActions.IsShielding` está ativo, o visual mistura gradualmente uma postura de proteção: braços mais fechados, base ligeiramente flexionada e tronco inclinado. Ao encerrar a proteção ou perder a posse, a postura retorna suavemente à locomoção normal. A movimentação continua ativa, com o redutor de velocidade e a resistência física existentes no motor e na disputa pela bola.
 
 O validador verifica a presença da orientação temporária, do domínio lateral e da postura de proteção. A avaliação de leitura visual, colisões, lado correto do pé e transições de animação depende de execução no Play Mode e de um modelo com rig adequado.
+
+
+## Primeiro toque conduzido e drible em curva
+
+Ao dominar a bola já em movimento, o atleta que está dando direção recebe uma pequena extensão temporária do alcance de condução. O efeito é curto e proporcional ao alinhamento do primeiro toque, para favorecer a saída em velocidade sem transformar a bola em um objeto preso ao pé.
+
+Durante a condução, o controlador compara a direção atual com a anterior. Mudanças mais bruscas aumentam o deslocamento lateral do toque, com o lado definido pelo sentido real da curva. A finta também informa seu lado ao controlador da bola, que aplica um toque lateral temporário coerente com o corte. A resposta final depende da calibração de física no Play Mode.
+
+## Recuperação defensiva após fintas
+
+Quando um defensor próximo identifica uma finta recente do portador, ele não congela mais completamente. A IA calcula uma direção de recuperação combinando o lado oposto ao corte e o afastamento do atacante, para tentar contornar a finta e voltar à disputa. É uma reação heurística local, não previsão avançada nem pathfinding.
