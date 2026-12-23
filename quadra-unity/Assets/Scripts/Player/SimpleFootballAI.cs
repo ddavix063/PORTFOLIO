@@ -13,6 +13,7 @@ namespace Quadra
         [SerializeField] private float kickDistance = 1.35f;
         [SerializeField] private PlayerActions actions;
         [SerializeField] private PlayerMotor[] teammates;
+        [SerializeField] private PlayerMotor[] opponents;
         [SerializeField] private float actionCooldown = 1.1f;
         [SerializeField] private float stopDistance = 0.7f;
         [SerializeField] private Vector3 attackGoalPosition;
@@ -69,7 +70,35 @@ namespace Quadra
                     if (distance < 1.5f || distance > 10f || forwardProgress < -0.75f) continue;
 
                     float lateralDistance = (offset - attackDirection * forwardProgress).magnitude;
-                    float score = distance + lateralDistance * 0.35f - forwardProgress * 0.2f;
+                    float lanePenalty = 0f;
+                    float receiverPressure = 0f;
+                    if (opponents != null)
+                    {
+                        Vector3 passerPosition = transform.position;
+                        passerPosition.y = 0f;
+                        Vector3 receiverPosition = candidate.transform.position;
+                        receiverPosition.y = 0f;
+                        Vector3 passSegment = receiverPosition - passerPosition;
+                        float segmentLengthSquared = passSegment.sqrMagnitude;
+                        for (int j = 0; j < opponents.Length; j++)
+                        {
+                            PlayerMotor defender = opponents[j];
+                            if (!defender) continue;
+                            Vector3 defenderPosition = defender.transform.position;
+                            defenderPosition.y = 0f;
+                            float projection = segmentLengthSquared > 0.001f
+                                ? Mathf.Clamp01(Vector3.Dot(defenderPosition - passerPosition, passSegment) / segmentLengthSquared)
+                                : 0f;
+                            float distanceToLane = Vector3.Distance(defenderPosition, passerPosition + passSegment * projection);
+                            if (projection > 0.08f && projection < 0.92f && distanceToLane < 1.15f)
+                                lanePenalty += (1.15f - distanceToLane) * 2.4f;
+                            float distanceToReceiver = Vector3.Distance(defenderPosition, receiverPosition);
+                            if (distanceToReceiver < 2.2f)
+                                receiverPressure += (2.2f - distanceToReceiver) * 1.1f;
+                        }
+                    }
+                    float score = distance + lateralDistance * 0.35f - forwardProgress * 0.2f
+                        + lanePenalty + receiverPressure;
                     if (score < bestScore)
                     {
                         bestScore = score;
