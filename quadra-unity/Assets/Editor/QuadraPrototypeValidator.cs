@@ -179,6 +179,29 @@ namespace Quadra.EditorTools
             PlayerActions[] playerActions = Object.FindObjectsOfType<PlayerActions>();
             if (playerActions.Length != 6)
                 issues.Add("Arena: esperados seis PlayerActions nos jogadores de linha; encontrados " + playerActions.Length + ".");
+            string playerBuilderSourcePath = "Assets/Editor/QuadraPrototypeBuilder.cs";
+            if (System.IO.File.Exists(playerBuilderSourcePath))
+            {
+                string playerBuilderSource = System.IO.File.ReadAllText(playerBuilderSourcePath);
+                string[] requiredKitParts =
+                {
+                    "Jersey_ChestStripe", "Jersey_Collar", "Shorts_Trim_Left",
+                    "Socks_Left", "Shoe_Sole_Left", "Jersey_Shoulder_Left"
+                };
+                foreach (string partName in requiredKitParts)
+                    if (!playerBuilderSource.Contains(partName))
+                        issues.Add("Projeto: detalhe de uniforme procedural ausente: " + partName + ".");
+            }
+            string appearanceSourcePath = "Assets/Scripts/Match/TeamAppearanceController.cs";
+            if (System.IO.File.Exists(appearanceSourcePath))
+            {
+                string appearanceSource = System.IO.File.ReadAllText(appearanceSourcePath);
+                if (!appearanceSource.Contains("StartsWith(\"Jersey_\")")
+                    || !appearanceSource.Contains("StartsWith(\"Shorts_Trim\")")
+                    || !appearanceSource.Contains("StartsWith(\"Socks_Trim\")"))
+                    issues.Add("Projeto: aplicação das cores secundárias do uniforme incompleta.");
+            }
+
             string simpleAiSourcePath = "Assets/Scripts/Player/SimpleFootballAI.cs";
             if (System.IO.File.Exists(simpleAiSourcePath))
             {
