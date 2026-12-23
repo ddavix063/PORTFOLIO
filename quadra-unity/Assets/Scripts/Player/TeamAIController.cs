@@ -15,6 +15,7 @@ namespace Quadra
         [SerializeField] private float decisionInterval = 0.2f;
         [SerializeField] private float supportDepth = 2.2f;
         [SerializeField] private float supportWidth = 3f;
+        [SerializeField, Range(0f, 3f)] private float supportLanePreferenceWeight = 1.35f;
         [SerializeField] private Vector2 courtHalfExtents = new Vector2(8.5f, 7.2f);
 
         private float nextDecisionTime;
@@ -34,6 +35,7 @@ namespace Quadra
             float depth = supportDepth + (playerIndex % 2) * 1.1f;
             Vector3 bestPoint = carrierPosition + attackDirection * depth;
             float bestScore = float.MaxValue;
+            float preferredLane = SupportLanes[playerIndex % SupportLanes.Length];
 
             for (int laneIndex = 0; laneIndex < SupportLanes.Length; laneIndex++)
             {
@@ -68,8 +70,11 @@ namespace Quadra
 
                 // Prefer reachable lanes that are not already occupied by a defender
                 // or another teammate, while keeping the run connected to the carrier.
+                float lanePreferencePenalty = Mathf.Abs(SupportLanes[laneIndex] - preferredLane)
+                    * supportLanePreferenceWeight;
                 float score = Vector3.Distance(player.transform.position, candidate) * 0.18f
-                    - Mathf.Min(nearestOpponent, 5f) * 0.9f + teammateCrowding;
+                    - Mathf.Min(nearestOpponent, 5f) * 0.9f + teammateCrowding
+                    + lanePreferencePenalty;
                 if (score < bestScore)
                 {
                     bestScore = score;
@@ -138,7 +143,8 @@ namespace Quadra
                 {
                     // Each covering defender tracks a different opposing player,
                     // staying goal-side rather than collapsing onto the ball.
-                    PlayerMotor markedOpponent = opponents[i % opponents.Length];
+                    int defenderSlot = chaserIndex >= 0 && i > chaserIndex ? i - 1 : i;
+                    PlayerMotor markedOpponent = opponents[defenderSlot % opponents.Length];
                     Vector3 markPosition = markedOpponent ? markedOpponent.transform.position : ball.transform.position;
                     supportPoint = markPosition - attackDirection * 1.05f + Vector3.right * lane * 0.18f;
                 }
