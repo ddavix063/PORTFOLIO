@@ -32,6 +32,7 @@ Inicial → Jogar → Selecionar equipe → Formação → Arena → Partida →
 - Adversários que pressionam e tentam recuperar a bola.
 - Companheiros que abrem linha de passe.
 - Finalização inicial da IA direcionada ao gol adversário quando o atleta está em alcance de chute.
+- Passe da IA direcionado a um companheiro elegível em posição avançada, com avanço do portador em direção ao gol.
 - Detecção de gol e reinício após gol.
 - Pausa, fim de partida e revanche.
 
