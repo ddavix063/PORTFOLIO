@@ -13,7 +13,7 @@ Crie um projeto chamado `QUADRA` usando o template **3D (URP)**. Copie as pastas
 
 ### Gerar a primeira versão automaticamente
 
-Depois que os scripts compilarem, abra **Tools > QUADRA > Generate Prototype** e confirme. A ferramenta cria materiais provisórios, um asset de formação 1-1-1, a cena `MainMenu`, a arena `Arena_01`, seis jogadores cápsula, bola, gols, câmera, HUD, joystick, botões de passe/chute/desarme, troca de jogador, controladores de formação e coordenadores de IA para as duas equipes e referências básicas. As duas cenas são adicionadas a Build Settings. Em seguida, abra **Tools > QUADRA > Validate Prototype** para verificar objetos e referências estruturais. Abra `Assets/Scenes/MainMenu.unity` e pressione Play.
+Depois que os scripts compilarem, abra **Tools > QUADRA > Generate Prototype** e confirme. A ferramenta cria materiais provisórios, um asset de formação 1-1-1, a cena `MainMenu`, a arena `Arena_01`, seis jogadores cápsula, bola, gols, câmera, HUD, joystick, botões de passe/chute/desarme, troca de jogador, controladores de formação, atributos de equipe (velocidade/controle/chute) e coordenadores de IA para as duas equipes e referências básicas. As duas cenas são adicionadas a Build Settings. Em seguida, abra **Tools > QUADRA > Validate Prototype** para verificar objetos e referências estruturais. Abra `Assets/Scenes/MainMenu.unity` e pressione Play.
 
 Essa ferramenta gera uma *graybox* funcional para acelerar a montagem — não modelos finais, animações, arte profissional ou uma build validada. Se houver erro no Console, corrija-o antes de avançar. Os passos abaixo explicam a estrutura e permitem revisar/ajustar a cena gerada; não é necessário recriar manualmente os objetos que o gerador já criou.
 
