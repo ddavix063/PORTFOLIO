@@ -314,12 +314,15 @@ namespace Quadra.EditorTools
             GameObject passObject = CreateButton(canvas.transform, "PassButton", "PASSE", new Vector2(0.82f, 0.2f), new Vector2(0.13f, 0.12f));
             GameObject shootObject = CreateButton(canvas.transform, "ShootButton", "CHUTE", new Vector2(0.92f, 0.32f), new Vector2(0.14f, 0.14f));
             GameObject tackleObject = CreateButton(canvas.transform, "TackleButton", "DESARME", new Vector2(0.72f, 0.2f), new Vector2(0.13f, 0.12f));
+            GameObject shieldObject = CreateButton(canvas.transform, "ShieldButton", "PROTEGER", new Vector2(0.82f, 0.38f), new Vector2(0.14f, 0.12f));
             TouchActionButton pass = passObject.AddComponent<TouchActionButton>();
             TouchActionButton shoot = shootObject.AddComponent<TouchActionButton>();
             TouchActionButton tackle = tackleObject.AddComponent<TouchActionButton>();
+            TouchActionButton shield = shieldObject.AddComponent<TouchActionButton>();
             SetEnum(pass, "actionType", 0);
             SetEnum(shoot, "actionType", 1);
             SetEnum(tackle, "actionType", 2);
+            SetEnum(shield, "actionType", 3);
 
             GameObject switchObject = CreateButton(canvas.transform, "SwitchPlayerButton", "TROCAR", new Vector2(0.7f, 0.38f), new Vector2(0.12f, 0.09f));
             PlayerSwitchButton switcher = switchObject.AddComponent<PlayerSwitchButton>();
@@ -332,6 +335,7 @@ namespace Quadra.EditorTools
             SetObject(teamController, "passButton", pass);
             SetObject(teamController, "shootButton", shoot);
             SetObject(teamController, "tackleButton", tackle);
+            SetObject(teamController, "shieldButton", shield);
             SetObject(teamController, "followCamera", follow);
             SetObject(teamController, "ball", ball);
             SetObject(switcher, "teamController", teamController);
