@@ -313,3 +313,10 @@ O `PlayerMotor.ActualSpeedNormalized` expõe a velocidade horizontal medida pelo
 ## Carregamento visual do chute
 
 O botão de chute por toque e o botão B/Circle do controle iniciam uma fase de preparação visual enquanto permanecem pressionados. O progresso é enviado a `PlayerVisualAnimator` e altera gradualmente a postura do atleta; ao soltar, `PlayerActions.ShootCharged` aplica a potência correspondente e inicia a animação de finalização. Se o jogador perder a posse, trocar de atleta, sair do foco ou cancelar o toque, a preparação é cancelada sem disparar um chute involuntário. Tanto o toque quanto o controle calculam a carga pelo tempo real entre pressionar e soltar, usando uma janela configurável. A pose é procedural e não representa ainda contato preciso pé-bola; sincronização temporal e sensação de potência precisam ser avaliadas no Play Mode.
+
+
+## Sincronização do contato e recuperação do chute
+
+O carregamento por toque e controle prepara o atleta antes da finalização. Quando `BallController.Kick` aceita o chute, retorna confirmação; somente então `PlayerActions` inicia a fase visual de contato no mesmo frame lógico da aplicação do impulso à bola. A pose de preparação é fornecida pelo carregamento; a animação de saída começa no contato e combina impulso da perna, contrapeso dos braços e inclinação do tronco, seguindo para uma recuperação suavizada. A intensidade visual acompanha a carga aplicada. Se a física rejeitar a tentativa, a animação de chute não é iniciada.
+
+O caminho do Input System moderno e o caminho legado chamam `BeginShotCharge`; o botão de toque mantém o mesmo ciclo de pressionar, atualizar, soltar ou cancelar. O validador verifica a presença dessa integração e das fases de contato/recuperação. Essa checagem é estrutural: ainda é necessário observar no Play Mode se o contato visual coincide com o deslocamento da bola em diferentes taxas de quadros e calibrar os ângulos no modelo final.
