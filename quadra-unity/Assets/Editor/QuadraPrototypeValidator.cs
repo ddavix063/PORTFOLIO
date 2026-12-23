@@ -359,6 +359,10 @@ namespace Quadra.EditorTools
                     && (!System.IO.File.ReadAllText(ballSourcePath).Contains("DeflectFromGoalkeeper")
                         || !System.IO.File.ReadAllText(ballSourcePath).Contains("PhysicsPosition")))
                     issues.Add("Arena: método de rebote do goleiro ausente na bola.");
+                string keeperSourcePath = "Assets/Scripts/Player/GoalkeeperAI.cs";
+                if (System.IO.File.Exists(keeperSourcePath)
+                    && !System.IO.File.ReadAllText(keeperSourcePath).Contains("ballStillBeforeGoalLine"))
+                    issues.Add("Arena: defesa do goleiro precisa ocorrer antes da linha de gol.");
 
                 Rigidbody ballBody = ball.GetComponent<Rigidbody>();
                 if (ballBody && ballBody.isKinematic)
