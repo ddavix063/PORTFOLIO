@@ -36,6 +36,20 @@ namespace Quadra.EditorTools
                 "This creates or replaces Assets/Scenes/MainMenu.unity and Arena_01.unity. Continue?",
                 "Generate", "Cancel")) return;
 
+            GeneratePrototype();
+            EditorUtility.DisplayDialog(
+                "QUADRA prototype created",
+                "Graybox scenes saved in Assets/Scenes. Open MainMenu and press Play. Review the Console and Inspector before building.",
+                "OK");
+        }
+
+        public static void GenerateForCI()
+        {
+            GeneratePrototype();
+        }
+
+        private static void GeneratePrototype()
+        {
             EnsureFolders();
             CreateMaterials();
             CreateDefaultFormationAsset();
@@ -46,11 +60,6 @@ namespace Quadra.EditorTools
             ConfigureBuildScenes();
             AssetDatabase.SaveAssets();
             AssetDatabase.Refresh();
-
-            EditorUtility.DisplayDialog(
-                "QUADRA prototype created",
-                "Graybox scenes saved in Assets/Scenes. Open MainMenu and press Play. Review the Console and Inspector before building.",
-                "OK");
         }
 
         private static void EnsureFolders()
