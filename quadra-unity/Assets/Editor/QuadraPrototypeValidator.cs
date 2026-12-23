@@ -87,6 +87,14 @@ namespace Quadra.EditorTools
             {
                 SerializedObject goalkeeperSo = new SerializedObject(goalkeeper);
                 CheckReference(goalkeeperSo, "ball", "Arena: goleiro sem referência à bola.", issues);
+
+                Rigidbody goalkeeperBody = goalkeeper.GetComponent<Rigidbody>();
+                CapsuleCollider goalkeeperCollider = goalkeeper.GetComponent<CapsuleCollider>();
+                if (!goalkeeperBody || !goalkeeperBody.isKinematic)
+                    issues.Add("Arena: goleiro precisa de Rigidbody cinemático para movimento físico controlado: " + goalkeeper.name + ".");
+                if (!goalkeeperCollider || goalkeeperCollider.isTrigger
+                    || goalkeeperCollider.height < 1.5f || goalkeeperCollider.radius <= 0f)
+                    issues.Add("Arena: colisão física do goleiro ausente ou com dimensões inválidas: " + goalkeeper.name + ".");
             }
             foreach (GoalTrigger goal in goals)
             {
@@ -136,6 +144,11 @@ namespace Quadra.EditorTools
                 }
 
                 SimpleFootballAI playerAI = player.GetComponent<SimpleFootballAI>();
+                CharacterController playerCollider = player.GetComponent<CharacterController>();
+                if (!playerCollider || !playerCollider.enabled || playerCollider.isTrigger
+                    || playerCollider.height < 1.5f || playerCollider.radius <= 0f)
+                    issues.Add("Arena: jogador sem CharacterController físico válido: " + player.name + ".");
+
                 if (playerAI)
                 {
                     SerializedObject playerAISo = new SerializedObject(playerAI);
@@ -171,6 +184,14 @@ namespace Quadra.EditorTools
                 SerializedProperty claimLock = ballSo.FindProperty("postKickClaimLock");
                 if (claimLock == null || claimLock.floatValue < 0f)
                     issues.Add("Arena: bloqueio de retomada após chute inválido na bola.");
+
+                Rigidbody ballBody = ball.GetComponent<Rigidbody>();
+                if (ballBody && ballBody.isKinematic)
+                    issues.Add("Arena: Rigidbody da bola deve ser dinâmico para receber passes e chutes.");
+                if (ballBody && ballBody.collisionDetectionMode != CollisionDetectionMode.ContinuousDynamic)
+                    issues.Add("Arena: bola deve usar Continuous Dynamic para reduzir atravessamentos em alta velocidade.");
+                if (ballBody && ballBody.interpolation != RigidbodyInterpolation.Interpolate)
+                    issues.Add("Arena: bola deve usar interpolação para suavizar o movimento renderizado.");
             }
 
             if (match)
