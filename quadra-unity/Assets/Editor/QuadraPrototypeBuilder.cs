@@ -140,6 +140,17 @@ namespace Quadra.EditorTools
             Transform awayRoot = Child("Away", teams.transform).transform;
             PlayerMotor[] homePlayers = CreateTeam(homeRoot, "Home", homeMaterial, ball, true);
             PlayerMotor[] awayPlayers = CreateTeam(awayRoot, "Away", awayMaterial, ball, false);
+
+            TeamAIController homeAI = homeRoot.gameObject.AddComponent<TeamAIController>();
+            SetArray(homeAI, "players", homePlayers);
+            SetObject(homeAI, "ball", ball);
+            SetBool(homeAI, "attackPositiveZ", true);
+
+            TeamAIController awayAI = awayRoot.gameObject.AddComponent<TeamAIController>();
+            SetArray(awayAI, "players", awayPlayers);
+            SetObject(awayAI, "ball", ball);
+            SetBool(awayAI, "attackPositiveZ", false);
+
             Transform[] homeSpawns = GetSpawnPoints(homeRoot);
             Transform[] awaySpawns = GetSpawnPoints(awayRoot);
 
