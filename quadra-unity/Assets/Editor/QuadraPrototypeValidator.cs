@@ -82,7 +82,22 @@ namespace Quadra.EditorTools
                 SerializedProperty diveLeanAngle = goalkeeperSo.FindProperty("diveLeanAngle");
                 SerializedProperty colliderRadiusMultiplier = goalkeeperSo.FindProperty("diveColliderRadiusMultiplier");
                 SerializedProperty colliderReach = goalkeeperSo.FindProperty("diveColliderReach");
+                SerializedProperty saveReach = goalkeeperSo.FindProperty("saveReach");
+                SerializedProperty saveDepth = goalkeeperSo.FindProperty("saveDepth");
+                SerializedProperty saveMinHeight = goalkeeperSo.FindProperty("saveMinHeight");
+                SerializedProperty saveMaxHeight = goalkeeperSo.FindProperty("saveMaxHeight");
+                SerializedProperty saveCooldown = goalkeeperSo.FindProperty("saveCooldown");
                 CapsuleCollider keeperCollider = goalkeeper.GetComponent<CapsuleCollider>();
+                if (saveReach == null || saveReach.floatValue < 0.25f || saveReach.floatValue > 1.5f)
+                    issues.Add("Arena: alcance lateral da defesa do goleiro inválido.");
+                if (saveDepth == null || saveDepth.floatValue < 0.2f || saveDepth.floatValue > 1.2f)
+                    issues.Add("Arena: profundidade de acionamento da defesa inválida.");
+                if (saveMinHeight == null || saveMaxHeight == null
+                    || saveMinHeight.floatValue < 0.05f || saveMaxHeight.floatValue > 2.2f
+                    || saveMinHeight.floatValue >= saveMaxHeight.floatValue)
+                    issues.Add("Arena: faixa vertical de defesa do goleiro inválida.");
+                if (saveCooldown == null || saveCooldown.floatValue < 0.1f || saveCooldown.floatValue > 1.5f)
+                    issues.Add("Arena: recarga da defesa do goleiro inválida.");
                 if (colliderRadiusMultiplier == null || colliderRadiusMultiplier.floatValue < 1f
                     || colliderRadiusMultiplier.floatValue > 1.8f)
                     issues.Add("Arena: expansão do colisor de defesa inválida.");
@@ -323,6 +338,22 @@ namespace Quadra.EditorTools
                 SerializedProperty claimLock = ballSo.FindProperty("postKickClaimLock");
                 if (claimLock == null || claimLock.floatValue < 0f)
                     issues.Add("Arena: bloqueio de retomada após chute inválido na bola.");
+                SerializedProperty reboundRetention = ballSo.FindProperty("keeperReboundRetention");
+                SerializedProperty reboundForward = ballSo.FindProperty("keeperReboundForwardBoost");
+                SerializedProperty reboundLateral = ballSo.FindProperty("keeperReboundLateralBoost");
+                SerializedProperty reboundMaxSpeed = ballSo.FindProperty("keeperReboundMaxSpeed");
+                if (reboundRetention == null || reboundRetention.floatValue < 0.2f || reboundRetention.floatValue > 1f)
+                    issues.Add("Arena: retenção de velocidade do rebote do goleiro inválida.");
+                if (reboundForward == null || reboundForward.floatValue < 0f || reboundForward.floatValue > 4f)
+                    issues.Add("Arena: impulso frontal do rebote inválido.");
+                if (reboundLateral == null || reboundLateral.floatValue < 0f || reboundLateral.floatValue > 3f)
+                    issues.Add("Arena: impulso lateral do rebote inválido.");
+                if (reboundMaxSpeed == null || reboundMaxSpeed.floatValue < 2f || reboundMaxSpeed.floatValue > 14f)
+                    issues.Add("Arena: limite de velocidade do rebote inválido.");
+                string ballSourcePath = "Assets/Scripts/Ball/BallController.cs";
+                if (System.IO.File.Exists(ballSourcePath)
+                    && !System.IO.File.ReadAllText(ballSourcePath).Contains("DeflectFromGoalkeeper"))
+                    issues.Add("Arena: método de rebote do goleiro ausente na bola.");
 
                 Rigidbody ballBody = ball.GetComponent<Rigidbody>();
                 if (ballBody && ballBody.isKinematic)
