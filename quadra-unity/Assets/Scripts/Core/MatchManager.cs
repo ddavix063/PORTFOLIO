@@ -27,11 +27,13 @@ namespace Quadra
         private float timeRemaining;
         private bool running;
         private GoalkeeperAI[] goalkeepers;
+        private TeamAIController[] teamControllers;
 
         private void Start()
         {
             timeRemaining = matchLengthSeconds;
             goalkeepers = FindObjectsOfType<GoalkeeperAI>();
+            teamControllers = FindObjectsOfType<TeamAIController>();
             running = true;
             RefreshUI();
             if (resultPanel) resultPanel.SetActive(false);
@@ -84,6 +86,7 @@ namespace Quadra
             TeleportTeam(homeSpawnPoints);
             TeleportTeam(awaySpawnPoints);
             ResetGoalkeepers();
+            ResetTeamAI();
             running = true;
             if (timeRemaining <= 0f) EndMatch();
         }
@@ -98,6 +101,15 @@ namespace Quadra
             ResetGoalkeepers();
             running = true;
             if (timeRemaining <= 0f) EndMatch();
+        }
+
+        private void ResetTeamAI()
+        {
+            if (teamControllers == null)
+                teamControllers = FindObjectsOfType<TeamAIController>();
+            if (teamControllers == null) return;
+            for (int i = 0; i < teamControllers.Length; i++)
+                if (teamControllers[i]) teamControllers[i].ResetForKickoff();
         }
 
         private void ResetGoalkeepers()
