@@ -116,6 +116,65 @@ namespace Quadra
             return bestPoint;
         }
 
+        private PlayerMotor GetDefensiveMark(int defenderIndex, int chaserIndex)
+        {
+            if (opponents == null || opponents.Length == 0 || players == null) return null;
+
+            // Assign opponents greedily in defender order. Each covering defender
+            // receives a different mark whenever enough opponents are available.
+            bool[] assigned = new bool[opponents.Length];
+            PlayerMotor selectedForDefender = null;
+            for (int slot = 0; slot <= defenderIndex && slot < players.Length; slot++)
+            {
+                if (slot == chaserIndex) continue;
+                PlayerMotor defender = players[slot];
+                SimpleFootballAI defenderAI = defender ? defender.GetComponent<SimpleFootballAI>() : null;
+                if (!defender || !defenderAI || !defenderAI.isActiveAndEnabled) continue;
+
+                int bestOpponentIndex = -1;
+                float bestScore = float.MaxValue;
+                for (int j = 0; j < opponents.Length; j++)
+                {
+                    PlayerMotor opponent = opponents[j];
+                    if (!opponent || assigned[j]) continue;
+
+                    float distance = Vector3.Distance(defender.transform.position, opponent.transform.position);
+                    float ballThreat = ball && ball.Owner == opponent ? 0.35f : 0f;
+                    float score = distance - ballThreat;
+                    if (score < bestScore)
+                    {
+                        bestScore = score;
+                        bestOpponentIndex = j;
+                    }
+                }
+
+                // If there are fewer opponents than covering defenders, allow
+                // the closest mark to be shared rather than leaving a defender idle.
+                if (bestOpponentIndex < 0)
+                {
+                    for (int j = 0; j < opponents.Length; j++)
+                    {
+                        PlayerMotor opponent = opponents[j];
+                        if (!opponent) continue;
+                        float score = Vector3.Distance(defender.transform.position, opponent.transform.position);
+                        if (score < bestScore)
+                        {
+                            bestScore = score;
+                            bestOpponentIndex = j;
+                        }
+                    }
+                }
+
+                if (bestOpponentIndex >= 0)
+                {
+                    selectedForDefender = opponents[bestOpponentIndex];
+                    assigned[bestOpponentIndex] = true;
+                }
+            }
+
+            return selectedForDefender;
+        }
+
         private Vector3 GetDefensiveSupportPoint(PlayerMotor markedOpponent, int defenderIndex,
             int chaserIndex, Vector3 attackDirection, Vector3 ballPosition)
         {
@@ -386,8 +445,7 @@ namespace Quadra
                 {
                     // Each covering defender tracks a different opposing player,
                     // staying goal-side rather than collapsing onto the ball.
-                    int defenderSlot = chaserIndex >= 0 && i > chaserIndex ? i - 1 : i;
-                    PlayerMotor markedOpponent = opponents[defenderSlot % opponents.Length];
+                    PlayerMotor markedOpponent = GetDefensiveMark(i, chaserIndex);
                     supportPoint = GetDefensiveSupportPoint(markedOpponent, i, chaserIndex,
                         attackDirection, ball.PhysicsPosition);
                 }
