@@ -1,5 +1,7 @@
 #if UNITY_EDITOR
 using UnityEditor;
+using UnityEditor.Build;
+using System.IO;
 using UnityEditor.Build.Reporting;
 
 namespace Quadra.EditorTools
@@ -16,6 +18,8 @@ namespace Quadra.EditorTools
 
             if (!QuadraPrototypeValidator.ValidateForCI())
                 throw new BuildFailedException("QUADRA structural validation failed. See the Unity Editor log.");
+
+            Directory.CreateDirectory("Build");
 
             var options = new BuildPlayerOptions
             {
