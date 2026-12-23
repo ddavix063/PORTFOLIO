@@ -100,10 +100,13 @@ namespace Quadra
             Vector3 controlDirection = movement > 0.08f
                 ? owner.MoveDirection.normalized : owner.transform.forward;
             float turnIntensity = 0f;
+            float turnSide = 0f;
             if (movement > 0.08f && lastControlDirection.sqrMagnitude > 0.01f)
             {
                 float turnDot = Vector3.Dot(lastControlDirection, controlDirection);
                 turnIntensity = Mathf.InverseLerp(0.8f, -0.25f, turnDot);
+                turnSide = Mathf.Sign(Vector3.Dot(
+                    Vector3.Cross(lastControlDirection, controlDirection), Vector3.up));
             }
             if (movement > 0.08f) lastControlDirection = controlDirection;
             dribblePhase += Time.fixedDeltaTime * touchFrequency * Mathf.Lerp(0.45f, 1f, movement);
@@ -111,8 +114,7 @@ namespace Quadra
             // A ball is nudged toward the outside of a turn instead of cutting through the player's feet.
             float side = !shielding && movement > 0.08f
                 ? Mathf.Sin(dribblePhase) * sideTouchAmount * movement
-                    + turnIntensity * 0.12f * Mathf.Sign(Vector3.Dot(
-                        Vector3.Cross(lastControlDirection, controlDirection), Vector3.up) + 0.001f)
+                    + turnIntensity * 0.12f * turnSide
                 : 0f;
             if (!shielding && movement > 0.08f && lastFeintOwner == owner
                 && Time.time - lastFeintAt < 0.24f)
@@ -292,6 +294,7 @@ namespace Quadra
             body.position = kickoffPoint ? kickoffPoint.position : Vector3.up * 0.25f;
             body.rotation = Quaternion.identity;
             dribblePhase = 0f;
+            lastControlDirection = Vector3.zero;
             lastFeintOwner = null;
             lastFeintAt = -10f;
             firstTouchCarryUntil = 0f;
