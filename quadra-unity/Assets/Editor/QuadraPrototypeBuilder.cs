@@ -490,15 +490,36 @@ namespace Quadra.EditorTools
             visualRoot.transform.SetParent(parent, false);
 
             Material skinMaterial = MakeMaterial("Player_Skin_Neutral", new Color(0.68f, 0.48f, 0.36f));
+            Material hairMaterial = MakeMaterial("Player_Hair_Dark", new Color(0.055f, 0.045f, 0.04f));
             Material shortsMaterial = MakeMaterial("Player_Shorts_Base", new Color(0.12f, 0.13f, 0.15f));
-            Material shoeMaterial = MakeMaterial("Player_Shoes_Base", new Color(0.08f, 0.08f, 0.09f));
+            Material shoeMaterial = MakeMaterial("Player_Shoes_Base", new Color(0.035f, 0.04f, 0.05f));
+            Material detailMaterial = MakeMaterial("Player_Uniform_Detail", Color.white);
+            Material sockMaterial = MakeMaterial("Player_Socks_Base", new Color(0.88f, 0.89f, 0.9f));
 
             CreateBodyPart(visualRoot.transform, "Jersey", PrimitiveType.Capsule,
                 new Vector3(0f, 1.05f, 0f), new Vector3(0.62f, 0.55f, 0.34f), teamMaterial);
             CreateBodyPart(visualRoot.transform, "Head", PrimitiveType.Sphere,
                 new Vector3(0f, 1.67f, 0f), new Vector3(0.29f, 0.31f, 0.29f), skinMaterial);
+            CreateBodyPart(visualRoot.transform, "Neck", PrimitiveType.Cylinder,
+                new Vector3(0f, 1.43f, 0f), new Vector3(0.105f, 0.12f, 0.105f), skinMaterial);
+            CreateBodyPart(visualRoot.transform, "Hair", PrimitiveType.Sphere,
+                new Vector3(0f, 1.84f, -0.015f), new Vector3(0.30f, 0.13f, 0.30f), hairMaterial);
             CreateBodyPart(visualRoot.transform, "Shorts", PrimitiveType.Capsule,
                 new Vector3(0f, 0.62f, 0f), new Vector3(0.52f, 0.28f, 0.31f), shortsMaterial);
+
+            // Team-colored panels and trim make each kit readable from the broadcast camera.
+            CreateBodyPart(visualRoot.transform, "Jersey_ChestStripe", PrimitiveType.Cube,
+                new Vector3(0f, 1.06f, 0.173f), new Vector3(0.075f, 0.43f, 0.018f), detailMaterial);
+            CreateBodyPart(visualRoot.transform, "Jersey_Shoulder_Left", PrimitiveType.Sphere,
+                new Vector3(-0.29f, 1.30f, 0f), new Vector3(0.22f, 0.16f, 0.20f), detailMaterial);
+            CreateBodyPart(visualRoot.transform, "Jersey_Shoulder_Right", PrimitiveType.Sphere,
+                new Vector3(0.29f, 1.30f, 0f), new Vector3(0.22f, 0.16f, 0.20f), detailMaterial);
+            CreateBodyPart(visualRoot.transform, "Jersey_Collar", PrimitiveType.Cylinder,
+                new Vector3(0f, 1.335f, 0f), new Vector3(0.16f, 0.025f, 0.16f), detailMaterial);
+            CreateBodyPart(visualRoot.transform, "Shorts_Trim_Left", PrimitiveType.Cube,
+                new Vector3(-0.258f, 0.62f, 0f), new Vector3(0.025f, 0.20f, 0.26f), detailMaterial);
+            CreateBodyPart(visualRoot.transform, "Shorts_Trim_Right", PrimitiveType.Cube,
+                new Vector3(0.258f, 0.62f, 0f), new Vector3(0.025f, 0.20f, 0.26f), detailMaterial);
 
             // Limb meshes are children of joint pivots so procedural animation
             // rotates from the shoulder and hip instead of spinning around the mesh center.
@@ -516,10 +537,23 @@ namespace Quadra.EditorTools
                 new Vector3(0.17f, 0.62f, 0f), new Vector3(0f, -0.215f, 0f),
                 new Vector3(0.19f, 0.43f, 0.2f), shortsMaterial);
 
+            CreateBodyPart(leftLeg, "Socks_Left", PrimitiveType.Capsule,
+                new Vector3(0f, -0.30f, 0f), new Vector3(0.205f, 0.16f, 0.21f), sockMaterial);
+            CreateBodyPart(rightLeg, "Socks_Right", PrimitiveType.Capsule,
+                new Vector3(0f, -0.30f, 0f), new Vector3(0.205f, 0.16f, 0.21f), sockMaterial);
+            CreateBodyPart(leftLeg, "Socks_Trim_Left", PrimitiveType.Cylinder,
+                new Vector3(0f, -0.22f, 0f), new Vector3(0.105f, 0.018f, 0.105f), detailMaterial);
+            CreateBodyPart(rightLeg, "Socks_Trim_Right", PrimitiveType.Cylinder,
+                new Vector3(0f, -0.22f, 0f), new Vector3(0.105f, 0.018f, 0.105f), detailMaterial);
+
             CreateBodyPart(leftLeg, "Shoe_Left", PrimitiveType.Cube,
                 new Vector3(0f, -0.45f, 0.09f), new Vector3(0.22f, 0.12f, 0.36f), shoeMaterial);
             CreateBodyPart(rightLeg, "Shoe_Right", PrimitiveType.Cube,
                 new Vector3(0f, -0.45f, 0.09f), new Vector3(0.22f, 0.12f, 0.36f), shoeMaterial);
+            CreateBodyPart(leftLeg, "Shoe_Sole_Left", PrimitiveType.Cube,
+                new Vector3(0f, -0.50f, 0.09f), new Vector3(0.225f, 0.025f, 0.34f), detailMaterial);
+            CreateBodyPart(rightLeg, "Shoe_Sole_Right", PrimitiveType.Cube,
+                new Vector3(0f, -0.50f, 0.09f), new Vector3(0.225f, 0.025f, 0.34f), detailMaterial);
         }
 
         private static Transform CreateLimbPivot(Transform parent, string name, Vector3 pivotPosition,
