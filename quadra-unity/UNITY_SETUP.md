@@ -232,7 +232,7 @@ Esta é uma reação procedural simples; a defesa ativa e o rebote físico são 
 
 Quando um chute cruza a linha protegida, o goleiro estima o ponto e a altura de chegada da bola, considera o deslocamento lateral que consegue fazer e só tenta a defesa dentro de uma janela curta junto à linha. A defesa aplica uma deflexão física controlada no Rigidbody: a bola perde parte da velocidade, recebe impulso para fora do gol e um componente lateral, e continua livre para qualquer atleta disputar. O goleiro não ganha posse. A recarga impede defesas repetidas no mesmo lance.
 
-Os parâmetros de alcance, profundidade, altura e recarga da defesa, além da retenção e dos limites de velocidade do rebote, são verificados pelo validador. O cálculo é uma aproximação balística simples; colisões, quique, ângulos e sensação final ainda precisam ser calibrados no Play Mode. Chutes muito altos, muito abertos ou fora do alcance não devem ser tratados como defesas.
+Os parâmetros de alcance, profundidade, altura, recarga e meia-largura útil do gol, além da retenção e dos limites de velocidade do rebote, são verificados pelo validador. O goleiro não mergulha nem registra defesa em chutes projetados para fora dos postes. O cálculo é uma aproximação balística simples; colisões, quique, ângulos e sensação final ainda precisam ser calibrados no Play Mode. Chutes muito altos, muito abertos ou fora do alcance não devem ser tratados como defesas.
 
 ## Goleiros — alcance físico durante a defesa
 
