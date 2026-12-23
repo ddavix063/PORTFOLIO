@@ -99,10 +99,12 @@ namespace Quadra
             if (finesse) strength *= 0.9f;
             StartAction(8, finesse ? 0.72f : 0.66f, 1f, strength);
         }
-        public void PlayReceive(float alignment)
+        public void PlayReceive(float alignment) => PlayReceive(alignment, 1f);
+
+        public void PlayReceive(float alignment, float incomingSide)
         {
             float quality = Mathf.InverseLerp(-0.5f, 0.9f, alignment);
-            StartAction(6, 0.36f, alignment, Mathf.Lerp(1.15f, 0.78f, quality));
+            StartAction(6, 0.42f, incomingSide, Mathf.Lerp(1.15f, 0.78f, quality));
         }
 
         private void PlayRecovery() => StartAction(9, 0.3f, 1f);
@@ -229,17 +231,19 @@ namespace Quadra
                     actionYaw = pulse * 8f * actionSide;
                     actionRoll = pulse * 6f * actionSide;
                 }
-                else if (actionType == 6) // Receiving touch: open the frame and cushion the incoming ball.
+                else if (actionType == 6) // First touch: open the frame and present the receiving side.
                 {
+                    float cushion = Mathf.Sin(progress * Mathf.PI);
                     leftArmAngle -= pulse * 18f;
                     rightArmAngle -= pulse * 18f;
-                    leftArmSpread = -pulse * 20f;
-                    rightArmSpread = pulse * 20f;
-                    leftLegAngle += pulse * 10f;
-                    rightLegAngle += pulse * 10f;
-                    actionBob -= pulse * 0.055f * actionStrength;
-                    actionLean += pulse * 9f * actionStrength;
-                    actionYaw = pulse * 3f * actionSide;
+                    leftArmSpread = -pulse * 16f * actionSide;
+                    rightArmSpread = pulse * 20f * actionSide;
+                    leftLegAngle += cushion * 8f - pulse * 7f * actionSide;
+                    rightLegAngle += cushion * 8f + pulse * 7f * actionSide;
+                    actionBob -= cushion * 0.045f * actionStrength;
+                    actionLean += pulse * 7f * actionStrength;
+                    actionYaw = pulse * 4f * actionSide;
+                    actionRoll = pulse * 2.5f * actionSide;
                 }
                 else if (actionType == 7) // Ground/through pass: compact swing and low follow-through.
                 {
