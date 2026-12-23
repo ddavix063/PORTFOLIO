@@ -63,8 +63,8 @@ namespace Quadra
         {
             EndContain();
             EndShield();
-            EndSprint();
             if (!CanPlayBall()) return;
+            motor.EndSprintWithCarry();
             Vector3 direction = motor.HasMoveInput ? motor.MoveDirection : transform.forward;
             if (ball.Kick(motor, direction, false, shootingMultiplier))
                 PlayPassAnimation(0.35f, false);
@@ -74,8 +74,8 @@ namespace Quadra
         {
             EndContain();
             EndShield();
-            EndSprint();
             if (!CanPlayBall()) return;
+            motor.EndSprintWithCarry();
             Vector3 direction = target - transform.position;
             direction.y = 0f;
             if (ball.Kick(motor, direction, false, shootingMultiplier))
@@ -107,8 +107,8 @@ namespace Quadra
         {
             EndContain();
             EndShield();
-            EndSprint();
             if (!CanPlayBall()) return;
+            motor.EndSprintWithCarry();
             Vector3 direction = motor.HasMoveInput ? motor.MoveDirection : transform.forward;
             direction.y = 0.015f;
             if (ball.Kick(motor, direction, false, 1.12f))
@@ -119,8 +119,8 @@ namespace Quadra
         {
             EndContain();
             EndShield();
-            EndSprint();
             if (!CanPlayBall()) return;
+            motor.EndSprintWithCarry();
             Vector3 direction = motor.HasMoveInput ? motor.MoveDirection : transform.forward;
             if (ball.Kick(motor, direction, false, 1f, true))
                 PlayPassAnimation(0.72f, true);
