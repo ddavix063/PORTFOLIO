@@ -179,6 +179,16 @@ namespace Quadra.EditorTools
             PlayerActions[] playerActions = Object.FindObjectsOfType<PlayerActions>();
             if (playerActions.Length != 6)
                 issues.Add("Arena: esperados seis PlayerActions nos jogadores de linha; encontrados " + playerActions.Length + ".");
+            string keeperAppearanceSourcePath = "Assets/Editor/QuadraPrototypeBuilder.cs";
+            if (System.IO.File.Exists(keeperAppearanceSourcePath))
+            {
+                string keeperSource = System.IO.File.ReadAllText(keeperAppearanceSourcePath);
+                if (!keeperSource.Contains("SetArray(homeAppearance, \"additionalVisualRoots\"")
+                    || !keeperSource.Contains("SetArray(awayAppearance, \"additionalVisualRoots\"")
+                    || !keeperSource.Contains("CreateGoalkeeper(homeRoot")
+                    || !keeperSource.Contains("CreateGoalkeeper(awayRoot"))
+                    issues.Add("Projeto: goleiros não estão vinculados à paleta visual de suas equipes.");
+            }
             string playerBuilderSourcePath = "Assets/Editor/QuadraPrototypeBuilder.cs";
             if (System.IO.File.Exists(playerBuilderSourcePath))
             {
@@ -196,7 +206,9 @@ namespace Quadra.EditorTools
             if (System.IO.File.Exists(appearanceSourcePath))
             {
                 string appearanceSource = System.IO.File.ReadAllText(appearanceSourcePath);
-                if (!appearanceSource.Contains("StartsWith(\"Jersey_\")")
+                if (!appearanceSource.Contains("additionalVisualRoots")
+                    || !appearanceSource.Contains("ApplyPaletteToRoot")
+                    || !appearanceSource.Contains("StartsWith(\"Jersey_\")")
                     || !appearanceSource.Contains("StartsWith(\"Shorts_Trim\")")
                     || !appearanceSource.Contains("StartsWith(\"Socks_Trim\")"))
                     issues.Add("Projeto: aplicação das cores secundárias do uniforme incompleta.");
