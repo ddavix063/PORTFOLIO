@@ -128,6 +128,12 @@ namespace Quadra.EditorTools
                         issues.Add("Arena: IA sem alvo do gol adversário: " + player.name + ".");
                     CheckArray(playerAISo, "teammates", "Arena: IA sem lista de companheiros para passe: " + player.name + ".", issues);
                     CheckArray(playerAISo, "opponents", "Arena: IA sem lista de adversários para avaliar linhas de passe: " + player.name + ".", issues);
+                    SerializedProperty separationRadius = playerAISo.FindProperty("teammateSeparationRadius");
+                    SerializedProperty separationWeight = playerAISo.FindProperty("teammateSeparationWeight");
+                    if (separationRadius == null || separationRadius.floatValue <= 0f)
+                        issues.Add("Arena: raio de separação entre companheiros inválido: " + player.name + ".");
+                    if (separationWeight == null || separationWeight.floatValue < 0f)
+                        issues.Add("Arena: intensidade de separação entre companheiros inválida: " + player.name + ".");
                     SerializedProperty teammatesProperty = playerAISo.FindProperty("teammates");
                     if (teammatesProperty != null && teammatesProperty.arraySize < 3)
                         issues.Add("Arena: IA precisa reconhecer os três jogadores da equipe: " + player.name + ".");
