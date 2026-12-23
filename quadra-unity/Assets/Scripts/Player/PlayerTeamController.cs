@@ -78,27 +78,60 @@ namespace Quadra
                 return;
             }
 
-            activeIndex = Mathf.Clamp(startingPlayerIndex, 0, players.Length - 1);
+            startingPlayerIndex = Mathf.Clamp(startingPlayerIndex, 0, players.Length - 1);
+            activeIndex = FindValidPlayerIndex(startingPlayerIndex, 1);
+            if (activeIndex < 0)
+            {
+                Debug.LogError("QUADRA: a escalação não contém nenhum PlayerMotor válido.", this);
+                enabled = false;
+                return;
+            }
             AssignActivePlayer();
         }
 
         public void CyclePlayer()
         {
             if (players == null || players.Length < 2) return;
-            activeIndex = (activeIndex + 1) % players.Length;
+            int next = FindValidPlayerIndex(activeIndex + 1, 1);
+            if (next >= 0 && next != activeIndex)
+            {
+                activeIndex = next;
+                AssignActivePlayer();
+            }
+        }
+
+        public void ResetToStartingPlayer()
+        {
+            if (players == null || players.Length == 0) return;
+            int initial = FindValidPlayerIndex(startingPlayerIndex, 1);
+            if (initial < 0) return;
+            activeIndex = initial;
             AssignActivePlayer();
+        }
+
+        private int FindValidPlayerIndex(int start, int direction)
+        {
+            if (players == null || players.Length == 0) return -1;
+            int count = players.Length;
+            int index = ((start % count) + count) % count;
+            for (int i = 0; i < count; i++)
+            {
+                if (players[index]) return index;
+                index = (index + direction + count) % count;
+            }
+            return -1;
         }
 
         public void SelectNearestToBall()
         {
             if (!ball || players == null || players.Length == 0) return;
 
-            int bestIndex = activeIndex;
+            int bestIndex = -1;
             float bestDistance = float.MaxValue;
             for (int i = 0; i < players.Length; i++)
             {
                 if (!players[i]) continue;
-                float distance = (players[i].transform.position - ball.transform.position).sqrMagnitude;
+                float distance = (players[i].transform.position - ball.PhysicsPosition).sqrMagnitude;
                 if (distance < bestDistance)
                 {
                     bestDistance = distance;
@@ -106,8 +139,11 @@ namespace Quadra
                 }
             }
 
-            activeIndex = bestIndex;
-            AssignActivePlayer();
+            if (bestIndex >= 0)
+            {
+                activeIndex = bestIndex;
+                AssignActivePlayer();
+            }
         }
 
         public void SelectPlayer(int index)
@@ -156,7 +192,13 @@ namespace Quadra
         private void AssignActivePlayer()
         {
             PlayerMotor active = ActivePlayer;
-            if (!active) return;
+            if (!active)
+            {
+                int fallback = FindValidPlayerIndex(activeIndex, 1);
+                if (fallback < 0) return;
+                activeIndex = fallback;
+                active = ActivePlayer;
+            }
 
             foreach (PlayerMotor player in players)
             {
