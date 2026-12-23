@@ -32,6 +32,11 @@ namespace Quadra
         private bool sprintLocked;
         private Vector3 feintDirection;
         private float feintEndsAt;
+        private bool containMode;
+        private Vector3 slideDirection;
+        private float slideEndsAt;
+        [SerializeField, Range(0.15f, 0.5f)] private float slideDuration = 0.28f;
+        [SerializeField, Range(1f, 4f)] private float slideLungeStrength = 2.4f;
         [SerializeField, Range(0.2f, 0.6f)] private float feintDuration = 0.28f;
         [SerializeField, Range(0.4f, 1.2f)] private float feintSteerStrength = 0.82f;
         [SerializeField, Range(1f, 1.5f)] private float feintSpeedMultiplier = 1.18f;
@@ -69,7 +74,10 @@ namespace Quadra
             }
 
             bool feintActive = Time.time < feintEndsAt;
-            if (feintActive)
+            bool sliding = Time.time < slideEndsAt;
+            if (sliding)
+                desired = Vector3.ClampMagnitude(desired * 0.35f + slideDirection * 0.85f, 1f);
+            else if (feintActive)
                 desired = Vector3.ClampMagnitude(desired + feintDirection * feintSteerStrength, 1f);
             else
                 feintDirection = Vector3.zero;
@@ -79,6 +87,8 @@ namespace Quadra
             {
                 Quaternion target = Quaternion.LookRotation(desired, Vector3.up);
                 float effectiveTurnSpeed = shielding ? turnSpeed * 0.72f : turnSpeed;
+                if (containMode) effectiveTurnSpeed *= 1.18f;
+                if (sliding) effectiveTurnSpeed *= 0.35f;
                 transform.rotation = Quaternion.Slerp(transform.rotation, target, effectiveTurnSpeed * Time.deltaTime);
             }
 
@@ -87,6 +97,8 @@ namespace Quadra
             verticalVelocity.y += gravity * Time.deltaTime;
             float movementMultiplier = shielding ? shieldMoveMultiplier
                 : (IsSprinting ? sprintSpeedMultiplier : (feintActive ? feintSpeedMultiplier : 1f));
+            if (containMode) movementMultiplier *= 0.78f;
+            if (sliding) movementMultiplier = Mathf.Max(movementMultiplier, slideLungeStrength);
             controller.Move((desired * moveSpeed * teamPaceMultiplier * movementMultiplier + verticalVelocity) * Time.deltaTime);
         }
 
@@ -144,6 +156,24 @@ namespace Quadra
             if (value) SetSprinting(false);
         }
 
+        public void SetContainMode(bool value)
+        {
+            containMode = value;
+            if (value) SetSprinting(false);
+        }
+
+        public bool BeginSlideLunge(Vector3 direction)
+        {
+            if (shielding || Time.time < slideEndsAt) return false;
+            Vector3 horizontal = Vector3.ProjectOnPlane(direction, Vector3.up);
+            if (horizontal.sqrMagnitude < 0.01f) horizontal = transform.forward;
+            slideDirection = horizontal.normalized;
+            slideEndsAt = Time.time + slideDuration;
+            SetSprinting(false);
+            SetShielding(false);
+            return true;
+        }
+
         public void ApplyContactPush(Vector3 direction, float distance)
         {
             if (!controller || !controller.enabled || direction.sqrMagnitude < 0.001f || distance <= 0f) return;
@@ -199,6 +229,9 @@ namespace Quadra
             staminaRecoveryAt = Time.time;
             feintDirection = Vector3.zero;
             feintEndsAt = 0f;
+            containMode = false;
+            slideDirection = Vector3.zero;
+            slideEndsAt = 0f;
             externalInput = Vector2.zero;
             gamepadInput = Vector2.zero;
             externalWorldDirection = Vector3.zero;
