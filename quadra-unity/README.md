@@ -1,49 +1,51 @@
 # QUADRA
 
-Projeto de um jogo original de futebol de rua 3D, pensado primeiro para iPhone.
+Jogo original de futebol de rua 3D, planejado primeiro para iPhone e desenvolvido em Unity/C#.
 
-## Visão
-QUADRA busca entregar partidas rápidas e competitivas de futebol de rua, com identidade própria, equipes fictícias, arenas compactas, controles adaptados ao toque e apresentação esportiva.
+## Conceito
 
-É inspirado no gênero e na estrutura de jogos de futebol arcade/rua. Não utiliza código, marcas, atletas, uniformes, arenas, áudio ou outros ativos proprietários de EA/FIFA.
+Partidas rápidas de futebol de rua com equipes fictícias, arenas compactas, controles por toque e identidade visual própria. A referência é o gênero de futebol arcade/rua — não uma cópia de FIFA/EA. O projeto não utiliza código, marcas, atletas, uniformes, arenas, áudio ou outros ativos proprietários de terceiros.
 
-## Plataforma e tecnologia
-- Plataforma prioritária: iOS.
-- Engine planejada: Unity, com projeto nativo e pipeline 3D otimizado para dispositivos móveis.
-- Linguagem: C#.
-- Renderização: URP, com qualidade escalável.
-- Controle: joystick virtual e botões contextuais.
+## Estado atual
 
-## Primeiro marco: vertical slice 3v3
-1. Menu inicial.
-2. Seleção entre duas equipes fictícias.
-3. Escolha de formação predefinida.
-4. Arena 3D compacta.
-5. Partida 3 contra 3 com movimento, passe, chute, posse e IA básica.
-6. Placar, cronômetro, gols e tela de resultado.
-7. Opção de revanche.
+**Protótipo de código e documentação — ainda não é uma build jogável.**
 
-## Sistemas posteriores
-- Criação e personalização do atleta.
-- Uniformes e cosméticos originais.
-- Mais arenas e equipes.
-- Dribles, fintas, habilidades e animações.
-- Progressão, desafios e desbloqueios.
-- Modos adicionais e multiplayer, após estabilizar o jogo principal.
+Já existem scripts-base para:
+- movimentação do atleta e joystick virtual;
+- posse, domínio, passe e chute da bola;
+- IA simples de movimentação;
+- placar, cronômetro, gols e reinício da partida;
+- câmera de acompanhamento;
+- dados de equipes e formações;
+- botões de passe e chute por toque.
 
-## Estrutura planejada
-- Assets/Game/Core: regras, estados e configuração da partida.
-- Assets/Game/Player: controle, atributos e animação.
-- Assets/Game/Ball: física, posse e interação.
-- Assets/Game/AI: tomada de decisão dos jogadores controlados pelo jogo.
-- Assets/Game/Match: times, formações, placar e cronômetro.
-- Assets/Game/UI: menus e HUD.
-- Assets/Game/Customization: atleta e uniformes.
-- Assets/Art: modelos, materiais, arenas e efeitos.
-- Assets/Audio: música e efeitos sonoros.
+Documentação:
+- [Documento de visão e design](GAME_DESIGN.md)
+- [Guia de montagem da cena no Unity](UNITY_SETUP.md)
+
+## Tecnologia
+
+- Unity 2022.3 LTS ou LTS posterior compatível.
+- C#.
+- Universal Render Pipeline (URP).
+- TextMeshPro para textos de interface.
+- iOS como plataforma prioritária.
+
+## Próximo marco: vertical slice 3v3
+
+1. Cena de arena montada e validada.
+2. Seis atletas com movimentação e colisões.
+3. Domínio, passe, chute e gols confiáveis.
+4. HUD, cronômetro e tela de resultado.
+5. Controles táteis ajustados para iPhone.
+6. Teste de desempenho e estabilidade em aparelho real.
+
+## O que ainda não está pronto
+
+O repositório ainda não contém um projeto Unity completo gerado pelo Editor, cenas `.unity`, prefabs, modelos 3D finais, animações, áudio, telas completas de menu, seleção funcional de equipes/formações, multiplayer ou build instalável. Os scripts ainda precisam ser importados, ligados no Inspector, compilados e testados no Unity.
+
+Para o passo a passo de montagem, leia [UNITY_SETUP.md](UNITY_SETUP.md). Para gerar uma build iOS é necessário o módulo iOS Build Support e um Mac com Xcode.
 
 ## Critério de qualidade
-Cada marco precisa ser testável no aparelho-alvo. Não considerar uma tela bonita como jogo pronto: a jogabilidade, os controles por toque, o desempenho e a estabilidade precisam funcionar juntos.
 
-## Estado
-Planejamento inicial. Este repositório ainda não contém um projeto Unity compilável nem um build instalável para iPhone.
+Uma tela bonita ou código enviado ao GitHub não significa que o jogo está pronto. O marco só será considerado funcional depois de compilar sem erros, jogar uma partida completa, validar os controles por toque e testar no aparelho-alvo.
