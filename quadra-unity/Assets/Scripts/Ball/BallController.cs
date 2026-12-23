@@ -115,11 +115,11 @@ namespace Quadra
             lastFeintAt = Time.time;
         }
 
-        public void Kick(PlayerMotor kicker, Vector3 direction, bool shot, float powerMultiplier = 1f,
+        public bool Kick(PlayerMotor kicker, Vector3 direction, bool shot, float powerMultiplier = 1f,
             bool lobPass = false, bool finesse = false, float curveSign = 1f)
         {
-            if (!kicker) return;
-            if (owner && owner != kicker) return;
+            if (!kicker) return false;
+            if (owner && owner != kicker) return false;
 
             owner = null;
             lastTouchTime = Time.time;
@@ -147,6 +147,7 @@ namespace Quadra
             body.AddForce(launchDirection * force, ForceMode.VelocityChange);
             finesseCurveUntil = finesse ? Time.time + finesseCurveDuration : 0f;
             finesseCurveSign = Mathf.Sign(curveSign == 0f ? 1f : curveSign);
+            return true;
         }
 
         public bool DeflectFromGoalkeeper(Vector3 reboundNormal, float lateralDirection)
