@@ -21,6 +21,9 @@ namespace Quadra
         private Quaternion leftLegBase;
         private Quaternion rightLegBase;
         private float phaseOffset;
+        private float actionStartedAt = -10f;
+        private float actionDuration;
+        private int actionType; // 1 = kick, 2 = tackle
 
         private void Awake()
         {
@@ -42,6 +45,20 @@ namespace Quadra
             phaseOffset = Random.Range(0f, Mathf.PI * 2f);
         }
 
+        public void PlayKick()
+        {
+            actionType = 1;
+            actionStartedAt = Time.time;
+            actionDuration = 0.42f;
+        }
+
+        public void PlayTackle()
+        {
+            actionType = 2;
+            actionStartedAt = Time.time;
+            actionDuration = 0.52f;
+        }
+
         private void LateUpdate()
         {
             if (!visualRoot || !motor) return;
@@ -51,15 +68,45 @@ namespace Quadra
             float swing = Mathf.Sin(phase) * runSwingAngle * movement;
             float oppositeSwing = -swing;
 
-            if (leftLeg) leftLeg.localRotation = leftLegBase * Quaternion.Euler(swing, 0f, 0f);
-            if (rightLeg) rightLeg.localRotation = rightLegBase * Quaternion.Euler(oppositeSwing, 0f, 0f);
-            if (leftArm) leftArm.localRotation = leftArmBase * Quaternion.Euler(oppositeSwing * 0.72f, 0f, 0f);
-            if (rightArm) rightArm.localRotation = rightArmBase * Quaternion.Euler(swing * 0.72f, 0f, 0f);
+            float leftLegAngle = swing;
+            float rightLegAngle = oppositeSwing;
+            float leftArmAngle = oppositeSwing * 0.72f;
+            float rightArmAngle = swing * 0.72f;
+            float actionBob = 0f;
+
+            float actionProgress = actionDuration > 0f ? (Time.time - actionStartedAt) / actionDuration : 1f;
+            if (actionProgress >= 0f && actionProgress < 1f)
+            {
+                float pulse = Mathf.Sin(actionProgress * Mathf.PI);
+                if (actionType == 1)
+                {
+                    leftLegAngle -= pulse * 52f;
+                    rightArmAngle += pulse * 48f;
+                    actionBob += pulse * 0.035f;
+                }
+                else if (actionType == 2)
+                {
+                    leftLegAngle -= pulse * 38f;
+                    rightLegAngle += pulse * 22f;
+                    leftArmAngle -= pulse * 42f;
+                    rightArmAngle -= pulse * 42f;
+                    actionBob -= pulse * 0.06f;
+                }
+            }
+            else
+            {
+                actionType = 0;
+            }
+
+            if (leftLeg) leftLeg.localRotation = leftLegBase * Quaternion.Euler(leftLegAngle, 0f, 0f);
+            if (rightLeg) rightLeg.localRotation = rightLegBase * Quaternion.Euler(rightLegAngle, 0f, 0f);
+            if (leftArm) leftArm.localRotation = leftArmBase * Quaternion.Euler(leftArmAngle, 0f, 0f);
+            if (rightArm) rightArm.localRotation = rightArmBase * Quaternion.Euler(rightArmAngle, 0f, 0f);
 
             float bob = movement > 0.08f
                 ? Mathf.Abs(Mathf.Sin(phase * 2f)) * 0.055f
                 : Mathf.Sin(Time.time * 2.1f + phaseOffset) * idleBreathAmount;
-            visualRoot.localPosition = visualBasePosition + Vector3.up * bob;
+            visualRoot.localPosition = visualBasePosition + Vector3.up * (bob + actionBob);
         }
     }
 }
