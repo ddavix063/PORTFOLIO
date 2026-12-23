@@ -21,6 +21,7 @@ namespace Quadra.EditorTools
             var previousSetup = EditorSceneManager.GetSceneManagerSetup();
 
             ValidateMobilePlayerSettings(issues);
+            ValidateInputSystemPackage(issues);
             ValidateArena(issues);
             ValidateMenu(issues);
 
@@ -34,6 +35,20 @@ namespace Quadra.EditorTools
             EditorUtility.DisplayDialog("QUADRA — validação estrutural", report, "OK");
         }
 
+
+        private static void ValidateInputSystemPackage(List<string> issues)
+        {
+            const string manifestPath = "Packages/manifest.json";
+            if (!System.IO.File.Exists(manifestPath))
+            {
+                issues.Add("Projeto: Packages/manifest.json ausente; dependências não podem ser conferidas.");
+                return;
+            }
+
+            string manifest = System.IO.File.ReadAllText(manifestPath);
+            if (!manifest.Contains("\"com.unity.inputsystem\""))
+                issues.Add("Projeto: pacote Input System ausente; controles Bluetooth modernos não estarão disponíveis.");
+        }
 
         private static void ValidateMobilePlayerSettings(List<string> issues)
         {
