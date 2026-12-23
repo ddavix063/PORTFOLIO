@@ -13,7 +13,7 @@ Crie um projeto chamado `QUADRA` usando o template **3D (URP)**. Copie as pastas
 
 ### Gerar a primeira versão automaticamente
 
-Depois que os scripts compilarem, abra **Tools > QUADRA > Generate Prototype** e confirme. A ferramenta cria materiais provisórios, duas equipes fictícias, três assets de formação (1-1-1, 2-1 e 1-2), a cena `MainMenu`, a arena `Arena_01`, seis jogadores de linha e dois goleiros provisórios, bola, gols, câmera, HUD, joystick, botões de passe/chute/desarme/proteção de bola, troca de jogador, tela pré-partida com seleção independente de equipe e formação para cada lado, controladores de formação, aparência dos atletas baseada nas cores das equipes, atributos de equipe (velocidade/controle/chute) e coordenadores de IA para as duas equipes e referências básicas. As duas cenas são adicionadas a Build Settings. Em seguida, abra **Tools > QUADRA > Validate Prototype** para verificar objetos e referências estruturais. Abra `Assets/Scenes/MainMenu.unity` e pressione Play.
+Depois que os scripts compilarem, abra **Tools > QUADRA > Generate Prototype** e confirme. A ferramenta cria materiais provisórios, duas equipes fictícias, três assets de formação (1-1-1, 2-1 e 1-2), a cena `MainMenu`, a arena `Arena_01`, seis jogadores de linha e dois goleiros provisórios, bola, gols, câmera, HUD, joystick, botões de passe/chute/desarme/proteção de bola/corrida, barra de energia no HUD, troca de jogador, tela pré-partida com seleção independente de equipe e formação para cada lado, controladores de formação, aparência dos atletas baseada nas cores das equipes, atributos de equipe (velocidade/controle/chute) e coordenadores de IA para as duas equipes e referências básicas. As duas cenas são adicionadas a Build Settings. Em seguida, abra **Tools > QUADRA > Validate Prototype** para verificar objetos e referências estruturais. Abra `Assets/Scenes/MainMenu.unity` e pressione Play.
 
 Essa ferramenta gera uma *graybox* para acelerar a montagem, com goleiros provisórios que se deslocam lateralmente e usam colisão física para bloquear a bola — não modelos finais, animações, arte profissional ou uma build validada. Se houver erro no Console, corrija-o antes de avançar. Os passos abaixo explicam a estrutura e permitem revisar/ajustar a cena gerada; não é necessário recriar manualmente os objetos que o gerador já criou.
 
@@ -115,13 +115,13 @@ O Canvas deve usar Canvas Scaler em `Scale With Screen Size`.
 4. Arraste o componente TouchStick para o campo `Movement Stick` do `PlayerTeamController` (não precisa atribuí-lo manualmente a cada atleta).
 
 ### Botões
-1. Crie quatro botões UI: passe, chute, desarme e proteção de bola.
+1. Crie cinco botões UI: passe, chute, desarme, proteção de bola e corrida.
 2. Adicione `TouchActionButton` a cada botão.
 3. Arraste o PlayerActions do atleta controlado para a referência correspondente.
-4. No Inspector, defina `Action Type` como `Pass`, `Shoot`, `Tackle` e `Shield`, respectivamente.
-5. O botão `Shield` usa pressão contínua: mantenha-o pressionado para proteger a posse e solte para voltar à movimentação normal. O passe, chute e desarme encerram a proteção automaticamente.
+4. No Inspector, defina `Action Type` como `Pass`, `Shoot`, `Tackle`, `Shield` e `Sprint`, respectivamente.
+5. Os botões `Shield` e `Sprint` usam pressão contínua. Mantenha `PROTEGER` pressionado para proteger a posse; mantenha `CORRER` pressionado para acelerar. O sprint consome energia enquanto o atleta se move, e a barra do HUD mostra a reserva. A energia recupera automaticamente fora do sprint; ao esgotar, a corrida fica bloqueada até recuperar o mínimo necessário.
 
-O Input Manager legado é usado apenas como fallback no Editor/Standalone quando não há joystick atribuído. Para proteger a posse, mantenha pressionado o botão `PROTEGER`; ao soltar, o atleta volta à velocidade normal. Passe, chute e desarme encerram automaticamente a proteção. O controle por toque deve ser validado em um aparelho real.
+O Input Manager legado é usado apenas como fallback no Editor/Standalone quando não há joystick atribuído. Para proteger a posse, mantenha pressionado `PROTEGER`; para acelerar, mantenha pressionado `CORRER`. O sprint consome energia somente enquanto o atleta se move e a energia se recupera quando o sprint não está ativo. Se o toque for cancelado ou o botão for desativado, proteção e corrida são encerradas automaticamente. O controle por toque deve ser validado em um aparelho real.
 
 ## 8. Controle da equipe e troca de jogador
 
