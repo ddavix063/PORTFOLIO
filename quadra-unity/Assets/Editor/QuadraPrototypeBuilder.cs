@@ -450,9 +450,12 @@ namespace Quadra.EditorTools
                 character.center = new Vector3(0f, 0.9f, 0f);
 
                 CreatePlayerVisual(player.transform, material, prefix, i + 1);
-                player.AddComponent<PlayerVisualAnimator>();
 
                 PlayerMotor motor = player.AddComponent<PlayerMotor>();
+                PlayerVisualAnimator visualAnimator = player.AddComponent<PlayerVisualAnimator>();
+                SetObject(visualAnimator, "motor", motor);
+                SetObject(visualAnimator, "visualRoot", player.transform.Find("Visual"));
+
                 PlayerActions actions = player.AddComponent<PlayerActions>();
                 SetObject(actions, "motor", motor);
                 SetObject(actions, "ball", ball);
