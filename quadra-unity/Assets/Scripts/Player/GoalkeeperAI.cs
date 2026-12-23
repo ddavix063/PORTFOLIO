@@ -21,6 +21,7 @@ namespace Quadra
         [SerializeField, Min(1f)] private float diveSpeedMultiplier = 1.65f;
         [SerializeField, Range(10f, 80f)] private float diveLeanAngle = 48f;
         [SerializeField, Range(1f, 1.8f)] private float diveColliderRadiusMultiplier = 1.35f;
+        [SerializeField, Range(0f, 0.5f)] private float diveColliderReach = 0.22f;
         [SerializeField, Range(0.25f, 1.5f)] private float saveReach = 0.72f;
         [SerializeField, Range(0.2f, 1.2f)] private float saveDepth = 0.55f;
         [SerializeField, Range(0.05f, 0.5f)] private float saveMinHeight = 0.12f;
