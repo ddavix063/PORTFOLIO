@@ -81,6 +81,7 @@ namespace Quadra
         public void ResetForKickoff()
         {
             hasTacticalOrder = false;
+            chaseBall = false;
             tacticalSupportPoint = transform.position;
             nextActionTime = Time.time;
             if (actions)
