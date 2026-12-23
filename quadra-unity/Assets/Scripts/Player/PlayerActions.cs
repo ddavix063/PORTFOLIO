@@ -14,6 +14,9 @@ namespace Quadra
         [SerializeField] private float tackleCooldown = 0.7f;
         private float nextTackleTime;
         [SerializeField, Min(0.2f)] private float feintCooldown = 1.15f;
+        [SerializeField, Min(0.2f)] private float bodyChallengeCooldown = 0.9f;
+        [SerializeField, Min(0.5f)] private float bodyChallengeRange = 1.8f;
+        private float nextBodyChallengeTime;
         private float nextFeintTime;
         private float nextFeintSide = 1f;
         public bool IsShielding { get; private set; }
@@ -97,6 +100,37 @@ namespace Quadra
             bool wonBall = ball.TrySteal(motor, tackleDistance);
             if (wonBall)
             {
+                PlayerVisualAnimator visualAnimator = GetComponent<PlayerVisualAnimator>();
+                if (visualAnimator) visualAnimator.PlayTackle();
+            }
+            return wonBall;
+        }
+
+        public bool BodyChallenge()
+        {
+            if (!ball || !motor || Time.time < nextBodyChallengeTime) return false;
+            PlayerMotor opponent = ball.Owner;
+            if (!opponent || opponent == motor) return false;
+
+            Vector3 contactDirection = opponent.transform.position - transform.position;
+            contactDirection.y = 0f;
+            float distance = contactDirection.magnitude;
+            if (distance > bodyChallengeRange || distance < 0.01f) return false;
+
+            nextBodyChallengeTime = Time.time + bodyChallengeCooldown;
+            PlayerActions opponentActions = opponent.GetComponent<PlayerActions>();
+            bool opponentShielding = opponentActions && opponentActions.IsShielding;
+            bool wonBall = ball.TrySteal(motor, opponentShielding ? 1.35f : 1.8f);
+
+            float pushDistance = wonBall ? 0.34f : 0.18f;
+            if (opponentShielding) pushDistance *= 0.45f;
+            float sprintBonus = motor.IsSprinting ? 1.15f : 1f;
+            opponent.ApplyContactPush(contactDirection.normalized, pushDistance * sprintBonus);
+            motor.ApplyContactPush(-contactDirection.normalized, wonBall ? 0.04f : 0.1f);
+
+            if (wonBall)
+            {
+                EndSprint();
                 PlayerVisualAnimator visualAnimator = GetComponent<PlayerVisualAnimator>();
                 if (visualAnimator) visualAnimator.PlayTackle();
             }
