@@ -53,6 +53,7 @@ namespace Quadra
         private PlayerMotor lastFeintOwner;
 
         public PlayerMotor Owner => owner;
+        public PlayerMotor LastKicker => lastKicker;
         public PlayerMotor LastFeintOwner => lastFeintOwner;
         public float LastFeintAt => lastFeintAt;
         public float LastTouchTime => lastTouchTime;
