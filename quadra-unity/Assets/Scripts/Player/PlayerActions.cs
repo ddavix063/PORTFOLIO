@@ -7,6 +7,8 @@ namespace Quadra
         [SerializeField] private PlayerMotor motor;
         [SerializeField] private BallController ball;
         [SerializeField] private float controlDistance = 1.45f;
+        private float controlMultiplier = 1f;
+        private float shootingMultiplier = 1f;
         [SerializeField] private float shotAimHeight = 0.08f;
         [SerializeField] private float tackleDistance = 1.5f;
         [SerializeField] private float tackleCooldown = 0.7f;
@@ -20,7 +22,7 @@ namespace Quadra
         private void Update()
         {
             if (!ball || !motor) return;
-            if (Vector3.Distance(transform.position, ball.transform.position) <= controlDistance)
+            if (Vector3.Distance(transform.position, ball.transform.position) <= controlDistance * controlMultiplier)
                 ball.TryClaim(motor, controlDistance);
         }
 
@@ -28,7 +30,7 @@ namespace Quadra
         {
             if (!CanPlayBall()) return;
             Vector3 direction = motor.HasMoveInput ? motor.MoveDirection : transform.forward;
-            ball.Kick(motor, direction, false);
+            ball.Kick(motor, direction, false, shootingMultiplier);
         }
 
         public void Shoot()
@@ -36,7 +38,13 @@ namespace Quadra
             if (!CanPlayBall()) return;
             Vector3 direction = motor.HasMoveInput ? motor.MoveDirection : transform.forward;
             direction.y += shotAimHeight;
-            ball.Kick(motor, direction, true);
+            ball.Kick(motor, direction, true, shootingMultiplier);
+        }
+
+        public void SetTeamSkills(int controlRating, int shootingRating)
+        {
+            controlMultiplier = Mathf.Lerp(0.85f, 1.15f, Mathf.Clamp01(controlRating / 99f));
+            shootingMultiplier = Mathf.Lerp(0.82f, 1.2f, Mathf.Clamp01(shootingRating / 99f));
         }
 
         public bool Tackle()
@@ -48,7 +56,7 @@ namespace Quadra
 
         private bool CanPlayBall()
         {
-            return ball && motor && Vector3.Distance(transform.position, ball.transform.position) <= controlDistance + 0.35f;
+            return ball && motor && Vector3.Distance(transform.position, ball.transform.position) <= controlDistance * controlMultiplier + 0.35f;
         }
     }
 }
