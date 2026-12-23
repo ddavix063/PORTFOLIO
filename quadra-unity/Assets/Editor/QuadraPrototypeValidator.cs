@@ -1,5 +1,6 @@
 #if UNITY_EDITOR
 using TMPro;
+using Quadra;
 using System.Collections.Generic;
 using UnityEditor;
 using UnityEditor.SceneManagement;
@@ -118,6 +119,12 @@ namespace Quadra.EditorTools
                 }
                 if (!canvas.GetComponent<GraphicRaycaster>())
                     issues.Add("Arena: Canvas sem GraphicRaycaster; controles por toque podem não receber eventos.");
+
+                Transform safeAreaRoot = canvas.transform.Find("SafeAreaRoot");
+                if (!safeAreaRoot)
+                    issues.Add("Arena: raiz da interface adaptada à safe area está ausente.");
+                else if (!safeAreaRoot.GetComponent<SafeAreaFitter>())
+                    issues.Add("Arena: SafeAreaRoot sem SafeAreaFitter para proteger a interface dos recortes da tela.");
             }
             Require(eventSystem, "Arena: EventSystem ausente.", issues);
 
@@ -251,17 +258,20 @@ namespace Quadra.EditorTools
 
             if (canvas)
             {
-                ValidateActionButton(canvas.transform, "PassButton", 0, issues);
-                ValidateActionButton(canvas.transform, "ShootButton", 1, issues);
-                ValidateActionButton(canvas.transform, "TackleButton", 2, issues);
-                ValidateActionButton(canvas.transform, "ShieldButton", 3, issues);
-                ValidateActionButton(canvas.transform, "SprintButton", 4, issues);
-                ValidateActionButton(canvas.transform, "FeintButton", 5, issues);
-                ValidateActionButton(canvas.transform, "BodyCheckButton", 6, issues);
-                ValidateActionButton(canvas.transform, "SwitchPlayerButton", -1, issues);
-                ValidateActionButton(canvas.transform, "PauseButton", -1, issues);
+                Transform uiRoot = canvas.transform.Find("SafeAreaRoot");
+                if (uiRoot)
+                {
+                ValidateActionButton(uiRoot, "PassButton", 0, issues);
+                ValidateActionButton(uiRoot, "ShootButton", 1, issues);
+                ValidateActionButton(uiRoot, "TackleButton", 2, issues);
+                ValidateActionButton(uiRoot, "ShieldButton", 3, issues);
+                ValidateActionButton(uiRoot, "SprintButton", 4, issues);
+                ValidateActionButton(uiRoot, "FeintButton", 5, issues);
+                ValidateActionButton(uiRoot, "BodyCheckButton", 6, issues);
+                ValidateActionButton(uiRoot, "SwitchPlayerButton", -1, issues);
+                ValidateActionButton(uiRoot, "PauseButton", -1, issues);
 
-                Transform stickTransform = canvas.transform.Find("MovementStick");
+                Transform stickTransform = uiRoot.Find("MovementStick");
                 if (!stickTransform)
                     issues.Add("Arena: joystick virtual ausente.");
                 else
@@ -275,9 +285,11 @@ namespace Quadra.EditorTools
                     if (!stickRect || stickRect.rect.width < 100f || stickRect.rect.height < 100f)
                         issues.Add("Arena: área de toque do joystick pequena demais.");
                 }
+                }
             }
 
-            Image staminaImage = canvas ? canvas.transform.Find("StaminaBackground/StaminaFill")?.GetComponent<Image>() : null;
+            Transform safeUiRoot = canvas ? canvas.transform.Find("SafeAreaRoot") : null;
+            Image staminaImage = safeUiRoot ? safeUiRoot.Find("StaminaBackground/StaminaFill")?.GetComponent<Image>() : null;
             if (!staminaImage || staminaImage.type != Image.Type.Filled)
                 issues.Add("Arena: barra de energia ausente ou sem preenchimento horizontal.");
 
