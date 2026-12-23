@@ -4,6 +4,7 @@ using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.EventSystems;
+using UnityEngine.UI;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
@@ -149,6 +150,10 @@ namespace Quadra.EditorTools
                 CheckReference(so, "clockText", "Arena: cronômetro não atribuído.", issues);
             }
 
+            Image staminaImage = canvas ? canvas.transform.Find("StaminaBackground/StaminaFill")?.GetComponent<Image>() : null;
+            if (!staminaImage || staminaImage.type != Image.Type.Filled)
+                issues.Add("Arena: barra de energia ausente ou sem preenchimento horizontal.");
+
             if (team)
             {
                 SerializedObject so = new SerializedObject(team);
@@ -156,6 +161,8 @@ namespace Quadra.EditorTools
                 CheckReference(so, "movementStick", "Arena: joystick não atribuído ao controlador.", issues);
                 CheckReference(so, "tackleButton", "Arena: botão de desarme não atribuído ao controlador.", issues);
                 CheckReference(so, "shieldButton", "Arena: botão de proteção de bola não atribuído ao controlador.", issues);
+                CheckReference(so, "sprintButton", "Arena: botão de corrida não atribuído ao controlador.", issues);
+                CheckReference(so, "staminaFill", "Arena: barra de energia não atribuída ao controlador.", issues);
                 CheckReference(so, "ball", "Arena: bola não atribuída ao controlador.", issues);
             }
 
