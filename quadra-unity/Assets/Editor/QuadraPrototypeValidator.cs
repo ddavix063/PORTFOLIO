@@ -1168,6 +1168,18 @@ namespace Quadra.EditorTools
 
             PreMatchSelectionController selection = Object.FindObjectOfType<PreMatchSelectionController>();
             Require(selection, "Menu: PreMatchSelectionController ausente.", issues);
+            const string selectionSourcePath = "Assets/Scripts/UI/PreMatchSelectionController.cs";
+            if (!System.IO.File.Exists(selectionSourcePath))
+                issues.Add("Projeto: PreMatchSelectionController.cs ausente.");
+            else
+            {
+                string selectionSource = System.IO.File.ReadAllText(selectionSourcePath);
+                if (!selectionSource.Contains("private bool HasValidSelections()")
+                    || !selectionSource.Contains("!availableTeams[homeTeamIndex]")
+                    || !selectionSource.Contains("!availableFormations[homeFormationIndex]")
+                    || !selectionSource.Contains("homeTeamIndex != awayTeamIndex"))
+                    issues.Add("Projeto: seleção pré-partida não valida referências nulas ou equipes duplicadas.");
+            }
             if (selection)
             {
                 SerializedObject selectionSo = new SerializedObject(selection);
