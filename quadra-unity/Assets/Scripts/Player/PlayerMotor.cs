@@ -69,7 +69,16 @@ namespace Quadra
             externalWorldDirection = Vector3.ClampMagnitude(direction, 1f);
         }
 
-        public void SetMovementStick(TouchStick stick) => movementStick = stick;
+        public void SetMovementStick(TouchStick stick)
+        {
+            movementStick = stick;
+            if (stick)
+            {
+                useWorldDirection = false;
+                externalInput = Vector2.zero;
+                externalWorldDirection = Vector3.zero;
+            }
+        }
 
         public void ResetTo(Vector3 position, Quaternion rotation)
         {
