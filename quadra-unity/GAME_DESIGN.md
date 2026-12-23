@@ -1,0 +1,53 @@
+# QUADRA — Documento de design inicial
+
+## Fantasia central
+Entrar numa quadra de rua, montar um time, escolher como jogar e disputar partidas curtas em ambientes urbanos com personalidade.
+
+## Pilares
+1. **Controle responsivo:** o jogador deve responder imediatamente ao toque, sem sensação de atraso.
+2. **Futebol legível:** bola, companheiros, adversários e espaços precisam ser fáceis de acompanhar na tela pequena.
+3. **Partidas com ritmo:** transições rápidas entre menu, escalação, jogo e resultado.
+4. **Identidade original:** equipes, atletas, uniformes, arenas, interface e trilha próprios.
+5. **Escopo honesto:** priorizar uma partida completa e estável antes de adicionar dezenas de telas e modos vazios.
+
+## Formato inicial da partida
+- Modalidade: 3 contra 3.
+- Câmera: terceira pessoa elevada, acompanhando a ação e ajustando o enquadramento.
+- Controles: joystick virtual; passe; chute; botão contextual de pressão/roubo.
+- Equipes: duas equipes fictícias no primeiro protótipo.
+- Formações iniciais: 1-1-1 e 1-2.
+- Arena: uma quadra urbana original, com limites claros e elementos visuais leves.
+- Partida: duração configurável para testes; placar e cronômetro sempre visíveis.
+
+## Fluxo de telas
+Inicial → Jogar → Selecionar equipe → Formação → Arena → Partida → Resultado → Revanche.
+
+## Requisitos da primeira versão jogável
+- Movimento analógico em oito direções.
+- Troca de jogador controlado.
+- Bola com colisão e resposta previsível.
+- Passe direcionado a um companheiro.
+- Chute com direção e força.
+- Posse e disputa de bola.
+- Adversários que pressionam e tentam recuperar a bola.
+- Companheiros que abrem linha de passe.
+- Detecção de gol e reinício após gol.
+- Pausa, fim de partida e revanche.
+
+## Fora do primeiro marco
+- Multiplayer online.
+- Carreira longa.
+- Loja com microtransações.
+- Editor avançado de personagem.
+- Centenas de itens cosméticos.
+- Narração licenciada ou conteúdo de FIFA/EA.
+
+Esses itens só entram quando a partida-base estiver divertida, estável e otimizada.
+
+## Testes de aceitação
+- Iniciar e concluir uma partida sem travamentos.
+- Todos os botões respondem corretamente em tela sensível ao toque.
+- O jogador consegue passar, chutar, marcar e sofrer gols.
+- A IA não fica parada nem persegue a bola sem lógica.
+- O enquadramento mantém a ação visível.
+- O jogo mantém desempenho aceitável em iPhone real.
