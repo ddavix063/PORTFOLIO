@@ -66,7 +66,8 @@ namespace Quadra
 
         private bool CanPlayBall()
         {
-            return ball && motor && Vector3.Distance(transform.position, ball.transform.position) <= controlDistance * controlMultiplier + 0.35f;
+            return ball && motor && ball.Owner == motor
+                && Vector3.Distance(transform.position, ball.transform.position) <= controlDistance * controlMultiplier + 0.35f;
         }
     }
 }
