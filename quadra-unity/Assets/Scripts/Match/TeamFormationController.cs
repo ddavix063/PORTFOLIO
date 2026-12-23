@@ -55,7 +55,7 @@ namespace Quadra
                 if (mirrorForwardAxis) offset.z *= -1f;
 
                 point.localPosition = formationOrigin + offset;
-                point.localRotation = Quaternion.identity;
+                point.localRotation = mirrorForwardAxis ? Quaternion.Euler(0f, 180f, 0f) : Quaternion.identity;
             }
 
             return true;
