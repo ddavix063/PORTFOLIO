@@ -869,6 +869,8 @@ namespace Quadra.EditorTools
         private static void ConfigureBuildScenes()
         {
             PlayerSettings.defaultInterfaceOrientation = UIOrientation.LandscapeLeft;
+            // Unity 2022.3.74f1 documents iOS 13 as the actual minimum despite a UI display issue.
+            PlayerSettings.iOS.targetOSVersionString = "13.0";
             PlayerSettings.allowedAutorotateToPortrait = false;
             PlayerSettings.allowedAutorotateToPortraitUpsideDown = false;
             PlayerSettings.allowedAutorotateToLandscapeLeft = true;
