@@ -44,6 +44,14 @@ namespace Quadra
         [SerializeField, Range(0.4f, 1.5f)] private float transitionCompactSpacing = 0.85f;
 
         private float defensiveTransitionUntil;
+        [Header("Offensive Transition")]
+        [SerializeField, Range(0.4f, 2.5f)] private float counterAttackDuration = 1.6f;
+        [SerializeField, Range(0.5f, 2.5f)] private float counterAttackSupportDepth = 1.25f;
+        [SerializeField, Range(0.8f, 3.5f)] private float counterAttackRunnerDepth = 2.1f;
+
+        private float counterAttackUntil;
+        private int counterAttackRunnerIndex = -1;
+        private PlayerMotor counterAttackCarrier;
         private bool previousTeamHadPossession;
         private static readonly float[] SupportLanes = { -1f, 0f, 1f };
 
@@ -286,6 +294,54 @@ namespace Quadra
             return bestIndex;
         }
 
+        private int GetBestCounterAttackRunner(PlayerMotor carrier, Vector3 attackDirection)
+        {
+            if (!carrier || players == null) return -1;
+            int bestIndex = -1;
+            float bestScore = float.MaxValue;
+            Vector3 origin = carrier.transform.position;
+            origin.y = 0f;
+
+            for (int i = 0; i < players.Length; i++)
+            {
+                PlayerMotor candidate = players[i];
+                SimpleFootballAI candidateAI = candidate ? candidate.GetComponent<SimpleFootballAI>() : null;
+                if (!candidate || candidate == carrier || !candidateAI || !candidateAI.isActiveAndEnabled)
+                    continue;
+
+                Vector3 target = candidate.transform.position;
+                target.y = 0f;
+                Vector3 offset = target - origin;
+                float forwardProgress = Vector3.Dot(offset, attackDirection);
+                if (forwardProgress < -0.5f) continue;
+
+                float nearestDefender = 6f;
+                if (opponents != null)
+                {
+                    for (int j = 0; j < opponents.Length; j++)
+                    {
+                        PlayerMotor defender = opponents[j];
+                        if (!defender) continue;
+                        nearestDefender = Mathf.Min(nearestDefender,
+                            Vector3.Distance(target, defender.transform.position));
+                    }
+                }
+
+                float laneRisk = GetPassLaneRisk(origin, target);
+                float score = Vector3.Distance(origin, target) * 0.12f
+                    - Mathf.Min(forwardProgress, 5f) * 0.42f
+                    - Mathf.Min(nearestDefender, 4f) * 0.5f
+                    + laneRisk;
+                if (score < bestScore)
+                {
+                    bestScore = score;
+                    bestIndex = i;
+                }
+            }
+
+            return bestIndex;
+        }
+
         private Vector3 GetLooseBallInterceptPoint(PlayerMotor player, out float arrivalScore)
         {
             Vector3 ballPosition = ball.PhysicsPosition;
@@ -336,6 +392,21 @@ namespace Quadra
 
             if (previousTeamHadPossession && !teamHasPossession)
                 defensiveTransitionUntil = Time.time + transitionRecoveryDuration;
+
+            Vector3 attackDirection = attackPositiveZ ? Vector3.forward : Vector3.back;
+            if (!previousTeamHadPossession && teamHasPossession && ball.Owner)
+            {
+                counterAttackCarrier = ball.Owner;
+                counterAttackRunnerIndex = GetBestCounterAttackRunner(ball.Owner, attackDirection);
+                counterAttackUntil = Time.time + counterAttackDuration;
+            }
+            else if (!teamHasPossession || (ball.Owner && ball.Owner != counterAttackCarrier))
+            {
+                counterAttackUntil = 0f;
+                counterAttackRunnerIndex = -1;
+                counterAttackCarrier = null;
+            }
+
             previousTeamHadPossession = teamHasPossession;
             bool recoveringDefensively = !teamHasPossession && Time.time < defensiveTransitionUntil;
 
@@ -388,7 +459,6 @@ namespace Quadra
                 }
             }
 
-            Vector3 attackDirection = attackPositiveZ ? Vector3.forward : Vector3.back;
             Vector3 carrierPosition = teamHasPossession && ball.Owner
                 ? ball.Owner.transform.position
                 : ball.Owner == null ? looseBallInterceptPoint : ball.PhysicsPosition;
@@ -423,6 +493,10 @@ namespace Quadra
                 if (Time.time < automaticOutletUntil && automaticOutletIndex >= 0)
                     runnerIndex = automaticOutletIndex;
             }
+            if (teamHasPossession && runnerIndex < 0 && Time.time < counterAttackUntil
+                && ball.Owner == counterAttackCarrier)
+                runnerIndex = counterAttackRunnerIndex;
+
             if (teamHasPossession && runnerIndex < 0 && Time.time < attackingRunUntil)
             {
                 float nearestCarrierDistance = float.MaxValue;
@@ -464,9 +538,13 @@ namespace Quadra
                 else if (teamHasPossession)
                 {
                     supportPoint = GetBestSupportPoint(player, i, carrierPosition, attackDirection);
+                    if (Time.time < counterAttackUntil && ball.Owner == counterAttackCarrier
+                        && player != ball.Owner)
+                        supportPoint += attackDirection * counterAttackSupportDepth;
                     if (i == runnerIndex)
-                        supportPoint += attackDirection * (carrierUnderPressure
-                            ? pressureOutletDepth : 2.15f);
+                        supportPoint += attackDirection * (Time.time < counterAttackUntil
+                            ? counterAttackRunnerDepth
+                            : carrierUnderPressure ? pressureOutletDepth : 2.15f);
                 }
                 else if (ball.Owner == null)
                 {
