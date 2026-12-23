@@ -36,6 +36,7 @@ namespace Quadra
         private PlayerActions shotChargePlayer;
         private bool skillWasActive;
         private bool aButtonHeld;
+        private bool usingInputSystemPad;
 
         private void Update()
         {
@@ -62,8 +63,14 @@ namespace Quadra
             Gamepad currentPad = Gamepad.current;
             if (currentPad != null)
             {
+                usingInputSystemPad = true;
                 ProcessInputSystem(currentPad, actions, hasBall);
                 return;
+            }
+            if (usingInputSystemPad)
+            {
+                ReleaseHeldControls();
+                usingInputSystemPad = false;
             }
 #endif
             Vector2 move = ReadStick(horizontalAxis, verticalAxis);
@@ -301,7 +308,7 @@ namespace Quadra
             catch (UnityException) { return 0f; }
         }
 
-        private void OnDisable()
+        private void ReleaseHeldControls()
         {
             if (teamController) teamController.ClearGamepadMovement();
             PlayerActions actions = teamController ? teamController.ActiveActions : null;
@@ -311,17 +318,23 @@ namespace Quadra
                 actions.EndShield();
                 actions.EndContain();
             }
+            if (shotChargePlayer) shotChargePlayer.CancelShotCharge();
+            if (teamController) teamController.SetSecondManPress(false);
             sprintHeld = false;
             shieldHeld = false;
             containHeld = false;
             finesseHeld = false;
-            if (shotChargePlayer) shotChargePlayer.CancelShotCharge();
             shotChargeActive = false;
             shotChargeFinesse = false;
             shotChargePlayer = null;
             aButtonHeld = false;
-            if (teamController) teamController.SetSecondManPress(false);
             skillWasActive = false;
+        }
+
+        private void OnDisable()
+        {
+            ReleaseHeldControls();
+            usingInputSystemPad = false;
         }
     }
 }
