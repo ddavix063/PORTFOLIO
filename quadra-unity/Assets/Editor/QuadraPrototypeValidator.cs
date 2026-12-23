@@ -47,9 +47,9 @@ namespace Quadra.EditorTools
 
             string report = issues.Count == 0
                 ? "Nenhum problema estrutural básico encontrado. Isso NÃO substitui testar a partida no Play Mode e em um iPhone."
-                : "Problemas encontrados (" + issues.Count + "):\\n\\n- " + string.Join("\\n- ", issues.ToArray());
+                : "Problemas encontrados (" + issues.Count + "):\n\n- " + string.Join("\n- ", issues.ToArray());
 
-            Debug.Log("QUADRA validation:\\n" + report);
+            Debug.Log("QUADRA validation:\n" + report);
             if (showDialog)
                 EditorUtility.DisplayDialog("QUADRA — validação estrutural", report, "OK");
             return issues.Count == 0;
