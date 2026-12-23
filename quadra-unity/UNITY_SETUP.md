@@ -160,7 +160,7 @@ Faça os testes nesta ordem:
 - [ ] A bola pode ser dominada e acompanha o atleta sem atravessar o chão. Depois de passe/chute, confirme que o próprio chutador não recupera a posse instantaneamente e que um companheiro/adversário pode disputar a bola.
 - [ ] Passe e chute soltam a bola com força e direção previsíveis.
 - [ ] A bola atravessa a área de gol e registra apenas um gol.
-- [ ] Após o gol, atletas e bola voltam aos pontos corretos; o reset da bola usa a posição do Rigidbody para preservar a sincronização da física/interpolação.
+- [ ] Após gol, bola fora ou revanche, atletas, ações temporárias e recargas individuais são reiniciados; a bola e os goleiros voltam aos pontos corretos; o reset da bola usa a posição do Rigidbody para preservar a sincronização da física/interpolação.
 - [ ] O cronômetro termina a partida e mostra o resultado.
 - [ ] Reiniciar a partida zera placar e tempo.
 - [ ] HUD e controles respeitam a safe area em iPhones com notch, Dynamic Island e indicador inferior.
