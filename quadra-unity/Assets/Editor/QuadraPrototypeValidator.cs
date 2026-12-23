@@ -318,8 +318,11 @@ namespace Quadra.EditorTools
                 || !gamepad.Contains("if (!hasFocus) ReleaseHeldControls();")
                 || !gamepad.Contains("if (paused) ReleaseHeldControls();"))
                 issues.Add("Controles: gamepad não libera ações ao perder foco ou pausar o aplicativo.");
-            if (!gamepad.Contains("if (Time.timeScale <= 0f)")
-                || !gamepad.Contains("ReleaseHeldControls();\\n                return;"))
+            int pauseGuardStart = gamepad.IndexOf("if (Time.timeScale <= 0f)");
+            int pauseGuardEnd = gamepad.IndexOf("PlayerActions actions", pauseGuardStart);
+            string pauseGuard = pauseGuardStart >= 0 && pauseGuardEnd > pauseGuardStart
+                ? gamepad.Substring(pauseGuardStart, pauseGuardEnd - pauseGuardStart) : string.Empty;
+            if (!pauseGuard.Contains("ReleaseHeldControls();") || !pauseGuard.Contains("return;"))
                 issues.Add("Controles: gamepad continua processando comandos durante pausa do jogo.");
             const string teamAiPath = "Assets/Scripts/Player/TeamAIController.cs";
             if (!System.IO.File.Exists(teamAiPath))
