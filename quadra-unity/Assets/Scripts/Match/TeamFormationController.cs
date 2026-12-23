@@ -8,6 +8,7 @@ namespace Quadra
     /// </summary>
     public class TeamFormationController : MonoBehaviour
     {
+        [SerializeField] private TeamSide side = TeamSide.Home;
         [SerializeField] private Transform[] spawnPoints;
         [SerializeField] private FormationDefinition formation;
         [SerializeField] private bool mirrorForwardAxis;
@@ -16,6 +17,8 @@ namespace Quadra
 
         private void Awake()
         {
+            FormationDefinition selected = MatchSetupSelection.GetFormation(side);
+            if (selected) formation = selected;
             ApplyFormation();
         }
 
@@ -23,6 +26,7 @@ namespace Quadra
         {
             if (!newFormation) return false;
             formation = newFormation;
+            MatchSetupSelection.SetFormation(side, newFormation);
             return ApplyFormation();
         }
 
