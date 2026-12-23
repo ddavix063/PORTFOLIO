@@ -320,3 +320,10 @@ O botão de chute por toque e o botão B/Circle do controle iniciam uma fase de 
 O carregamento por toque e controle prepara o atleta antes da finalização. Quando `BallController.Kick` aceita o chute, retorna confirmação; somente então `PlayerActions` inicia a fase visual de contato no mesmo frame lógico da aplicação do impulso à bola. A pose de preparação é fornecida pelo carregamento; a animação de saída começa no contato e combina impulso da perna, contrapeso dos braços e inclinação do tronco, seguindo para uma recuperação suavizada. A intensidade visual acompanha a carga aplicada. Se a física rejeitar a tentativa, a animação de chute não é iniciada.
 
 O caminho do Input System moderno e o caminho legado chamam `BeginShotCharge`; o botão de toque mantém o mesmo ciclo de pressionar, atualizar, soltar ou cancelar. O validador verifica a presença dessa integração e das fases de contato/recuperação. Essa checagem é estrutural: ainda é necessário observar no Play Mode se o contato visual coincide com o deslocamento da bola em diferentes taxas de quadros e calibrar os ângulos no modelo final.
+
+
+## Animação dos passes e confirmação física
+
+Os passes rasteiros, em profundidade e altos iniciam a animação somente depois que `BallController.Kick` confirma a aplicação do impulso. O passe curto usa uma preparação compacta e acompanhamento baixo; o passe em profundidade recebe um balanço um pouco mais forte; o passe alto usa perfil separado, com abertura dos braços, inclinação e maior elevação da perna no acompanhamento. O alias `PlayKick` foi alinhado ao passe para impedir que uma chamada genérica de chute de bola reproduza a finalização de gol.
+
+Os perfis são aproximações procedurais sobre a geometria low-poly atual. A direção da perna de contato ainda depende da orientação do modelo e não há IK para posicionar o pé exatamente na bola. O validador verifica a existência dos perfis e a confirmação do impulso, mas a leitura visual, a duração e a correspondência com a trajetória precisam ser avaliadas no Play Mode.
