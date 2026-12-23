@@ -1200,6 +1200,21 @@ namespace Quadra.EditorTools
                     issues.Add("Projeto: controlador de volume não aplica, inicializa ou atualiza o volume geral.");
             }
 
+            const string mobilePerformancePath = "Assets/Scripts/Core/MobilePerformanceSettings.cs";
+            if (!System.IO.File.Exists(mobilePerformancePath))
+                issues.Add("Projeto: MobilePerformanceSettings.cs ausente.");
+            else
+            {
+                string mobileSource = System.IO.File.ReadAllText(mobilePerformancePath);
+                if (!mobileSource.Contains("#if UNITY_IOS || UNITY_ANDROID")
+                    || !mobileSource.Contains("QualitySettings.vSyncCount = 0")
+                    || !mobileSource.Contains("Application.targetFrameRate = Mathf.Clamp"))
+                    issues.Add("Projeto: configurações de frame pacing mobile ausentes ou sem limite seguro.");
+            }
+
+            MobilePerformanceSettings mobilePerformance = Object.FindObjectOfType<MobilePerformanceSettings>();
+            Require(mobilePerformance, "Cena: MobilePerformanceSettings ausente.", issues);
+
             const string simpleAiPath = "Assets/Scripts/Player/SimpleFootballAI.cs";
             if (!System.IO.File.Exists(simpleAiPath))
                 issues.Add("Projeto: SimpleFootballAI.cs ausente.");
