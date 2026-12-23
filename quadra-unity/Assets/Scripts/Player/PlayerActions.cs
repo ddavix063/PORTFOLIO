@@ -8,6 +8,9 @@ namespace Quadra
         [SerializeField] private BallController ball;
         [SerializeField] private float controlDistance = 1.45f;
         [SerializeField] private float shotAimHeight = 0.08f;
+        [SerializeField] private float tackleDistance = 1.5f;
+        [SerializeField] private float tackleCooldown = 0.7f;
+        private float nextTackleTime;
 
         private void Awake()
         {
@@ -34,6 +37,13 @@ namespace Quadra
             Vector3 direction = motor.HasMoveInput ? motor.MoveDirection : transform.forward;
             direction.y += shotAimHeight;
             ball.Kick(motor, direction, true);
+        }
+
+        public bool Tackle()
+        {
+            if (!ball || !motor || Time.time < nextTackleTime) return false;
+            nextTackleTime = Time.time + tackleCooldown;
+            return ball.TrySteal(motor, tackleDistance);
         }
 
         private bool CanPlayBall()
