@@ -106,7 +106,9 @@ namespace Quadra
 
             float deltaTime = Mathf.Max(Time.deltaTime, 0.0001f);
             Vector3 move = motor.MoveDirection;
-            float targetBlend = Mathf.Clamp01(move.magnitude);
+            // Use the measured CharacterController velocity so blocked movement
+            // fades the gait instead of leaving the player running in place.
+            float targetBlend = motor.ActualSpeedNormalized;
             locomotionBlend = Mathf.SmoothDamp(locomotionBlend, targetBlend,
                 ref locomotionBlendVelocity, 1f / Mathf.Max(1f, locomotionBlendSpeed),
                 Mathf.Infinity, deltaTime);
