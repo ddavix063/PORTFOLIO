@@ -2,6 +2,7 @@ using UnityEngine;
 
 namespace Quadra
 {
+    [RequireComponent(typeof(PlayerMotor))]
     public class SimpleFootballAI : MonoBehaviour
     {
         [SerializeField] private PlayerMotor motor;
@@ -12,6 +13,7 @@ namespace Quadra
         [SerializeField] private float kickDistance = 1.35f;
         [SerializeField] private PlayerActions actions;
         [SerializeField] private float actionCooldown = 1.1f;
+        [SerializeField] private float stopDistance = 0.7f;
         private float nextActionTime;
 
         private void Awake()
@@ -23,17 +25,24 @@ namespace Quadra
         private void Update()
         {
             if (!motor || !ball) return;
+
             Vector3 target = homePosition ? homePosition.position : transform.position;
-            float distance = Vector3.Distance(transform.position, ball.transform.position);
-            if (chaseBall || distance < decisionRadius) target = ball.transform.position;
+            float distanceToBall = Vector3.Distance(transform.position, ball.transform.position);
+            if (chaseBall || distanceToBall < decisionRadius)
+                target = ball.transform.position;
+
             Vector3 delta = target - transform.position;
             delta.y = 0f;
-            motor.SetInput(delta.sqrMagnitude > 0.1f ? new Vector2(Vector3.Dot(delta.normalized, transform.right), Vector3.Dot(delta.normalized, transform.forward)) : Vector2.zero);
+            motor.SetWorldDirection(delta.magnitude > stopDistance ? delta.normalized : Vector3.zero);
 
-            if (distance <= kickDistance && actions && Time.time >= nextActionTime)
+            if (distanceToBall <= kickDistance && actions && Time.time >= nextActionTime)
             {
                 nextActionTime = Time.time + actionCooldown;
-                actions.Pass();
+                if (ball.Owner == motor)
+                {
+                    // The first-pass AI keeps the ball moving; tactical shot selection is a later milestone.
+                    actions.Pass();
+                }
             }
         }
     }
