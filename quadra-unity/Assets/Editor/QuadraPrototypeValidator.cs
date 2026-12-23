@@ -581,6 +581,14 @@ namespace Quadra.EditorTools
                     || !playerTeamSource.Contains("int next = FindValidPlayerIndex(activeIndex + 1, 1)"))
                     issues.Add("Controles: seleção de atleta não protege escalação incompleta nem restaura o titular na revanche.");
             }
+            const string gamepadSourcePath = "Assets/Scripts/Player/GamepadInputController.cs";
+            if (System.IO.File.Exists(gamepadSourcePath))
+            {
+                string gamepadSource = System.IO.File.ReadAllText(gamepadSourcePath);
+                if (!gamepadSource.Contains("actions = teamController.ActiveActions;")
+                    || !gamepadSource.Contains("hasBall = actions && actions.HasPossession;"))
+                    issues.Add("Controles: gamepad não atualiza o atleta e o estado de posse após uma troca.");
+            }
             string matchResetSourcePath = "Assets/Scripts/Core/MatchManager.cs";
             if (System.IO.File.Exists(matchResetSourcePath))
             {
