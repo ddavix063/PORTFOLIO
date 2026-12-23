@@ -246,11 +246,13 @@ namespace Quadra.EditorTools
 
             TeamAIController homeAI = homeRoot.gameObject.AddComponent<TeamAIController>();
             SetArray(homeAI, "players", homePlayers);
+            SetArray(homeAI, "opponents", awayPlayers);
             SetObject(homeAI, "ball", ball);
             SetBool(homeAI, "attackPositiveZ", true);
 
             TeamAIController awayAI = awayRoot.gameObject.AddComponent<TeamAIController>();
             SetArray(awayAI, "players", awayPlayers);
+            SetArray(awayAI, "opponents", homePlayers);
             SetObject(awayAI, "ball", ball);
             SetBool(awayAI, "attackPositiveZ", false);
 
