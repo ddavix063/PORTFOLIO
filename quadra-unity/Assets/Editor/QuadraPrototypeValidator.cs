@@ -324,6 +324,19 @@ namespace Quadra.EditorTools
                 ? gamepad.Substring(pauseGuardStart, pauseGuardEnd - pauseGuardStart) : string.Empty;
             if (!pauseGuard.Contains("ReleaseHeldControls();") || !pauseGuard.Contains("return;"))
                 issues.Add("Controles: gamepad continua processando comandos durante pausa do jogo.");
+            if (!pauseGuard.Contains("pausedPad.startButton.wasPressedThisFrame")
+                || !pauseGuard.Contains("gameFlow.Resume();"))
+                issues.Add("Controles: botão Start não permite retomar a partida pausada.");
+            const string touchButtonPath = "Assets/Scripts/UI/TouchActionButton.cs";
+            if (!System.IO.File.Exists(touchButtonPath))
+                issues.Add("Projeto: TouchActionButton ausente para validar bloqueio de toque durante pausa.");
+            else
+            {
+                string touchButton = System.IO.File.ReadAllText(touchButtonPath);
+                if (!touchButton.Contains("Time.timeScale <= 0f && activePointerId != int.MinValue")
+                    || !touchButton.Contains("Time.timeScale <= 0f || !playerActions"))
+                    issues.Add("Controles: botões touch não cancelam ações ou bloqueiam novos toques durante pausa.");
+            }
             const string teamAiPath = "Assets/Scripts/Player/TeamAIController.cs";
             if (!System.IO.File.Exists(teamAiPath))
                 issues.Add("Projeto: TeamAIController ausente para validação tática.");
