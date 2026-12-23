@@ -27,6 +27,10 @@ namespace Quadra
         [SerializeField, Range(0.4f, 1.8f)] private float pressureOutletDepth = 1.05f;
         [SerializeField, Range(0.3f, 1.5f)] private float pressureOutletDuration = 0.75f;
         [SerializeField, Range(0.5f, 2.5f)] private float passLaneClearance = 1.25f;
+        [Header("Defensive Shape")]
+        [SerializeField, Range(0.6f, 2.2f)] private float markingDepth = 1.15f;
+        [SerializeField, Range(0.8f, 3.5f)] private float centralCoverDepth = 2.1f;
+        [SerializeField, Range(0.5f, 2.5f)] private float coverLaneSpacing = 1.1f;
 
         private float nextDecisionTime;
         private float automaticOutletUntil;
@@ -110,6 +114,42 @@ namespace Quadra
             }
 
             return bestPoint;
+        }
+
+        private Vector3 GetDefensiveSupportPoint(PlayerMotor markedOpponent, int defenderIndex,
+            int chaserIndex, Vector3 attackDirection, Vector3 ballPosition)
+        {
+            Vector3 ownGoalDirection = -attackDirection;
+            Vector3 lateral = Vector3.right;
+            Vector3 markPosition = markedOpponent ? markedOpponent.transform.position : ballPosition;
+            Vector3 goalSideMark = markPosition + ownGoalDirection * markingDepth;
+
+            // If the marked opponent has possession, shade the central route toward
+            // our goal instead of following the carrier directly into the ball.
+            if (markedOpponent && ball.Owner == markedOpponent)
+            {
+                float lane = (defenderIndex - (players.Length - 1) * 0.5f) * coverLaneSpacing;
+                Vector3 coverPoint = ballPosition + ownGoalDirection * centralCoverDepth
+                    + lateral * lane;
+                return Vector3.Lerp(goalSideMark, coverPoint, 0.62f);
+            }
+
+            // Keep the defender goal-side while avoiding a straight-line collapse
+            // onto the same opponent or the pressing teammate.
+            float lateralOffset = (defenderIndex - (players.Length - 1) * 0.5f) * coverLaneSpacing;
+            Vector3 support = goalSideMark + lateral * lateralOffset;
+            if (chaserIndex >= 0 && defenderIndex != chaserIndex)
+            {
+                PlayerMotor pressingPlayer = players[chaserIndex];
+                if (pressingPlayer)
+                {
+                    Vector3 toPressingPlayer = support - pressingPlayer.transform.position;
+                    toPressingPlayer.y = 0f;
+                    if (toPressingPlayer.magnitude < 1.35f && toPressingPlayer.sqrMagnitude > 0.01f)
+                        support += toPressingPlayer.normalized * (1.35f - toPressingPlayer.magnitude);
+                }
+            }
+            return support;
         }
 
         private float GetPassLaneRisk(Vector3 start, Vector3 end)
@@ -348,8 +388,8 @@ namespace Quadra
                     // staying goal-side rather than collapsing onto the ball.
                     int defenderSlot = chaserIndex >= 0 && i > chaserIndex ? i - 1 : i;
                     PlayerMotor markedOpponent = opponents[defenderSlot % opponents.Length];
-                    Vector3 markPosition = markedOpponent ? markedOpponent.transform.position : ball.transform.position;
-                    supportPoint = markPosition - attackDirection * 1.05f + Vector3.right * lane * 0.18f;
+                    supportPoint = GetDefensiveSupportPoint(markedOpponent, i, chaserIndex,
+                        attackDirection, ball.PhysicsPosition);
                 }
                 else if (teamHasPossession)
                 {
