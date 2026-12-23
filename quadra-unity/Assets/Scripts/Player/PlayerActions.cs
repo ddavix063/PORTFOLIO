@@ -40,10 +40,7 @@ namespace Quadra
         }
 
         public void CancelShotCharge()
-        {
-            PlayerVisualAnimator animator = GetComponent<PlayerVisualAnimator>();
-            if (animator) animator.CancelShotCharge();
-        }
+        {        }
         private float nextSlideTackleTime;
 
         private void Awake()
