@@ -230,7 +230,7 @@ namespace Quadra
         public void BeginShield()
         {
             if (!ball || !motor || ball.Owner != motor) return;
-            EndSprint();
+            if (!IsShielding) EndSprint();
             EndContain();
             IsShielding = true;
             motor.SetShielding(true);
