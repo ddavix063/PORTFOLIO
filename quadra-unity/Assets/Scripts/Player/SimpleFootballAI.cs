@@ -15,11 +15,20 @@ namespace Quadra
         [SerializeField] private float actionCooldown = 1.1f;
         [SerializeField] private float stopDistance = 0.7f;
         private float nextActionTime;
+        private bool hasTacticalOrder;
+        private Vector3 tacticalSupportPoint;
 
         private void Awake()
         {
             if (!motor) motor = GetComponent<PlayerMotor>();
             if (!actions) actions = GetComponent<PlayerActions>();
+        }
+
+        public void SetTacticalOrder(bool shouldChaseBall, Vector3 supportPoint)
+        {
+            hasTacticalOrder = true;
+            chaseBall = shouldChaseBall;
+            tacticalSupportPoint = supportPoint;
         }
 
         private void Update()
@@ -28,7 +37,9 @@ namespace Quadra
 
             Vector3 target = homePosition ? homePosition.position : transform.position;
             float distanceToBall = Vector3.Distance(transform.position, ball.transform.position);
-            if (chaseBall || distanceToBall < decisionRadius)
+            if (hasTacticalOrder)
+                target = chaseBall ? ball.transform.position : tacticalSupportPoint;
+            else if (chaseBall || distanceToBall < decisionRadius)
                 target = ball.transform.position;
 
             Vector3 delta = target - transform.position;
