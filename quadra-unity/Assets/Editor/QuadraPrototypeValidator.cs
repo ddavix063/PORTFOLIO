@@ -187,6 +187,10 @@ namespace Quadra.EditorTools
             if (System.IO.File.Exists(teamAiSourcePath))
             {
                 string teamAiSource = System.IO.File.ReadAllText(teamAiSourcePath);
+                if (!teamAiSource.Contains("GetDefensiveSupportPoint") ||
+                    !teamAiSource.Contains("centralCoverDepth") ||
+                    !teamAiSource.Contains("goalSideMark"))
+                    issues.Add("Arena: cobertura central e marcação pelo lado do próprio gol ausentes.");
                 if (!teamAiSource.Contains("GetBestPressureOutlet") ||
                     !teamAiSource.Contains("GetPassLaneRisk") ||
                     !teamAiSource.Contains("carrierUnderPressure"))
