@@ -20,7 +20,7 @@ Já existem scripts-base para:
 - botões de passe, chute e troca por toque;
 - controlador inicial de menu e carregamento de cena;
 - manifesto de pacotes Unity (URP, TextMeshPro e UGUI);
-- ferramenta do Editor que gera uma arena 3v3 provisória e menu com referências conectadas.
+- ferramenta do Editor para gerar uma arena 3v3 provisória e as cenas de menu/partida com referências conectadas.
 - controlador inicial de menu, pausa e carregamento de cena;
 - manifesto de pacotes Unity (URP, TextMeshPro e UGUI).
 
