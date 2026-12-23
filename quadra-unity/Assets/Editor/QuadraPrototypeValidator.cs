@@ -161,6 +161,7 @@ namespace Quadra.EditorTools
                 CheckReference(so, "tackleButton", "Arena: botão de desarme não atribuído ao controlador.", issues);
                 CheckReference(so, "shieldButton", "Arena: botão de proteção de bola não atribuído ao controlador.", issues);
                 CheckReference(so, "sprintButton", "Arena: botão de corrida não atribuído ao controlador.", issues);
+                CheckReference(so, "feintButton", "Arena: botão de finta não atribuído ao controlador.", issues);
                 CheckReference(so, "staminaFill", "Arena: barra de energia não atribuída ao controlador.", issues);
                 CheckReference(so, "ball", "Arena: bola não atribuída ao controlador.", issues);
             }
