@@ -136,6 +136,22 @@ namespace Quadra.EditorTools
                 issues.Add("Menu: esperados pelo menos 3 botões (jogar, configurações e sair).");
             if (!Object.FindObjectOfType<EventSystem>())
                 issues.Add("Menu: EventSystem ausente.");
+
+            PreMatchSelectionController selection = Object.FindObjectOfType<PreMatchSelectionController>();
+            Require(selection, "Menu: PreMatchSelectionController ausente.", issues);
+            if (selection)
+            {
+                SerializedObject selectionSo = new SerializedObject(selection);
+                CheckReference(selectionSo, "mainMenuPanel", "Menu: painel principal não atribuído à seleção.", issues);
+                CheckReference(selectionSo, "preMatchPanel", "Menu: painel pré-partida não atribuído.", issues);
+                CheckReference(selectionSo, "homeTeamLabel", "Menu: nome da equipe da casa não atribuído.", issues);
+                CheckReference(selectionSo, "awayTeamLabel", "Menu: nome da equipe visitante não atribuído.", issues);
+                CheckArray(selectionSo, "availableTeams", "Menu: lista de equipes vazia.", issues);
+                CheckArray(selectionSo, "availableFormations", "Menu: lista de formações vazia.", issues);
+                CheckReference(selectionSo, "gameFlow", "Menu: GameFlow não atribuído à seleção.", issues);
+            }
+            if (Object.FindObjectsOfType<Button>().Length < 13)
+                issues.Add("Menu: faltam botões da seleção pré-partida.");
         }
 
         private static void Require(Object value, string message, List<string> issues)
