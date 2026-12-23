@@ -115,11 +115,15 @@ namespace Quadra
                 bool crossingAtReachableHeight = crossingHeight >= saveMinHeight
                     && crossingHeight <= saveMaxHeight;
                 bool crossingInsideGoalMouth = Mathf.Abs(predictedCrossingX) <= goalHalfWidth;
+                bool ballStillBeforeGoalLine = protectsNegativeZ
+                    ? ballPosition.z >= goalLineZ
+                    : ballPosition.z <= goalLineZ;
 
                 // Resolve the save at the goal plane, not from a distance: this
                 // avoids magnetically pulling the ball toward the goalkeeper.
-                if (Time.time >= nextSaveTime && distanceToGoal <= saveDepth
-                    && crossingInsideReach && crossingAtReachableHeight && crossingInsideGoalMouth)
+                if (Time.time >= nextSaveTime && ballStillBeforeGoalLine
+                    && distanceToGoal <= saveDepth && crossingInsideReach
+                    && crossingAtReachableHeight && crossingInsideGoalMouth)
                 {
                     Vector3 reboundNormal = protectsNegativeZ ? Vector3.forward : Vector3.back;
                     float lateralDirection = Mathf.Sign(predictedCrossingX - body.position.x);
