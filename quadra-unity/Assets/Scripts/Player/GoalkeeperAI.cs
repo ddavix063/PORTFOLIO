@@ -31,6 +31,7 @@ namespace Quadra
         [SerializeField, Range(3f, 8f)] private float oneOnOneTriggerDistance = 5.5f;
         [SerializeField, Range(0.2f, 1.8f)] private float oneOnOneAdvance = 1.15f;
         [SerializeField, Range(0.1f, 0.8f)] private float oneOnOneLateralBias = 0.35f;
+        [SerializeField, Range(0.05f, 0.5f)] private float oneOnOneLeadTime = 0.18f;
 
         private Rigidbody body;
         private CapsuleCollider hitCollider;
@@ -164,8 +165,10 @@ namespace Quadra
                 {
                     float urgency = 1f - Mathf.Clamp01(attackerDepth / oneOnOneTriggerDistance);
                     targetZ += fieldDirection * oneOnOneAdvance * urgency;
+                    Vector3 carrierPrediction = ball.Owner.transform.position
+                        + ball.Owner.MoveDirection * oneOnOneLeadTime;
                     targetX = Mathf.Lerp(targetX,
-                        ball.Owner.transform.position.x * 0.65f,
+                        carrierPrediction.x * 0.65f,
                         oneOnOneLateralBias * urgency);
                 }
             }
