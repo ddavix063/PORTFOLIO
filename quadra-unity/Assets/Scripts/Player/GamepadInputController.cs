@@ -41,6 +41,12 @@ namespace Quadra
         private void Update()
         {
             if (!teamController) return;
+            if (Time.timeScale <= 0f)
+            {
+                if (sprintHeld || shieldHeld || containHeld || shotChargeActive || skillWasActive)
+                    ReleaseHeldControls();
+                return;
+            }
 
             PlayerActions actions = teamController.ActiveActions;
             bool hasBall = actions && actions.HasPossession;
