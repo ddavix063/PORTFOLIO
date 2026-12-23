@@ -66,8 +66,9 @@ namespace Quadra
             if (!visualRoot || !motor) return;
 
             float movement = Mathf.Clamp01(motor.MoveDirection.magnitude);
-            float phase = Time.time * runFrequency + phaseOffset;
-            float swing = Mathf.Sin(phase) * runSwingAngle * movement;
+            float sprintFactor = motor.IsSprinting ? 1.22f : 1f;
+            float phase = Time.time * runFrequency * sprintFactor + phaseOffset;
+            float swing = Mathf.Sin(phase) * runSwingAngle * (motor.IsSprinting ? 1.16f : 1f) * movement;
             float oppositeSwing = -swing;
 
             float leftLegAngle = swing;
@@ -112,7 +113,7 @@ namespace Quadra
                 ? Mathf.Abs(Mathf.Sin(phase * 2f)) * 0.055f
                 : Mathf.Sin(Time.time * 2.1f + phaseOffset) * idleBreathAmount;
             visualRoot.localPosition = visualBasePosition + Vector3.up * (bob + actionBob);
-            float runningLean = -movement * 4.5f;
+            float runningLean = -movement * (motor.IsSprinting ? 8f : 4.5f);
             visualRoot.localRotation = visualBaseRotation * Quaternion.Euler(runningLean + actionLean, 0f, 0f);
         }
     }
