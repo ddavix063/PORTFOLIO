@@ -93,7 +93,12 @@ namespace Quadra
             if (Input.GetKeyDown(KeyCode.JoystickButton4))
             {
                 if (hasBall) teamController.TriggerAttackingRun(); // LB: send a teammate on an attacking run
-                else teamController.SelectNearestToBall(); // LB: switch to nearest defender
+                else
+                {
+                    teamController.SelectNearestToBall(); // LB: switch to nearest defender
+                    actions = teamController.ActiveActions;
+                    hasBall = actions && actions.HasPossession;
+                }
             }
             if (!actions) return;
 
@@ -142,7 +147,12 @@ namespace Quadra
             if (Input.GetKeyDown(KeyCode.JoystickButton3))
             {
                 if (hasBall) actions.ThroughPass();
-                else teamController.CyclePlayer();
+                else
+                {
+                    teamController.CyclePlayer();
+                    actions = teamController.ActiveActions;
+                    hasBall = actions && actions.HasPossession;
+                }
             }
 
             // RB modifies finesse shots in attack and starts second-man pressure in defence.
@@ -250,7 +260,12 @@ namespace Quadra
                 if (pad.buttonNorth.wasPressedThisFrame)
                 {
                     if (hasBall) actions.ThroughPass();
-                    else teamController.CyclePlayer();
+                    else
+                    {
+                        teamController.CyclePlayer();
+                        actions = teamController.ActiveActions;
+                        hasBall = actions && actions.HasPossession;
+                    }
                 }
 
                 if (pad.rightShoulder.wasPressedThisFrame)
