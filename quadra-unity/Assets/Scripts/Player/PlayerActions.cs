@@ -32,6 +32,7 @@ namespace Quadra
         public void Pass()
         {
             EndShield();
+            EndSprint();
             if (!CanPlayBall()) return;
             Vector3 direction = motor.HasMoveInput ? motor.MoveDirection : transform.forward;
             ball.Kick(motor, direction, false, shootingMultiplier);
@@ -42,6 +43,7 @@ namespace Quadra
         public void PassAt(Vector3 target)
         {
             EndShield();
+            EndSprint();
             if (!CanPlayBall()) return;
             Vector3 direction = target - transform.position;
             direction.y = 0f;
@@ -53,6 +55,7 @@ namespace Quadra
         public void Shoot()
         {
             EndShield();
+            EndSprint();
             if (!CanPlayBall()) return;
             Vector3 direction = motor.HasMoveInput ? motor.MoveDirection : transform.forward;
             ShootInDirection(direction);
@@ -61,6 +64,7 @@ namespace Quadra
         public void ShootAt(Vector3 target)
         {
             EndShield();
+            EndSprint();
             if (!CanPlayBall()) return;
             Vector3 direction = target - transform.position;
             direction.y = Mathf.Clamp(direction.y, 0f, 0.25f);
@@ -84,6 +88,7 @@ namespace Quadra
         public bool Tackle()
         {
             EndShield();
+            EndSprint();
             if (!ball || !motor || Time.time < nextTackleTime) return false;
             nextTackleTime = Time.time + tackleCooldown;
             bool wonBall = ball.TrySteal(motor, tackleDistance);
