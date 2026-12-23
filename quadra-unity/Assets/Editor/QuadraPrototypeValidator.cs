@@ -24,6 +24,7 @@ namespace Quadra.EditorTools
             ValidateShotChargeSource(issues);
             ValidatePassAnimationSource(issues);
             ValidateReceivingAndShieldSource(issues);
+            ValidateDribbleAndFeintResponseSource(issues);
             ValidateInputSystemPackage(issues);
             ValidateArena(issues);
             ValidateMenu(issues);
@@ -128,6 +129,35 @@ namespace Quadra.EditorTools
                 || !animator.Contains("shieldPose = Mathf.SmoothDamp")
                 || !animator.Contains("public void PlayReceive(float alignment, float incomingSide)"))
                 issues.Add("Projeto: postura de proteção ou domínio lateral ausente.");
+        }
+
+        private static void ValidateDribbleAndFeintResponseSource(List<string> issues)
+        {
+            const string ballPath = "Assets/Scripts/Ball/BallController.cs";
+            const string actionsPath = "Assets/Scripts/Player/PlayerActions.cs";
+            const string aiPath = "Assets/Scripts/Player/SimpleFootballAI.cs";
+            if (!System.IO.File.Exists(ballPath) || !System.IO.File.Exists(actionsPath)
+                || !System.IO.File.Exists(aiPath))
+            {
+                issues.Add("Projeto: scripts de condução/finta/IA ausentes.");
+                return;
+            }
+
+            string ball = System.IO.File.ReadAllText(ballPath);
+            string actions = System.IO.File.ReadAllText(actionsPath);
+            string ai = System.IO.File.ReadAllText(aiPath);
+            if (!ball.Contains("firstTouchCarryUntil")
+                || !ball.Contains("firstTouchCarryDistance")
+                || !ball.Contains("turnIntensity")
+                || !ball.Contains("turnSide"))
+                issues.Add("Projeto: primeiro toque conduzido ou controle em curva ausente.");
+            if (!ball.Contains("RegisterFeint(PlayerMotor player, float side)")
+                || !actions.Contains("ball.RegisterFeint(motor, chosenSide)")
+                || !ball.Contains("public float LastFeintSide"))
+                issues.Add("Projeto: direção da finta não sincronizada com a bola.");
+            if (!ai.Contains("feintEscape * 0.72f")
+                || !ai.Contains("ball.LastFeintSide"))
+                issues.Add("Projeto: defensor não recupera a posição após uma finta.");
         }
 
         private static void ValidateInputSystemPackage(List<string> issues)
