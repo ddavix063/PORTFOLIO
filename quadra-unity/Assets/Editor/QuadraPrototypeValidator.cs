@@ -87,6 +87,7 @@ namespace Quadra.EditorTools
                 SerializedProperty saveMinHeight = goalkeeperSo.FindProperty("saveMinHeight");
                 SerializedProperty saveMaxHeight = goalkeeperSo.FindProperty("saveMaxHeight");
                 SerializedProperty saveCooldown = goalkeeperSo.FindProperty("saveCooldown");
+                SerializedProperty goalHalfWidth = goalkeeperSo.FindProperty("goalHalfWidth");
                 CapsuleCollider keeperCollider = goalkeeper.GetComponent<CapsuleCollider>();
                 if (saveReach == null || saveReach.floatValue < 0.25f || saveReach.floatValue > 1.5f)
                     issues.Add("Arena: alcance lateral da defesa do goleiro inválido.");
@@ -98,6 +99,9 @@ namespace Quadra.EditorTools
                     issues.Add("Arena: faixa vertical de defesa do goleiro inválida.");
                 if (saveCooldown == null || saveCooldown.floatValue < 0.1f || saveCooldown.floatValue > 1.5f)
                     issues.Add("Arena: recarga da defesa do goleiro inválida.");
+                if (goalHalfWidth == null || goalHalfWidth.floatValue < 1f || goalHalfWidth.floatValue > 3f
+                    || goalHalfWidth.floatValue > 2.75f)
+                    issues.Add("Arena: limite lateral de defesa excede a largura útil do gol.");
                 if (colliderRadiusMultiplier == null || colliderRadiusMultiplier.floatValue < 1f
                     || colliderRadiusMultiplier.floatValue > 1.8f)
                     issues.Add("Arena: expansão do colisor de defesa inválida.");
