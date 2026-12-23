@@ -13,9 +13,9 @@ Crie um projeto chamado `QUADRA` usando o template **3D (URP)**. Copie as pastas
 
 ### Gerar a primeira versão automaticamente
 
-Depois que os scripts compilarem, abra **Tools > QUADRA > Generate Prototype** e confirme. A ferramenta cria materiais provisórios, duas equipes fictícias, três assets de formação (1-1-1, 2-1 e 1-2), a cena `MainMenu`, a arena `Arena_01`, seis jogadores cápsula, bola, gols, câmera, HUD, joystick, botões de passe/chute/desarme/proteção de bola, troca de jogador, tela pré-partida com seleção independente de equipe e formação para cada lado, controladores de formação, aparência dos atletas baseada nas cores das equipes, atributos de equipe (velocidade/controle/chute) e coordenadores de IA para as duas equipes e referências básicas. As duas cenas são adicionadas a Build Settings. Em seguida, abra **Tools > QUADRA > Validate Prototype** para verificar objetos e referências estruturais. Abra `Assets/Scenes/MainMenu.unity` e pressione Play.
+Depois que os scripts compilarem, abra **Tools > QUADRA > Generate Prototype** e confirme. A ferramenta cria materiais provisórios, duas equipes fictícias, três assets de formação (1-1-1, 2-1 e 1-2), a cena `MainMenu`, a arena `Arena_01`, seis jogadores de linha e dois goleiros provisórios, bola, gols, câmera, HUD, joystick, botões de passe/chute/desarme/proteção de bola, troca de jogador, tela pré-partida com seleção independente de equipe e formação para cada lado, controladores de formação, aparência dos atletas baseada nas cores das equipes, atributos de equipe (velocidade/controle/chute) e coordenadores de IA para as duas equipes e referências básicas. As duas cenas são adicionadas a Build Settings. Em seguida, abra **Tools > QUADRA > Validate Prototype** para verificar objetos e referências estruturais. Abra `Assets/Scenes/MainMenu.unity` e pressione Play.
 
-Essa ferramenta gera uma *graybox* funcional para acelerar a montagem — não modelos finais, animações, arte profissional ou uma build validada. Se houver erro no Console, corrija-o antes de avançar. Os passos abaixo explicam a estrutura e permitem revisar/ajustar a cena gerada; não é necessário recriar manualmente os objetos que o gerador já criou.
+Essa ferramenta gera uma *graybox* para acelerar a montagem, com goleiros provisórios que se deslocam lateralmente e usam colisão física para bloquear a bola — não modelos finais, animações, arte profissional ou uma build validada. Se houver erro no Console, corrija-o antes de avançar. Os passos abaixo explicam a estrutura e permitem revisar/ajustar a cena gerada; não é necessário recriar manualmente os objetos que o gerador já criou.
 
 ## 2. Cena inicial
 
@@ -153,7 +153,8 @@ A ferramenta gera `MainMenu` com botões de jogar, configurações e sair. Ao to
 Faça os testes nesta ordem:
 
 - [ ] A cena abre sem erros vermelhos no Console.
-- [ ] Os seis atletas aparecem nos pontos corretos.
+- [ ] Os seis atletas de linha e os dois goleiros aparecem nos pontos corretos.
+- [ ] Os goleiros acompanham a bola e bloqueiam chutes que cruzam sua área.
 - [ ] O atleta controlado responde ao joystick.
 - [ ] A bola pode ser dominada e acompanha o atleta sem atravessar o chão.
 - [ ] Passe e chute soltam a bola com força e direção previsíveis.
