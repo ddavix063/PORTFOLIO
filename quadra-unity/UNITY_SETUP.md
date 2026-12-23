@@ -407,3 +407,8 @@ O validador estrutural confere a detecção/reinício de bola fora e o isolament
 ## Recuperação segura do goleiro
 
 Se o objeto do goleiro for desativado durante um mergulho, o componente agora restaura o raio e o centro originais do CapsuleCollider e retorna a pose visual à rotação neutra. Isso evita que a área de colisão ampliada ou a inclinação de defesa permaneçam aplicadas ao reativar o atleta. A detecção de bola fora também cobre a queda abaixo do piso, além de escapadas laterais, longitudinais ou acima da altura limite.
+
+
+## Ajuste tático de apoio nas laterais
+
+O apoio ofensivo agora reduz gradualmente a largura dos corredores quando o portador se aproxima da linha lateral. Isso evita que os companheiros mantenham uma distribuição excessivamente aberta e oferece opções de passe mais próximas por dentro. Em zonas centrais, a largura dinâmica anterior é preservada e ainda pode se expandir moderadamente conforme a velocidade do portador. O ajuste é posicional e heurístico; precisa ser observado em ataques pelas duas laterais para garantir que não concentre jogadores demais.
