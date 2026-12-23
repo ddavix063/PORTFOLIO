@@ -335,7 +335,6 @@ namespace Quadra
             facingOverrideDirection = Vector3.zero;
             facingOverrideUntil = 0f;
             actionCarryUntil = 0f;
-            feintDirection = Vector3.zero;
             externalInput = Vector2.zero;
             gamepadInput = Vector2.zero;
             externalWorldDirection = Vector3.zero;
