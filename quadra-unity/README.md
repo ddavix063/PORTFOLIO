@@ -18,6 +18,7 @@ O repositório já contém:
 - câmera de acompanhamento;
 - dados de equipes e formações reutilizáveis, com atributos de velocidade, controle e chute aplicados aos atletas;
 - tela pré-partida no gerador, com seleção independente das equipes da casa/visitante e das formações;
+- controlador visual que aplica a cor principal da equipe aos atletas e atualiza a aparência conforme a equipe selecionada;
 - três formações táticas iniciais (1-1-1, 2-1 e 1-2), com posicionamento ancorado no lado correto da quadra;
 - controlador para aplicar as escolhas da pré-partida e as formações aos pontos de posicionamento;
 - botões táteis de passe, chute, desarme, troca de jogador e pausa;
@@ -25,7 +26,7 @@ O repositório já contém:
 - ferramenta do Editor que gera uma arena 3v3 provisória e as cenas de menu/partida;
 - validador estrutural das cenas geradas.
 
-O gerador cria duas equipes fictícias e três formações iniciais. A tela pré-partida permite alternar a equipe da casa, a visitante e a formação de cada lado. As escolhas são transportadas para a arena; velocidade altera a movimentação, controle altera a distância de domínio e chute altera a força de passe/finalização. A seleção já está implementada no código e no gerador, mas ainda precisa ser executada e validada dentro do Unity Editor.
+O gerador cria duas equipes fictícias e três formações iniciais. A tela pré-partida permite alternar a equipe da casa, a visitante e a formação de cada lado. As escolhas são transportadas para a arena; velocidade altera a movimentação, controle altera a distância de domínio e chute altera a força de passe/finalização. A seleção e a aplicação da paleta visual já estão implementadas no código e no gerador, mas ainda precisam ser executadas e validadas dentro do Unity Editor.
 
 Documentação:
 - [Documento de visão e design](GAME_DESIGN.md)
