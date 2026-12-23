@@ -331,6 +331,16 @@ namespace Quadra
             skillWasActive = false;
         }
 
+        private void OnApplicationFocus(bool hasFocus)
+        {
+            if (!hasFocus) ReleaseHeldControls();
+        }
+
+        private void OnApplicationPause(bool paused)
+        {
+            if (paused) ReleaseHeldControls();
+        }
+
         private void OnDisable()
         {
             ReleaseHeldControls();
