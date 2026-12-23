@@ -11,6 +11,7 @@ namespace Quadra
         [SerializeField] private bool chaseBall;
         [SerializeField] private float decisionRadius = 8f;
         [SerializeField] private float kickDistance = 1.35f;
+        [SerializeField, Min(0.5f)] private float challengeDecisionDistance = 1.8f;
         [SerializeField] private PlayerActions actions;
         [SerializeField] private PlayerMotor[] teammates;
         [SerializeField] private PlayerMotor[] opponents;
@@ -215,22 +216,25 @@ namespace Quadra
                 }
             }
 
-            if (distanceToBall <= kickDistance && actions && Time.time >= nextActionTime)
+            if (!actions || Time.time < nextActionTime) return;
+
+            if (ball.Owner == motor && distanceToBall <= kickDistance)
             {
                 nextActionTime = Time.time + actionCooldown;
-                if (ball.Owner == motor)
-                {
-                    float distanceToGoal = Vector3.Distance(transform.position,
-                        new Vector3(attackGoalPosition.x, transform.position.y, attackGoalPosition.z));
-                    if (distanceToGoal <= shootingDecisionDistance)
-                        actions.ShootAt(attackGoalPosition);
-                    else
-                        actions.PassAt(GetBestPassTarget());
-                }
-                else if (ball.Owner != null)
-                {
-                    actions.BodyChallenge();
-                }
+                float distanceToGoal = Vector3.Distance(transform.position,
+                    new Vector3(attackGoalPosition.x, transform.position.y, attackGoalPosition.z));
+                if (distanceToGoal <= shootingDecisionDistance)
+                    actions.ShootAt(attackGoalPosition);
+                else
+                    actions.PassAt(GetBestPassTarget());
+            }
+            else if (ball.Owner != null && ball.Owner != motor
+                && distanceToBall <= challengeDecisionDistance)
+            {
+                // Start the body challenge before reaching the ball's pickup radius.
+                // BodyChallenge still enforces player-to-player and ball proximity checks.
+                nextActionTime = Time.time + actionCooldown;
+                actions.BodyChallenge();
             }
         }
     }
