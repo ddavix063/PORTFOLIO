@@ -6,7 +6,7 @@ Este guia transforma os scripts do repositório em uma primeira cena jogável. *
 
 - Unity 2022.3 LTS ou uma versão LTS posterior compatível.
 - Template **3D (URP)**.
-- Instalar o pacote **TextMeshPro** pelo Package Manager (Window > Package Manager).
+- O `Packages/manifest.json` inclui TextMeshPro, URP e UGUI. Depois da primeira importação, abra **Window > TextMeshPro > Import TMP Essential Resources** e importe os recursos essenciais.
 - Para gerar um aplicativo iOS, é necessário o módulo **iOS Build Support** e um Mac com Xcode. O Unity Editor pode ser usado em outros sistemas para desenvolver e testar no computador.
 
 Crie um projeto chamado `QUADRA` usando o template **3D (URP)**. Copie as pastas `Assets/Scripts`, `Assets/Editor` e o arquivo `Packages/manifest.json` deste repositório para as pastas equivalentes do projeto. Deixe o Unity Package Manager resolver as dependências e aguarde a compilação inicial. O `.gitignore` incluído evita versionar pastas geradas pelo Editor.
@@ -145,7 +145,7 @@ Adicione `FollowCamera` à câmera principal e arraste o Transform do atleta con
 
 ## 11. Menu e pausa
 
-Crie uma cena `MainMenu` com um Canvas e os painéis de menu, pausa e configurações. Adicione `GameFlowController` a um objeto `GameFlow`, atribua os painéis e defina `Arena_01` em `Arena Scene Name`. Configure os botões para chamar `StartMatch`, `TogglePause`, `Resume`, `OpenSettings`, `BackToMainMenu` e `QuitGame`. Inclua `MainMenu` e `Arena_01` em **File > Build Settings > Scenes In Build**. Na cena da arena, não use o `GameFlowController` do menu: a pausa pode ser ligada a um controlador separado depois de validar o fluxo inicial.
+A ferramenta gera `MainMenu` com botões de jogar, configurações e sair. Também gera a pausa dentro de `Arena_01`, com opções de continuar e voltar ao menu. O `GameFlowController` do menu e o controlador da arena são objetos separados. Se montar manualmente, adicione um `GameFlowController` na cena do menu e outro na arena; no controlador da arena, desative `Show Main Menu On Start` e atribua apenas o painel de pausa. Inclua `MainMenu` e `Arena_01` em **File > Build Settings > Scenes In Build**.
 
 ## 12. Teste obrigatório antes de chamar de jogável
 
