@@ -39,6 +39,7 @@ namespace Quadra
 
         public void Pass()
         {
+            EndContain();
             EndShield();
             EndSprint();
             if (!CanPlayBall()) return;
@@ -50,6 +51,7 @@ namespace Quadra
 
         public void PassAt(Vector3 target)
         {
+            EndContain();
             EndShield();
             EndSprint();
             if (!CanPlayBall()) return;
@@ -62,6 +64,7 @@ namespace Quadra
 
         public void Shoot(bool finesse = false)
         {
+            EndContain();
             EndShield();
             EndSprint();
             if (!CanPlayBall()) return;
@@ -71,6 +74,7 @@ namespace Quadra
 
         public void ThroughPass()
         {
+            EndContain();
             EndShield();
             EndSprint();
             if (!CanPlayBall()) return;
@@ -82,6 +86,7 @@ namespace Quadra
 
         public void LobPass()
         {
+            EndContain();
             EndShield();
             EndSprint();
             if (!CanPlayBall()) return;
@@ -98,6 +103,7 @@ namespace Quadra
 
         public void ShootAt(Vector3 target)
         {
+            EndContain();
             EndShield();
             EndSprint();
             if (!CanPlayBall()) return;
@@ -123,6 +129,7 @@ namespace Quadra
         public bool SlideTackle()
         {
             if (!ball || !motor || Time.time < nextSlideTackleTime || ball.Owner == motor) return false;
+            EndContain();
             EndShield();
             EndSprint();
             Vector3 direction = motor.HasMoveInput ? motor.MoveDirection : motor.transform.forward;
@@ -150,6 +157,7 @@ namespace Quadra
 
         public bool Tackle()
         {
+            EndContain();
             EndShield();
             EndSprint();
             if (!ball || !motor || Time.time < nextTackleTime) return false;
@@ -165,6 +173,7 @@ namespace Quadra
 
         public bool BodyChallenge()
         {
+            EndContain();
             if (!ball || !motor || Time.time < nextBodyChallengeTime) return false;
             if (Vector3.Distance(motor.transform.position, ball.transform.position) > bodyChallengeRange + 0.35f)
                 return false;
@@ -233,6 +242,7 @@ namespace Quadra
         public void BeginSprint()
         {
             if (!motor) return;
+            EndContain();
             EndShield();
             motor.SetSprinting(true);
         }
