@@ -29,7 +29,7 @@ Inicial → Jogar → Selecionar equipe → Formação → Arena → Partida →
 - Passe direcionado a um companheiro.
 - Chute com direção e força.
 - Posse e disputa de bola.
-- Adversários que pressionam e tentam recuperar a bola.
+- Adversários que pressionam e tentam recuperar a bola; quando a bola está solta, a IA antecipa uma posição provável de interceptação em vez de perseguir apenas a posição atual.
 - Companheiros que abrem linha de passe.
 - Finalização inicial da IA direcionada ao gol adversário quando o atleta está em alcance de chute.
 - Passe da IA direcionado a um companheiro elegível em posição avançada, com avanço do portador em direção ao gol.
