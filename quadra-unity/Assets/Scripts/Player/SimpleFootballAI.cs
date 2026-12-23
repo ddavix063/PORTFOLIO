@@ -14,6 +14,8 @@ namespace Quadra
         [SerializeField] private PlayerActions actions;
         [SerializeField] private float actionCooldown = 1.1f;
         [SerializeField] private float stopDistance = 0.7f;
+        [SerializeField] private Vector3 attackGoalPosition;
+        [SerializeField] private float shootingDecisionDistance = 6.5f;
         private float nextActionTime;
         private bool hasTacticalOrder;
         private Vector3 tacticalSupportPoint;
@@ -29,6 +31,11 @@ namespace Quadra
             hasTacticalOrder = true;
             chaseBall = shouldChaseBall;
             tacticalSupportPoint = supportPoint;
+        }
+
+        public void SetAttackGoal(Vector3 goalPosition)
+        {
+            attackGoalPosition = goalPosition;
         }
 
         private void Update()
@@ -51,8 +58,12 @@ namespace Quadra
                 nextActionTime = Time.time + actionCooldown;
                 if (ball.Owner == motor)
                 {
-                    // The first-pass AI keeps the ball moving; tactical shot selection is a later milestone.
-                    actions.Pass();
+                    float distanceToGoal = Vector3.Distance(transform.position,
+                        new Vector3(attackGoalPosition.x, transform.position.y, attackGoalPosition.z));
+                    if (distanceToGoal <= shootingDecisionDistance)
+                        actions.ShootAt(attackGoalPosition);
+                    else
+                        actions.Pass();
                 }
                 else if (ball.Owner != null)
                 {
