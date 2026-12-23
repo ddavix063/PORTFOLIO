@@ -156,7 +156,7 @@ Faça os testes nesta ordem:
 - [ ] Os seis atletas de linha e os dois goleiros aparecem nos pontos corretos.
 - [ ] Os goleiros acompanham a bola e bloqueiam chutes que cruzam sua área.
 - [ ] O atleta controlado responde ao joystick.
-- [ ] A bola pode ser dominada e acompanha o atleta sem atravessar o chão.
+- [ ] A bola pode ser dominada e acompanha o atleta sem atravessar o chão. Depois de passe/chute, confirme que o próprio chutador não recupera a posse instantaneamente e que um companheiro/adversário pode disputar a bola.
 - [ ] Passe e chute soltam a bola com força e direção previsíveis.
 - [ ] A bola atravessa a área de gol e registra apenas um gol.
 - [ ] Após o gol, atletas e bola voltam aos pontos corretos.
