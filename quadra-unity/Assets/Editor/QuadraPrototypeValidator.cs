@@ -577,8 +577,21 @@ namespace Quadra.EditorTools
                 string playerTeamSource = System.IO.File.ReadAllText(playerTeamSourcePath);
                 if (!playerTeamSource.Contains("FindValidPlayerIndex")
                     || !playerTeamSource.Contains("ResetToStartingPlayer()")
-                    || !playerTeamSource.Contains("ball.PhysicsPosition"))
+                    || !playerTeamSource.Contains("ball.PhysicsPosition")
+                    || !playerTeamSource.Contains("int next = FindValidPlayerIndex(activeIndex + 1, 1)"))
                     issues.Add("Controles: seleção de atleta não protege escalação incompleta nem restaura o titular na revanche.");
+            }
+            string matchResetSourcePath = "Assets/Scripts/Core/MatchManager.cs";
+            if (System.IO.File.Exists(matchResetSourcePath))
+            {
+                string matchResetSource = System.IO.File.ReadAllText(matchResetSourcePath);
+                int rematchStart = matchResetSource.IndexOf("public void RestartMatch()");
+                int rematchEnd = rematchStart >= 0
+                    ? matchResetSource.IndexOf("private void RefreshUI()", rematchStart) : -1;
+                string rematchBody = rematchStart >= 0 && rematchEnd > rematchStart
+                    ? matchResetSource.Substring(rematchStart, rematchEnd - rematchStart) : string.Empty;
+                if (!rematchBody.Contains("playerTeamController.ResetToStartingPlayer()"))
+                    issues.Add("Partida: revanche não restaura o atleta inicial e seus controles.");
             }
 
             string simpleAiSourcePath = "Assets/Scripts/Player/SimpleFootballAI.cs";
