@@ -150,11 +150,8 @@ namespace Quadra
             motor.ApplyContactPush(direction, 0.22f);
             nextSlideTackleTime = Time.time + 1.05f;
             bool wonBall = ball.TrySteal(motor, tackleDistance * 1.28f);
-            if (wonBall)
-            {
-                PlayerVisualAnimator visualAnimator = GetComponent<PlayerVisualAnimator>();
-                if (visualAnimator) visualAnimator.PlayTackle();
-            }
+            PlayerVisualAnimator visualAnimator = GetComponent<PlayerVisualAnimator>();
+            if (visualAnimator) visualAnimator.PlaySlideTackle();
             return wonBall;
         }
 
