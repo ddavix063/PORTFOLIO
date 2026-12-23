@@ -14,6 +14,7 @@ O repositório já contém:
 - movimentação do atleta, joystick virtual e troca do jogador controlado;
 - disputa física contextual: botão CORPO para tentar deslocar o portador adversário e disputar a posse; atletas protegendo a bola resistem melhor ao contato;
 - posse, domínio, passe, chute, desarme e proteção de bola enquanto o botão é mantido pressionado;
+- pequeno bloqueio de retomada pelo próprio chutador após um passe ou chute, para a bola conseguir se afastar;
 - bloqueio curto de retomada pelo próprio chutador após passe/chute, evitando que a bola volte imediatamente à posse de quem acabou de tocar;
 - condução com pequenos toques laterais alternados, distância ajustada à velocidade do atleta e acompanhamento físico da bola;
 - raio real de domínio ajustado pelo atributo de controle da equipe;
