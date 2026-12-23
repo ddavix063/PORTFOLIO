@@ -19,10 +19,22 @@ namespace Quadra
         private bool useWorldDirection;
         private bool shielding;
         [SerializeField, Range(0.3f, 0.8f)] private float shieldMoveMultiplier = 0.58f;
+        [SerializeField, Range(1.1f, 1.6f)] private float sprintSpeedMultiplier = 1.34f;
+        [SerializeField, Min(1f)] private float staminaDrainPerSecond = 27f;
+        [SerializeField, Min(1f)] private float staminaRecoveryPerSecond = 19f;
+        [SerializeField, Min(0f)] private float staminaRecoveryDelay = 0.65f;
+        [SerializeField, Range(1f, 30f)] private float sprintUnlockThreshold = 22f;
+        [SerializeField, Range(0f, 20f)] private float sprintMinimumThreshold = 8f;
+        private float stamina = 100f;
+        private float staminaRecoveryAt;
+        private bool sprintRequested;
+        private bool sprintLocked;
 
         public Vector3 MoveDirection { get; private set; }
         public bool HasMoveInput => MoveDirection.sqrMagnitude > 0.02f;
         public bool IsShielding => shielding;
+        public bool IsSprinting { get; private set; }
+        public float StaminaNormalized => stamina / 100f;
 
         private void Awake()
         {
@@ -57,15 +69,55 @@ namespace Quadra
                 transform.rotation = Quaternion.Slerp(transform.rotation, target, effectiveTurnSpeed * Time.deltaTime);
             }
 
+            UpdateStamina(desired.sqrMagnitude > 0.02f);
             if (controller.isGrounded && verticalVelocity.y < 0f) verticalVelocity.y = -2f;
             verticalVelocity.y += gravity * Time.deltaTime;
-            float movementMultiplier = shielding ? shieldMoveMultiplier : 1f;
+            float movementMultiplier = shielding ? shieldMoveMultiplier : (IsSprinting ? sprintSpeedMultiplier : 1f);
             controller.Move((desired * moveSpeed * teamPaceMultiplier * movementMultiplier + verticalVelocity) * Time.deltaTime);
+        }
+
+        private void UpdateStamina(bool hasMovementInput)
+        {
+            if (sprintLocked && stamina >= sprintUnlockThreshold) sprintLocked = false;
+
+            bool activelySprinting = sprintRequested && !shielding && !sprintLocked
+                && stamina > sprintMinimumThreshold && hasMovementInput;
+            IsSprinting = activelySprinting;
+
+            if (activelySprinting)
+            {
+                stamina = Mathf.Max(0f, stamina - staminaDrainPerSecond * Time.deltaTime);
+                staminaRecoveryAt = Time.time + staminaRecoveryDelay;
+                if (stamina <= 0f)
+                {
+                    sprintLocked = true;
+                    IsSprinting = false;
+                }
+            }
+            else if (Time.time >= staminaRecoveryAt)
+            {
+                stamina = Mathf.Min(100f, stamina + staminaRecoveryPerSecond * Time.deltaTime);
+            }
+        }
+
+        public void SetSprinting(bool value)
+        {
+            sprintRequested = value;
+            if (!value)
+            {
+                IsSprinting = false;
+                staminaRecoveryAt = Time.time + staminaRecoveryDelay;
+            }
+            else if (shielding || sprintLocked || stamina <= sprintMinimumThreshold)
+            {
+                sprintRequested = false;
+            }
         }
 
         public void SetShielding(bool value)
         {
             shielding = value;
+            if (value) SetSprinting(false);
         }
 
         public void SetTeamPace(int paceRating)
@@ -103,6 +155,11 @@ namespace Quadra
             controller.enabled = true;
             verticalVelocity = Vector3.zero;
             shielding = false;
+            sprintRequested = false;
+            IsSprinting = false;
+            stamina = 100f;
+            sprintLocked = false;
+            staminaRecoveryAt = Time.time;
             externalInput = Vector2.zero;
             externalWorldDirection = Vector3.zero;
             useWorldDirection = false;
