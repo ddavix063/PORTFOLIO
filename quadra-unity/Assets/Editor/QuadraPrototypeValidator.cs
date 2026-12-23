@@ -66,6 +66,12 @@ namespace Quadra.EditorTools
                 SerializedObject aiSo = new SerializedObject(teamAI);
                 CheckArray(aiSo, "players", "Arena: coordenador de IA sem jogadores da própria equipe.", issues);
                 CheckArray(aiSo, "opponents", "Arena: coordenador de IA sem jogadores adversários para marcação.", issues);
+                SerializedProperty supportWidth = aiSo.FindProperty("supportWidth");
+                SerializedProperty courtExtents = aiSo.FindProperty("courtHalfExtents");
+                if (supportWidth == null || supportWidth.floatValue <= 0f)
+                    issues.Add("Arena: largura de apoio ofensivo inválida na IA da equipe.");
+                if (courtExtents == null || courtExtents.vector2Value.x <= 0f || courtExtents.vector2Value.y <= 0f)
+                    issues.Add("Arena: limites de quadra inválidos na IA da equipe.");
             }
             if (teamStats.Length < 2) issues.Add("Arena: esperados 2 TeamStatsController; encontrados " + teamStats.Length + ".");
             if (appearances.Length < 2) issues.Add("Arena: esperados 2 TeamAppearanceController; encontrados " + appearances.Length + ".");
