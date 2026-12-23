@@ -202,3 +202,6 @@ Os seis jogadores de linha recebem `PlayerVisualAnimator` com referências expl�
 ## Física e saída da bola
 
 O gerador configura a bola com `SphereCollider` e um `PhysicMaterial` de atrito moderado e quique baixo. O Rigidbody permanece dinâmico, interpolado e com detecção Continuous Dynamic. Em `BallController`, passes recebem viés horizontal e elevação pequena; chutes usam um perfil de elevação separado e ajustável. O validador verifica o collider, os limites do material físico e se a elevação de chute é maior que a de passe. Os valores são ponto de partida: a sensação final de peso, quique, alcance e precisão precisa ser ajustada no Play Mode e em aparelho real.
+
+
+A recepção também tem um primeiro toque controlado: atletas podem dominar passes em movimento até o limite de velocidade configurado, com redução gradual da velocidade linear e angular da bola ao conquistar a posse. Isso evita que todo passe precise praticamente parar antes de ser recebido. O validador confere os limites dessa configuração. O ajuste final depende de testar passes curtos, longos e fortes no Play Mode.
