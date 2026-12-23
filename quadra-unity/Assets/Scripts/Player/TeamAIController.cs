@@ -91,7 +91,10 @@ namespace Quadra
             Vector3 attackDirection)
         {
             Vector3 right = Vector3.right;
-            float depth = supportDepth + (playerIndex % 2) * 1.1f;
+            float carrierPace = ball.Owner ? ball.Owner.ActualSpeedNormalized : 0f;
+            float depth = supportDepth + (playerIndex % 2) * 1.1f
+                + Mathf.Clamp01(carrierPace) * 0.7f;
+            float dynamicWidth = supportWidth * Mathf.Lerp(1f, 1.16f, carrierPace);
             Vector3 bestPoint = carrierPosition + attackDirection * depth;
             float bestScore = float.MaxValue;
             float preferredLane = SupportLanes[playerIndex % SupportLanes.Length];
@@ -116,7 +119,7 @@ namespace Quadra
                 for (int laneIndex = 0; laneIndex < SupportLanes.Length; laneIndex++)
                 {
                     Vector3 candidate = carrierPosition + attackDirection * (depth + depthOffset)
-                        + right * (SupportLanes[laneIndex] * supportWidth) + leadOffset;
+                        + right * (SupportLanes[laneIndex] * dynamicWidth) + leadOffset;
                     candidate.x = Mathf.Clamp(candidate.x, -courtHalfExtents.x, courtHalfExtents.x);
                     candidate.z = Mathf.Clamp(candidate.z, -courtHalfExtents.y, courtHalfExtents.y);
 
