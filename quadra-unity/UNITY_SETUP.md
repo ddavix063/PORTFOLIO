@@ -115,10 +115,11 @@ O Canvas deve usar Canvas Scaler em `Scale With Screen Size`.
 4. Arraste o componente TouchStick para o campo `Movement Stick` do `PlayerTeamController` (não precisa atribuí-lo manualmente a cada atleta).
 
 ### Botões
-1. Crie dois botões UI: passe e chute.
+1. Crie quatro botões UI: passe, chute, desarme e proteção de bola.
 2. Adicione `TouchActionButton` a cada botão.
 3. Arraste o PlayerActions do atleta controlado para a referência correspondente.
-4. No Inspector, defina `Action Type` como `Pass` em um botão e `Shoot` no outro.
+4. No Inspector, defina `Action Type` como `Pass`, `Shoot`, `Tackle` e `Shield`, respectivamente.
+5. O botão `Shield` usa pressão contínua: mantenha-o pressionado para proteger a posse e solte para voltar à movimentação normal. O passe, chute e desarme encerram a proteção automaticamente.
 
 O Input Manager legado é usado apenas como fallback no Editor/Standalone quando não há joystick atribuído. Para proteger a posse, mantenha pressionado o botão `PROTEGER`; ao soltar, o atleta volta à velocidade normal. Passe, chute e desarme encerram automaticamente a proteção. O controle por toque deve ser validado em um aparelho real.
 
