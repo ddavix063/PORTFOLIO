@@ -23,6 +23,7 @@ namespace Quadra.EditorTools
         private static Material wallMaterial;
         private static Material ballMaterial;
         private static FormationDefinition defaultFormation;
+        private static FormationDefinition[] availableFormations;
         private static TeamDefinition homeTeamDefinition;
         private static TeamDefinition awayTeamDefinition;
 
@@ -37,6 +38,7 @@ namespace Quadra.EditorTools
             EnsureFolders();
             CreateMaterials();
             CreateDefaultFormationAsset();
+            CreateAvailableFormations();
             CreateDefaultTeamAssets();
             CreateArena();
             CreateMainMenu();
@@ -78,6 +80,47 @@ namespace Quadra.EditorTools
             defaultFormation = ScriptableObject.CreateInstance<FormationDefinition>();
             AssetDatabase.CreateAsset(defaultFormation, path);
             EditorUtility.SetDirty(defaultFormation);
+        }
+
+
+        private static void CreateAvailableFormations()
+        {
+            availableFormations = new[]
+            {
+                CreateFormationAsset("Formation_1-1-1", "1-1-1", new[]
+                {
+                    new Vector3(0f, 0f, -2f), new Vector3(-2f, 0f, 1.5f), new Vector3(2f, 0f, 1.5f)
+                }),
+                CreateFormationAsset("Formation_2-1", "2-1", new[]
+                {
+                    new Vector3(0f, 0f, -2.2f), new Vector3(-2.2f, 0f, 1.4f), new Vector3(2.2f, 0f, 1.4f)
+                }),
+                CreateFormationAsset("Formation_1-2", "1-2", new[]
+                {
+                    new Vector3(0f, 0f, 0.8f), new Vector3(-2.1f, 0f, -1.8f), new Vector3(2.1f, 0f, -1.8f)
+                })
+            };
+            defaultFormation = availableFormations[0];
+        }
+
+        private static FormationDefinition CreateFormationAsset(string fileName, string displayName, Vector3[] offsets)
+        {
+            string assetPath = "Assets/Data/" + fileName + ".asset";
+            FormationDefinition asset = AssetDatabase.LoadAssetAtPath<FormationDefinition>(assetPath);
+            if (!asset)
+            {
+                asset = ScriptableObject.CreateInstance<FormationDefinition>();
+                AssetDatabase.CreateAsset(asset, assetPath);
+            }
+            SerializedObject so = new SerializedObject(asset);
+            so.FindProperty("formationName").stringValue = displayName;
+            SerializedProperty points = so.FindProperty("playerOffsets");
+            points.arraySize = offsets.Length;
+            for (int i = 0; i < offsets.Length; i++)
+                points.GetArrayElementAtIndex(i).vector3Value = offsets[i];
+            so.ApplyModifiedPropertiesWithoutUndo();
+            EditorUtility.SetDirty(asset);
+            return asset;
         }
 
         private static void CreateDefaultTeamAssets()
@@ -468,6 +511,22 @@ namespace Quadra.EditorTools
             CreateText(canvas.transform, "Subtitle", "FUTEBOL DE RUA", new Vector2(0.5f, 0.63f), new Vector2(0.3f, 0.08f), 28f);
 
             GameObject mainPanel = CreatePanel(canvas.transform, "MainMenuPanel", new Vector2(0.5f, 0.42f), new Vector2(0.35f, 0.32f));
+            GameObject preMatchPanel = CreatePanel(canvas.transform, "PreMatchPanel", new Vector2(0.5f, 0.42f), new Vector2(0.66f, 0.58f));
+            CreateText(preMatchPanel.transform, "PreMatchTitle", "PREPARAR PARTIDA", new Vector2(0.5f, 0.9f), new Vector2(0.9f, 0.14f), 34f);
+            TMP_Text homeTeamLabel = CreateText(preMatchPanel.transform, "HomeTeamLabel", "CASA", new Vector2(0.5f, 0.73f), new Vector2(0.62f, 0.12f), 25f);
+            TMP_Text awayTeamLabel = CreateText(preMatchPanel.transform, "AwayTeamLabel", "VISITANTE", new Vector2(0.5f, 0.54f), new Vector2(0.62f, 0.12f), 25f);
+            TMP_Text homeFormationLabel = CreateText(preMatchPanel.transform, "HomeFormationLabel", "FORMAÇÃO CASA", new Vector2(0.5f, 0.35f), new Vector2(0.62f, 0.12f), 23f);
+            TMP_Text awayFormationLabel = CreateText(preMatchPanel.transform, "AwayFormationLabel", "FORMAÇÃO VISITANTE", new Vector2(0.5f, 0.17f), new Vector2(0.62f, 0.12f), 23f);
+            GameObject homeTeamPrev = CreateButton(preMatchPanel.transform, "HomeTeamPrevious", "<", new Vector2(0.12f, 0.73f), new Vector2(0.12f, 0.12f));
+            GameObject homeTeamNext = CreateButton(preMatchPanel.transform, "HomeTeamNext", ">", new Vector2(0.88f, 0.73f), new Vector2(0.12f, 0.12f));
+            GameObject awayTeamPrev = CreateButton(preMatchPanel.transform, "AwayTeamPrevious", "<", new Vector2(0.12f, 0.54f), new Vector2(0.12f, 0.12f));
+            GameObject awayTeamNext = CreateButton(preMatchPanel.transform, "AwayTeamNext", ">", new Vector2(0.88f, 0.54f), new Vector2(0.12f, 0.12f));
+            GameObject homeFormationPrev = CreateButton(preMatchPanel.transform, "HomeFormationPrevious", "<", new Vector2(0.12f, 0.35f), new Vector2(0.12f, 0.12f));
+            GameObject homeFormationNext = CreateButton(preMatchPanel.transform, "HomeFormationNext", ">", new Vector2(0.88f, 0.35f), new Vector2(0.12f, 0.12f));
+            GameObject awayFormationPrev = CreateButton(preMatchPanel.transform, "AwayFormationPrevious", "<", new Vector2(0.12f, 0.17f), new Vector2(0.12f, 0.12f));
+            GameObject awayFormationNext = CreateButton(preMatchPanel.transform, "AwayFormationNext", ">", new Vector2(0.88f, 0.17f), new Vector2(0.12f, 0.12f));
+            GameObject preMatchBack = CreateButton(preMatchPanel.transform, "PreMatchBack", "VOLTAR", new Vector2(0.28f, 0.02f), new Vector2(0.28f, 0.12f));
+            GameObject preMatchStart = CreateButton(preMatchPanel.transform, "PreMatchStart", "COMEÇAR", new Vector2(0.72f, 0.02f), new Vector2(0.32f, 0.12f));
             GameObject settingsPanel = CreatePanel(canvas.transform, "SettingsPanel", new Vector2(0.5f, 0.42f), new Vector2(0.35f, 0.32f));
             CreateText(settingsPanel.transform, "SettingsTitle", "CONFIGURAÇÕES", new Vector2(0.5f, 0.7f), new Vector2(0.9f, 0.2f), 30f);
             GameObject back = CreateButton(settingsPanel.transform, "BackButton", "VOLTAR", new Vector2(0.5f, 0.3f), new Vector2(0.5f, 0.2f));
@@ -480,7 +539,28 @@ namespace Quadra.EditorTools
             SetObject(flow, "mainMenuPanel", mainPanel);
             SetObject(flow, "settingsPanel", settingsPanel);
             SetString(flow, "arenaSceneName", "Arena_01");
-            UnityEventTools.AddPersistentListener(start.GetComponent<Button>().onClick, flow.StartMatch);
+            PreMatchSelectionController selection = flowObject.AddComponent<PreMatchSelectionController>();
+            SetObject(selection, "mainMenuPanel", mainPanel);
+            SetObject(selection, "preMatchPanel", preMatchPanel);
+            SetObject(selection, "homeTeamLabel", homeTeamLabel);
+            SetObject(selection, "awayTeamLabel", awayTeamLabel);
+            SetObject(selection, "homeFormationLabel", homeFormationLabel);
+            SetObject(selection, "awayFormationLabel", awayFormationLabel);
+            SetArray(selection, "availableTeams", new[] { homeTeamDefinition, awayTeamDefinition });
+            SetArray(selection, "availableFormations", availableFormations);
+            SetObject(selection, "gameFlow", flow);
+            UnityEventTools.AddPersistentListener(start.GetComponent<Button>().onClick, selection.Open);
+            UnityEventTools.AddPersistentListener(homeTeamPrev.GetComponent<Button>().onClick, selection.PreviousHomeTeam);
+            UnityEventTools.AddPersistentListener(homeTeamNext.GetComponent<Button>().onClick, selection.NextHomeTeam);
+            UnityEventTools.AddPersistentListener(awayTeamPrev.GetComponent<Button>().onClick, selection.PreviousAwayTeam);
+            UnityEventTools.AddPersistentListener(awayTeamNext.GetComponent<Button>().onClick, selection.NextAwayTeam);
+            UnityEventTools.AddPersistentListener(homeFormationPrev.GetComponent<Button>().onClick, selection.PreviousHomeFormation);
+            UnityEventTools.AddPersistentListener(homeFormationNext.GetComponent<Button>().onClick, selection.NextHomeFormation);
+            UnityEventTools.AddPersistentListener(awayFormationPrev.GetComponent<Button>().onClick, selection.PreviousAwayFormation);
+            UnityEventTools.AddPersistentListener(awayFormationNext.GetComponent<Button>().onClick, selection.NextAwayFormation);
+            UnityEventTools.AddPersistentListener(preMatchBack.GetComponent<Button>().onClick, selection.Back);
+            UnityEventTools.AddPersistentListener(preMatchStart.GetComponent<Button>().onClick, selection.ConfirmAndStart);
+            preMatchPanel.SetActive(false);
             UnityEventTools.AddPersistentListener(settings.GetComponent<Button>().onClick, flow.OpenSettings);
             UnityEventTools.AddPersistentListener(back.GetComponent<Button>().onClick, flow.BackToMainMenu);
             UnityEventTools.AddPersistentListener(quit.GetComponent<Button>().onClick, flow.QuitGame);
