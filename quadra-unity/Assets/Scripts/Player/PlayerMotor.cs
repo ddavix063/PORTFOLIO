@@ -51,6 +51,20 @@ namespace Quadra
         public bool HasMoveInput => MoveDirection.sqrMagnitude > 0.02f;
         public bool IsShielding => shielding;
         public bool IsSprinting { get; private set; }
+        // Normalized planar displacement measured after CharacterController.Move.
+        // Animation therefore follows actual movement, not only requested input.
+        public float ActualSpeedNormalized
+        {
+            get
+            {
+                if (!controller) return 0f;
+                float referenceSpeed = moveSpeed * teamPaceMultiplier
+                    * (IsSprinting ? sprintSpeedMultiplier : 1f);
+                if (referenceSpeed <= 0.01f) return 0f;
+                float planarSpeed = Vector3.ProjectOnPlane(controller.velocity, Vector3.up).magnitude;
+                return Mathf.Clamp01(planarSpeed / referenceSpeed);
+            }
+        }
         public bool IsStaggered => Time.time < staggerEndsAt || staggerVelocity.sqrMagnitude > 0.04f;
         public float StaggerNormalized => staggerDuration > 0f && Time.time < staggerEndsAt
             ? Mathf.Clamp01((staggerEndsAt - Time.time) / staggerDuration) : 0f;
