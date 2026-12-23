@@ -442,3 +442,8 @@ O painel de resultado agora oferece duas saídas claras: jogar novamente, que re
 ## Configurações de áudio
 
 A tela Configurações inclui um controle deslizante de volume geral (0–100%). A alteração é aplicada em tempo real por AudioListener.volume e o percentual aparece ao lado do controle. O valor inicial acompanha o volume atual do aplicativo durante a execução. O validador verifica o controlador, as referências e a estrutura do slider.
+
+
+## Configurações de qualidade gráfica
+
+A tela Configurações também permite alternar entre os perfis cadastrados em Project Settings > Quality. A seleção usa QualitySettings.SetQualityLevel, aplica as mudanças imediatamente e salva o índice escolhido em PlayerPrefs para as próximas execuções. Se o projeto tiver apenas um perfil, o botão fica desativado e o rótulo informa o perfil disponível. Os nomes e a quantidade de perfis dependem da configuração de cada plataforma no Unity; não são criados níveis gráficos fictícios pelo código.
