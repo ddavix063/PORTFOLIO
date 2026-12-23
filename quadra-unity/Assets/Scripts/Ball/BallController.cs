@@ -24,6 +24,11 @@ namespace Quadra
         [SerializeField, Range(0f, 0.2f)] private float alignedTouchBonus = 0.08f;
         [SerializeField, Range(0.5f, 1.5f)] private float sprintDribbleDistance = 1.12f;
 
+        [Header("Ground and Aerial Rebound")]
+        [SerializeField, Range(0.2f, 1f)] private float groundBounceRetention = 0.72f;
+        [SerializeField, Range(1f, 6f)] private float maxGroundBounceSpeed = 3.2f;
+        [SerializeField, Range(0.85f, 1f)] private float groundContactHorizontalRetention = 0.985f;
+
         [Header("Goalkeeper Rebound")]
         [SerializeField, Range(0.2f, 1f)] private float keeperReboundRetention = 0.58f;
         [SerializeField, Range(0f, 4f)] private float keeperReboundForwardBoost = 1.8f;
@@ -181,6 +186,29 @@ namespace Quadra
             finesseCurveUntil = finesse ? Time.time + finesseCurveDuration : 0f;
             finesseCurveSign = Mathf.Sign(curveSign == 0f ? 1f : curveSign);
             return true;
+        }
+
+        private void OnCollisionEnter(Collision collision)
+        {
+            if (!body || owner || collision == null) return;
+
+            bool contactedGround = false;
+            for (int i = 0; i < collision.contactCount; i++)
+            {
+                if (collision.GetContact(i).normal.y > 0.55f)
+                {
+                    contactedGround = true;
+                    break;
+                }
+            }
+            if (!contactedGround) return;
+
+            Vector3 velocity = body.velocity;
+            velocity.x *= groundContactHorizontalRetention;
+            velocity.z *= groundContactHorizontalRetention;
+            if (velocity.y > 0f)
+                velocity.y = Mathf.Min(velocity.y * groundBounceRetention, maxGroundBounceSpeed);
+            body.velocity = velocity;
         }
 
         public bool DeflectFromGoalkeeper(Vector3 reboundNormal, float lateralDirection)
