@@ -414,22 +414,42 @@ namespace Quadra.EditorTools
                 new Vector3(0f, 1.05f, 0f), new Vector3(0.62f, 0.55f, 0.34f), teamMaterial);
             CreateBodyPart(visualRoot.transform, "Head", PrimitiveType.Sphere,
                 new Vector3(0f, 1.67f, 0f), new Vector3(0.29f, 0.31f, 0.29f), skinMaterial);
-            CreateBodyPart(visualRoot.transform, "Arm_Left", PrimitiveType.Capsule,
-                new Vector3(-0.39f, 1.08f, 0f), new Vector3(0.19f, 0.48f, 0.19f), skinMaterial,
-                new Vector3(0f, 0f, -12f));
-            CreateBodyPart(visualRoot.transform, "Arm_Right", PrimitiveType.Capsule,
-                new Vector3(0.39f, 1.08f, 0f), new Vector3(0.19f, 0.48f, 0.19f), skinMaterial,
-                new Vector3(0f, 0f, 12f));
             CreateBodyPart(visualRoot.transform, "Shorts", PrimitiveType.Capsule,
                 new Vector3(0f, 0.62f, 0f), new Vector3(0.52f, 0.28f, 0.31f), shortsMaterial);
-            CreateBodyPart(visualRoot.transform, "Leg_Left", PrimitiveType.Capsule,
-                new Vector3(-0.17f, 0.27f, 0f), new Vector3(0.19f, 0.43f, 0.2f), shortsMaterial);
-            CreateBodyPart(visualRoot.transform, "Leg_Right", PrimitiveType.Capsule,
-                new Vector3(0.17f, 0.27f, 0f), new Vector3(0.19f, 0.43f, 0.2f), shortsMaterial);
-            CreateBodyPart(visualRoot.transform, "Shoe_Left", PrimitiveType.Cube,
-                new Vector3(-0.17f, 0.07f, 0.09f), new Vector3(0.22f, 0.12f, 0.36f), shoeMaterial);
-            CreateBodyPart(visualRoot.transform, "Shoe_Right", PrimitiveType.Cube,
-                new Vector3(0.17f, 0.07f, 0.09f), new Vector3(0.22f, 0.12f, 0.36f), shoeMaterial);
+
+            // Limb meshes are children of joint pivots so procedural animation
+            // rotates from the shoulder and hip instead of spinning around the mesh center.
+            CreateLimbPivot(visualRoot.transform, "Arm_Left",
+                new Vector3(-0.34f, 1.31f, 0f), new Vector3(0f, -0.23f, 0f),
+                new Vector3(0.19f, 0.48f, 0.19f), skinMaterial, new Vector3(0f, 0f, -12f));
+            CreateLimbPivot(visualRoot.transform, "Arm_Right",
+                new Vector3(0.34f, 1.31f, 0f), new Vector3(0f, -0.23f, 0f),
+                new Vector3(0.19f, 0.48f, 0.19f), skinMaterial, new Vector3(0f, 0f, 12f));
+
+            Transform leftLeg = CreateLimbPivot(visualRoot.transform, "Leg_Left",
+                new Vector3(-0.17f, 0.62f, 0f), new Vector3(0f, -0.215f, 0f),
+                new Vector3(0.19f, 0.43f, 0.2f), shortsMaterial);
+            Transform rightLeg = CreateLimbPivot(visualRoot.transform, "Leg_Right",
+                new Vector3(0.17f, 0.62f, 0f), new Vector3(0f, -0.215f, 0f),
+                new Vector3(0.19f, 0.43f, 0.2f), shortsMaterial);
+
+            CreateBodyPart(leftLeg, "Shoe_Left", PrimitiveType.Cube,
+                new Vector3(0f, -0.45f, 0.09f), new Vector3(0.22f, 0.12f, 0.36f), shoeMaterial);
+            CreateBodyPart(rightLeg, "Shoe_Right", PrimitiveType.Cube,
+                new Vector3(0f, -0.45f, 0.09f), new Vector3(0.22f, 0.12f, 0.36f), shoeMaterial);
+        }
+
+        private static Transform CreateLimbPivot(Transform parent, string name, Vector3 pivotPosition,
+            Vector3 meshOffset, Vector3 meshScale, Material material, Vector3? initialEuler = null)
+        {
+            GameObject pivot = new GameObject(name);
+            pivot.transform.SetParent(parent, false);
+            pivot.transform.localPosition = pivotPosition;
+            if (initialEuler.HasValue) pivot.transform.localEulerAngles = initialEuler.Value;
+
+            CreateBodyPart(pivot.transform, name + "_Mesh", PrimitiveType.Capsule,
+                meshOffset, meshScale, material);
+            return pivot.transform;
         }
 
         private static GameObject CreateBodyPart(Transform parent, string name, PrimitiveType shape,
