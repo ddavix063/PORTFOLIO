@@ -41,8 +41,14 @@ namespace Quadra
                 Renderer[] renderers = player.GetComponentsInChildren<Renderer>(true);
                 foreach (Renderer target in renderers)
                 {
-                    Color color = team.PrimaryColor;
-                    if (target.name.StartsWith("Shorts")) color = team.SecondaryColor;
+                    Color color;
+                    if (target.name == "Jersey")
+                        color = team.PrimaryColor;
+                    else if (target.name == "Shorts" || target.name.StartsWith("Leg_"))
+                        color = team.SecondaryColor;
+                    else
+                        continue;
+
                     target.GetPropertyBlock(block);
                     block.SetColor("_BaseColor", color);
                     block.SetColor("_Color", color);
