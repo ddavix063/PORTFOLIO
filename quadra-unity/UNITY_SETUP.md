@@ -179,21 +179,23 @@ Não publique nem distribua uma build antes de cumprir a lista de testes.
 
 A arena gerada inclui `GamepadInputController` junto ao `PlayerTeamController`. Os controles de toque permanecem ativos e não dependem da presença de um gamepad. O analógico físico é usado quando o joystick virtual está em repouso; quando o jogador toca o joystick virtual, o toque tem prioridade. Assim, os dois métodos podem coexistir.
 
-Mapeamento de gamepad inspirado no padrão de futebol/EA SPORTS FC (layout Xbox; equivalentes PlayStation entre parênteses):
+Mapeamento contextual de gamepad inspirado no esquema clássico de futebol/EA SPORTS FC (layout Xbox; equivalentes PlayStation entre parênteses):
 - Analógico esquerdo: movimentação.
-- A (Cross): passe curto.
-- B (Circle): desarme.
-- X (Square): chute.
-- Y (Triangle): troca rápida de atleta.
-- LB (L1): selecionar o atleta mais próximo da bola.
-- LT (L2): proteger a bola enquanto pressionado.
+- A (Cross): passe curto com a posse; contenção/jockey enquanto pressionado sem a posse.
+- B (Circle): chute normal com a posse; desarme em pé sem a posse.
+- X (Square): passe alto/cruzamento com a posse; carrinho sem a posse.
+- Y (Triangle): passe em profundidade com a posse; alternar atleta controlado sem a posse.
+- LB (L1): selecionar o defensor mais próximo da bola.
+- LT (L2): proteger a bola com a posse; postura compacta de contenção sem a posse.
 - RT (R2): correr enquanto pressionado; consome stamina.
-- RB (R1): disputa corporal.
-- Analógico direito: gesto/flick para finta; a direção horizontal escolhe o lado do corte.
+- RB (R1): modificador de chute colocado quando pressionado junto com B; disputa corporal sem a posse.
+- Analógico direito: gesto/flick para finta; direção horizontal escolhe o lado do corte.
 - Back/Select: finta alternativa.
 - Start/Options: pausar.
 
-Os nomes dos eixos dos dois analógicos e dos gatilhos ficam configuráveis no componente `GamepadInputController`. Os valores iniciais usam `Horizontal`, `Vertical`, `Joy1 Axis 3/4` e `Joy1 Axis 8/9`, mas o mapeamento varia entre controles, drivers, Windows, macOS e iOS. O gatilho pode ser reportado em escala 0–1 ou -1–1; o script normaliza os dois formatos mais comuns. Isso aproxima o layout da memória muscular do FIFA/EA SPORTS FC, mas não é uma cópia integral dos comandos oficiais nem garante compatibilidade universal. O Input Manager legado ainda exige teste no aparelho e no modelo de controle reais; a interface por toque continua independente.
+Os comandos são contextuais: o mesmo botão executa ações diferentes conforme a equipe controlada tenha ou não a posse. O carrinho usa uma arrancada curta e janela de roubo maior que o desarme em pé, com recarga própria; o passe alto recebe perfil de lançamento distinto; o chute colocado aplica curva lateral física temporária. São aproximações originais, não reprodução exata dos sistemas proprietários do EA SPORTS FC.
+
+Os nomes dos eixos dos dois analógicos e dos gatilhos ficam configuráveis em `GamepadInputController`. Os valores iniciais usam `Horizontal`, `Vertical`, `Joy1 Axis 3/4` e `Joy1 Axis 8/9`, mas o mapeamento varia entre controles, drivers, Windows, macOS e iOS. O gatilho pode ser reportado em escala 0–1 ou -1–1; o script normaliza os dois formatos mais comuns. O Input Manager legado ainda exige teste no aparelho e no modelo de controle reais; a interface por toque continua independente.
 
 
 ## Animação procedural dos atletas
