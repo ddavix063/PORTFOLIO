@@ -18,12 +18,66 @@ namespace Quadra
         [SerializeField] private Vector2 courtHalfExtents = new Vector2(8.5f, 7.2f);
 
         private float nextDecisionTime;
+        private static readonly float[] SupportLanes = { -1f, 0f, 1f };
 
         private void Update()
         {
             if (!ball || players == null || Time.time < nextDecisionTime) return;
             nextDecisionTime = Time.time + Mathf.Max(0.05f, decisionInterval);
             UpdateTeamOrders();
+        }
+
+        private Vector3 GetBestSupportPoint(PlayerMotor player, int playerIndex, Vector3 carrierPosition,
+            Vector3 attackDirection)
+        {
+            Vector3 right = Vector3.right;
+            float depth = supportDepth + (playerIndex % 2) * 1.1f;
+            Vector3 bestPoint = carrierPosition + attackDirection * depth;
+            float bestScore = float.MaxValue;
+
+            for (int laneIndex = 0; laneIndex < SupportLanes.Length; laneIndex++)
+            {
+                Vector3 candidate = carrierPosition + attackDirection * depth
+                    + right * (SupportLanes[laneIndex] * supportWidth);
+                candidate.x = Mathf.Clamp(candidate.x, -courtHalfExtents.x, courtHalfExtents.x);
+                candidate.z = Mathf.Clamp(candidate.z, -courtHalfExtents.y, courtHalfExtents.y);
+
+                float nearestOpponent = 5f;
+                if (opponents != null)
+                {
+                    for (int j = 0; j < opponents.Length; j++)
+                    {
+                        PlayerMotor opponent = opponents[j];
+                        if (!opponent) continue;
+                        float distance = Vector3.Distance(candidate, opponent.transform.position);
+                        if (distance < nearestOpponent) nearestOpponent = distance;
+                    }
+                }
+
+                float teammateCrowding = 0f;
+                if (players != null)
+                {
+                    for (int j = 0; j < players.Length; j++)
+                    {
+                        PlayerMotor teammate = players[j];
+                        if (!teammate || teammate == player) continue;
+                        float spacing = Vector3.Distance(candidate, teammate.transform.position);
+                        if (spacing < 2.2f) teammateCrowding += (2.2f - spacing) * 1.8f;
+                    }
+                }
+
+                // Prefer reachable lanes that are not already occupied by a defender
+                // or another teammate, while keeping the run connected to the carrier.
+                float score = Vector3.Distance(player.transform.position, candidate) * 0.18f
+                    - Mathf.Min(nearestOpponent, 5f) * 0.9f + teammateCrowding;
+                if (score < bestScore)
+                {
+                    bestScore = score;
+                    bestPoint = candidate;
+                }
+            }
+
+            return bestPoint;
         }
 
         private void UpdateTeamOrders()
@@ -65,6 +119,8 @@ namespace Quadra
             }
 
             Vector3 attackDirection = attackPositiveZ ? Vector3.forward : Vector3.back;
+            Vector3 carrierPosition = teamHasPossession && ball.Owner
+                ? ball.Owner.transform.position : ball.transform.position;
 
             for (int i = 0; i < players.Length; i++)
             {
@@ -85,6 +141,10 @@ namespace Quadra
                     PlayerMotor markedOpponent = opponents[i % opponents.Length];
                     Vector3 markPosition = markedOpponent ? markedOpponent.transform.position : ball.transform.position;
                     supportPoint = markPosition - attackDirection * 1.05f + Vector3.right * lane * 0.18f;
+                }
+                else if (teamHasPossession)
+                {
+                    supportPoint = GetBestSupportPoint(player, i, carrierPosition, attackDirection);
                 }
                 else
                 {
