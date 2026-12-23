@@ -393,3 +393,12 @@ As previsões de chegada e as respostas da IA são aproximações. A eficácia r
 5. **Validação de estabilidade:** o validador estrutural verifica a presença das rotinas de recuperação do gamepad, limpeza de estados, restauração do tempo e antecipação lateral do goleiro.
 
 A validação é estática. Desconexão física de controles Bluetooth, pausa em segundo plano, reinícios consecutivos e situações reais de um contra um ainda precisam de testes no Unity e em dispositivo.
+
+
+## Reinício de bola fora e segurança multitoque
+
+O MatchManager agora interrompe a partida quando a bola ultrapassa os limites de segurança configurados da arena ou cai abaixo do piso. Após uma breve pausa, a bola retorna ao ponto central e os atletas voltam aos pontos de formação; o cronômetro continua preservado. O bloqueio de estado durante a reposição impede que várias verificações iniciem reinícios simultâneos. Como a arena atual possui paredes físicas, essa rotina funciona como proteção para bolas que escapem por cima ou por falhas de colisão; ainda não implementa regras completas de lateral, escanteio ou tiro de meta.
+
+O joystick touchscreen mantém o identificador do dedo que iniciou o controle. Toques simultâneos nos botões de ação não deslocam nem soltam o analógico virtual, e a liberação de outro dedo não interrompe o movimento. O componente também ignora retângulos sem área útil e limpa o estado ao ser desativado.
+
+O validador estrutural confere a detecção/reinício de bola fora e o isolamento do ponteiro do joystick. Ainda é necessário testar multitoque real em iPhone e escapadas de bola no Play Mode.
