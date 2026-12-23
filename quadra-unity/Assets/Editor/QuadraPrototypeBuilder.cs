@@ -318,16 +318,19 @@ namespace Quadra.EditorTools
             GameObject tackleObject = CreateButton(canvas.transform, "TackleButton", "DESARME", new Vector2(0.72f, 0.2f), new Vector2(0.13f, 0.12f));
             GameObject shieldObject = CreateButton(canvas.transform, "ShieldButton", "PROTEGER", new Vector2(0.82f, 0.38f), new Vector2(0.14f, 0.12f));
             GameObject sprintObject = CreateButton(canvas.transform, "SprintButton", "CORRER", new Vector2(0.67f, 0.52f), new Vector2(0.14f, 0.12f));
+            GameObject feintObject = CreateButton(canvas.transform, "FeintButton", "FINTA", new Vector2(0.55f, 0.28f), new Vector2(0.12f, 0.1f));
             TouchActionButton pass = passObject.AddComponent<TouchActionButton>();
             TouchActionButton shoot = shootObject.AddComponent<TouchActionButton>();
             TouchActionButton tackle = tackleObject.AddComponent<TouchActionButton>();
             TouchActionButton shield = shieldObject.AddComponent<TouchActionButton>();
             TouchActionButton sprint = sprintObject.AddComponent<TouchActionButton>();
+            TouchActionButton feint = feintObject.AddComponent<TouchActionButton>();
             SetEnum(pass, "actionType", 0);
             SetEnum(shoot, "actionType", 1);
             SetEnum(tackle, "actionType", 2);
             SetEnum(shield, "actionType", 3);
             SetEnum(sprint, "actionType", 4);
+            SetEnum(feint, "actionType", 5);
 
             GameObject staminaBackground = CreatePanel(canvas.transform, "StaminaBackground",
                 new Vector2(0.5f, 0.84f), new Vector2(0.22f, 0.025f));
@@ -354,6 +357,7 @@ namespace Quadra.EditorTools
             SetObject(teamController, "tackleButton", tackle);
             SetObject(teamController, "shieldButton", shield);
             SetObject(teamController, "sprintButton", sprint);
+            SetObject(teamController, "feintButton", feint);
             SetObject(teamController, "staminaFill", staminaFill);
             SetObject(teamController, "followCamera", follow);
             SetObject(teamController, "ball", ball);
