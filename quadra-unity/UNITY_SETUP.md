@@ -461,3 +461,7 @@ O gerador adiciona MobilePerformanceSettings ao fluxo do menu e da arena. Em iOS
 ## Otimização do controle de posse da bola
 
 BallController agora guarda a referência de PlayerActions do atleta que está com a posse. A referência é atualizada somente quando a posse muda ou é liberada; o FixedUpdate deixa de executar GetComponent a cada passo de física. A lógica de proteção de bola e condução continua consultando o mesmo estado de shielding. O validador verifica que a busca não voltou para o loop de física.
+
+### Cache de goleiros entre partidas
+
+O cache compartilhado de goleiros só é aceito quando contém exatamente duas referências válidas. Se uma referência for destruída durante a troca de cena, o cache é reconstruído para a nova arena. O validador verifica essa condição estrutural; a troca de cenas ainda deve ser exercitada no Play Mode.
