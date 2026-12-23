@@ -28,8 +28,11 @@ namespace Quadra
             if (availableFormations == null || availableFormations.Length == 0)
                 Debug.LogError("QUADRA: nenhuma formação foi cadastrada para a seleção.", this);
 
-            homeTeamIndex = Mathf.Clamp(homeTeamIndex, 0, Mathf.Max(0, availableTeams.Length - 1));
-            awayTeamIndex = Mathf.Clamp(awayTeamIndex, 0, Mathf.Max(0, availableTeams.Length - 1));
+            if (availableTeams != null && availableTeams.Length > 0)
+            {
+                homeTeamIndex = Mathf.Clamp(homeTeamIndex, 0, availableTeams.Length - 1);
+                awayTeamIndex = Mathf.Clamp(awayTeamIndex, 0, availableTeams.Length - 1);
+            }
             RefreshLabels();
         }
 
@@ -46,14 +49,14 @@ namespace Quadra
             if (mainMenuPanel) mainMenuPanel.SetActive(true);
         }
 
-        public void NextHomeTeam() { homeTeamIndex = NextIndex(homeTeamIndex, availableTeams.Length); RefreshLabels(); }
-        public void PreviousHomeTeam() { homeTeamIndex = PreviousIndex(homeTeamIndex, availableTeams.Length); RefreshLabels(); }
-        public void NextAwayTeam() { awayTeamIndex = NextIndex(awayTeamIndex, availableTeams.Length); RefreshLabels(); }
-        public void PreviousAwayTeam() { awayTeamIndex = PreviousIndex(awayTeamIndex, availableTeams.Length); RefreshLabels(); }
-        public void NextHomeFormation() { homeFormationIndex = NextIndex(homeFormationIndex, availableFormations.Length); RefreshLabels(); }
-        public void PreviousHomeFormation() { homeFormationIndex = PreviousIndex(homeFormationIndex, availableFormations.Length); RefreshLabels(); }
-        public void NextAwayFormation() { awayFormationIndex = NextIndex(awayFormationIndex, availableFormations.Length); RefreshLabels(); }
-        public void PreviousAwayFormation() { awayFormationIndex = PreviousIndex(awayFormationIndex, availableFormations.Length); RefreshLabels(); }
+        public void NextHomeTeam() { if (availableTeams == null) return; homeTeamIndex = NextIndex(homeTeamIndex, availableTeams.Length); RefreshLabels(); }
+        public void PreviousHomeTeam() { if (availableTeams == null) return; homeTeamIndex = PreviousIndex(homeTeamIndex, availableTeams.Length); RefreshLabels(); }
+        public void NextAwayTeam() { if (availableTeams == null) return; awayTeamIndex = NextIndex(awayTeamIndex, availableTeams.Length); RefreshLabels(); }
+        public void PreviousAwayTeam() { if (availableTeams == null) return; awayTeamIndex = PreviousIndex(awayTeamIndex, availableTeams.Length); RefreshLabels(); }
+        public void NextHomeFormation() { if (availableFormations == null) return; homeFormationIndex = NextIndex(homeFormationIndex, availableFormations.Length); RefreshLabels(); }
+        public void PreviousHomeFormation() { if (availableFormations == null) return; homeFormationIndex = PreviousIndex(homeFormationIndex, availableFormations.Length); RefreshLabels(); }
+        public void NextAwayFormation() { if (availableFormations == null) return; awayFormationIndex = NextIndex(awayFormationIndex, availableFormations.Length); RefreshLabels(); }
+        public void PreviousAwayFormation() { if (availableFormations == null) return; awayFormationIndex = PreviousIndex(awayFormationIndex, availableFormations.Length); RefreshLabels(); }
 
         public void ConfirmAndStart()
         {
