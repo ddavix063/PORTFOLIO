@@ -29,6 +29,11 @@ namespace Quadra
         private float staminaRecoveryAt;
         private bool sprintRequested;
         private bool sprintLocked;
+        private Vector3 feintDirection;
+        private float feintEndsAt;
+        [SerializeField, Range(0.2f, 0.6f)] private float feintDuration = 0.28f;
+        [SerializeField, Range(0.4f, 1.2f)] private float feintSteerStrength = 0.82f;
+        [SerializeField, Range(1f, 1.5f)] private float feintSpeedMultiplier = 1.18f;
 
         public Vector3 MoveDirection { get; private set; }
         public bool HasMoveInput => MoveDirection.sqrMagnitude > 0.02f;
@@ -61,6 +66,12 @@ namespace Quadra
                 desired = Vector3.ClampMagnitude(forward * input.y + right * input.x, 1f);
             }
 
+            bool feintActive = Time.time < feintEndsAt;
+            if (feintActive)
+                desired = Vector3.ClampMagnitude(desired + feintDirection * feintSteerStrength, 1f);
+            else
+                feintDirection = Vector3.zero;
+
             MoveDirection = desired;
             if (desired.sqrMagnitude > 0.001f)
             {
@@ -72,7 +83,8 @@ namespace Quadra
             UpdateStamina(desired.sqrMagnitude > 0.02f);
             if (controller.isGrounded && verticalVelocity.y < 0f) verticalVelocity.y = -2f;
             verticalVelocity.y += gravity * Time.deltaTime;
-            float movementMultiplier = shielding ? shieldMoveMultiplier : (IsSprinting ? sprintSpeedMultiplier : 1f);
+            float movementMultiplier = shielding ? shieldMoveMultiplier
+                : (IsSprinting ? sprintSpeedMultiplier : (feintActive ? feintSpeedMultiplier : 1f));
             controller.Move((desired * moveSpeed * teamPaceMultiplier * movementMultiplier + verticalVelocity) * Time.deltaTime);
         }
 
@@ -98,6 +110,16 @@ namespace Quadra
             {
                 stamina = Mathf.Min(100f, stamina + staminaRecoveryPerSecond * Time.deltaTime);
             }
+        }
+
+        public bool PerformFeint(Vector3 movementDirection, float sideSign)
+        {
+            if (shielding || IsSprinting || Time.time < feintEndsAt) return false;
+            Vector3 forward = movementDirection.sqrMagnitude > 0.02f ? movementDirection.normalized : transform.forward;
+            Vector3 lateral = Vector3.Cross(Vector3.up, forward).normalized * Mathf.Sign(sideSign);
+            feintDirection = lateral;
+            feintEndsAt = Time.time + feintDuration;
+            return true;
         }
 
         public void SetSprinting(bool value)
@@ -160,6 +182,8 @@ namespace Quadra
             stamina = 100f;
             sprintLocked = false;
             staminaRecoveryAt = Time.time;
+            feintDirection = Vector3.zero;
+            feintEndsAt = 0f;
             externalInput = Vector2.zero;
             externalWorldDirection = Vector3.zero;
             useWorldDirection = false;
