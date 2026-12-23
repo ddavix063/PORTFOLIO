@@ -134,6 +134,9 @@ namespace Quadra
             EndSprint();
             Vector3 direction = motor.HasMoveInput ? motor.MoveDirection : motor.transform.forward;
             if (!motor.BeginSlideLunge(direction)) return false;
+            // A short collision-aware initial lunge makes the extended steal
+            // radius correspond to visible player movement rather than a remote snap.
+            motor.ApplyContactPush(direction, 0.22f);
             nextSlideTackleTime = Time.time + 1.05f;
             bool wonBall = ball.TrySteal(motor, tackleDistance * 1.28f);
             if (wonBall)
