@@ -55,11 +55,15 @@ namespace Quadra
 
                 if (shotTravellingTowardGoal)
                 {
-                    float timeToGoal = Mathf.Clamp(
-                        Mathf.Abs(goalLineZ - ballPosition.z) / Mathf.Max(Mathf.Abs(velocity.z), 1.5f),
-                        0f,
-                        predictionLimit);
-                    targetX += velocity.x * timeToGoal;
+                    float distanceToGoal = Mathf.Abs(goalLineZ - ballPosition.z);
+                    float forwardSpeed = Mathf.Abs(velocity.z);
+                    float timeToGoal = distanceToGoal / Mathf.Max(forwardSpeed, 0.01f);
+
+                    // Only predict a crossing that is actually reachable within the
+                    // configured horizon. Clamping distant shots to the horizon made
+                    // the keeper react to an inaccurate, prematurely projected point.
+                    if (timeToGoal <= predictionLimit)
+                        targetX += velocity.x * timeToGoal;
                 }
             }
 
