@@ -183,6 +183,11 @@ namespace Quadra
             if (opponentFeintingNearby)
             {
                 motor.SetWorldDirection(Vector3.zero);
+                if (actions)
+                {
+                    actions.EndShield();
+                    actions.EndSprint();
+                }
                 return;
             }
 
