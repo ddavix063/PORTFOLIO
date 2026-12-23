@@ -169,6 +169,8 @@ namespace Quadra
             if (horizontal.sqrMagnitude < 0.01f) horizontal = transform.forward;
             slideDirection = horizontal.normalized;
             slideEndsAt = Time.time + slideDuration;
+            feintDirection = Vector3.zero;
+            feintEndsAt = 0f;
             SetSprinting(false);
             SetShielding(false);
             return true;
