@@ -18,6 +18,10 @@ namespace Quadra
         [SerializeField, Min(1f)] private float maxClaimSpeed = 12f;
         [SerializeField, Range(0f, 1f)] private float firstTouchVelocityRetention = 0.18f;
         [SerializeField, Range(0f, 1f)] private float firstTouchSpinRetention = 0.35f;
+        [SerializeField, Range(0.05f, 0.4f)] private float firstTouchMinimumRetention = 0.1f;
+        [SerializeField, Range(0.1f, 0.5f)] private float firstTouchMaximumRetention = 0.3f;
+        [SerializeField, Range(0f, 0.2f)] private float alignedTouchBonus = 0.08f;
+        [SerializeField, Range(0.5f, 1.5f)] private float sprintDribbleDistance = 1.12f;
 
         [Header("Goalkeeper Rebound")]
         [SerializeField, Range(0.2f, 1f)] private float keeperReboundRetention = 0.58f;
@@ -79,7 +83,11 @@ namespace Quadra
             PlayerActions ownerActions = owner.GetComponent<PlayerActions>();
             bool shielding = ownerActions && ownerActions.IsShielding;
             float distance = Mathf.Lerp(dribbleDistance, runningDribbleDistance, Mathf.Clamp01(movement));
+            if (owner.IsSprinting)
+                distance = Mathf.Max(distance, sprintDribbleDistance);
             if (shielding) distance *= 0.68f;
+            Vector3 controlDirection = movement > 0.08f
+                ? owner.MoveDirection.normalized : owner.transform.forward;
             dribblePhase += Time.fixedDeltaTime * touchFrequency * Mathf.Lerp(0.45f, 1f, movement);
 
             // Pequenos toques alternados dão vida à condução sem prender a bola ao atleta.
@@ -88,7 +96,7 @@ namespace Quadra
                 : 0f;
 
             Vector3 target = owner.transform.position
-                + owner.transform.forward * distance
+                + controlDirection * distance
                 + owner.transform.right * side
                 + Vector3.up * dribbleHeight;
 
@@ -186,11 +194,27 @@ namespace Quadra
             if (body.velocity.magnitude > maxClaimSpeed) return false;
 
             bool receivingMovingBall = body.velocity.sqrMagnitude > 0.25f;
+            PlayerActions receiverActions = player.GetComponent<PlayerActions>();
+            float controlQuality = receiverActions ? receiverActions.ControlQuality : 1f;
             owner = player;
             if (receivingMovingBall)
             {
-                body.velocity *= firstTouchVelocityRetention;
-                body.angularVelocity *= firstTouchSpinRetention;
+                Vector3 incomingDirection = Vector3.ProjectOnPlane(body.velocity, Vector3.up).normalized;
+                Vector3 intendedDirection = player.HasMoveInput
+                    ? player.MoveDirection.normalized : player.transform.forward;
+                float alignment = incomingDirection.sqrMagnitude > 0.01f
+                    ? Vector3.Dot(incomingDirection, intendedDirection) : 0f;
+                float angleBonus = Mathf.Lerp(0f, alignedTouchBonus,
+                    Mathf.InverseLerp(-0.5f, 0.8f, alignment));
+                float skillRetention = Mathf.Lerp(0.24f, 0.12f,
+                    Mathf.InverseLerp(0.85f, 1.15f, controlQuality));
+                float retention = Mathf.Clamp(skillRetention + angleBonus,
+                    firstTouchMinimumRetention, firstTouchMaximumRetention);
+                body.velocity *= retention;
+                float spinRetention = Mathf.Lerp(firstTouchSpinRetention * 0.8f,
+                    firstTouchSpinRetention * 0.55f,
+                    Mathf.InverseLerp(0.85f, 1.15f, controlQuality));
+                body.angularVelocity *= spinRetention;
             }
             lastTouchTime = Time.time;
             return true;
