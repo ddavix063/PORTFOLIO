@@ -241,11 +241,18 @@ namespace Quadra
             Vector3 delta = target - transform.position;
             delta.y = 0f;
             bool opponentFeintingNearby = ball.Owner && ball.Owner != motor
-                && ball.LastFeintOwner == ball.Owner && Time.time - ball.LastFeintAt < 0.22f
+                && ball.LastFeintOwner == ball.Owner && Time.time - ball.LastFeintAt < 0.28f
                 && distanceToBall < 2.1f;
             if (opponentFeintingNearby)
             {
-                motor.SetWorldDirection(Vector3.zero);
+                // Avoid the cut lane and recover from an angle instead of freezing.
+                Vector3 attackerRight = ball.LastFeintOwner.transform.right;
+                Vector3 feintEscape = -attackerRight * ball.LastFeintSide;
+                Vector3 awayFromCarrier = transform.position - ball.LastFeintOwner.transform.position;
+                awayFromCarrier.y = 0f;
+                Vector3 recoveryDirection = Vector3.ClampMagnitude(
+                    feintEscape * 0.72f + awayFromCarrier.normalized * 0.48f, 1f);
+                motor.SetWorldDirection(recoveryDirection);
                 if (actions)
                 {
                     actions.EndShield();
