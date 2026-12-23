@@ -221,6 +221,8 @@ namespace Quadra.EditorTools
             Transform awayRoot = Child("Away", teams.transform).transform;
             PlayerMotor[] homePlayers = CreateTeam(homeRoot, "Home", homeMaterial, ball, true);
             PlayerMotor[] awayPlayers = CreateTeam(awayRoot, "Away", awayMaterial, ball, false);
+            AssignAITeammates(homePlayers);
+            AssignAITeammates(awayPlayers);
 
             TeamStatsController homeStats = homeRoot.gameObject.AddComponent<TeamStatsController>();
             SetEnum(homeStats, "side", (int)TeamSide.Home);
@@ -349,6 +351,17 @@ namespace Quadra.EditorTools
 
             EnsureEventSystem();
             EditorSceneManager.SaveScene(scene, "Assets/Scenes/Arena_01.unity");
+        }
+
+        private static void AssignAITeammates(PlayerMotor[] players)
+        {
+            if (players == null) return;
+            foreach (PlayerMotor player in players)
+            {
+                if (!player) continue;
+                SimpleFootballAI ai = player.GetComponent<SimpleFootballAI>();
+                if (ai) SetArray(ai, "teammates", players);
+            }
         }
 
         private static PlayerMotor[] CreateTeam(Transform teamRoot, string prefix, Material material, BallController ball, bool home)
