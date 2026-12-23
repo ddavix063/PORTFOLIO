@@ -54,6 +54,10 @@ namespace Quadra
                     // The first-pass AI keeps the ball moving; tactical shot selection is a later milestone.
                     actions.Pass();
                 }
+                else if (ball.Owner != null)
+                {
+                    actions.Tackle();
+                }
             }
         }
     }
