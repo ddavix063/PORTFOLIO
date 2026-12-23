@@ -49,10 +49,10 @@ namespace Quadra
             if (mainMenuPanel) mainMenuPanel.SetActive(true);
         }
 
-        public void NextHomeTeam() { if (availableTeams == null) return; homeTeamIndex = NextIndex(homeTeamIndex, availableTeams.Length); RefreshLabels(); }
-        public void PreviousHomeTeam() { if (availableTeams == null) return; homeTeamIndex = PreviousIndex(homeTeamIndex, availableTeams.Length); RefreshLabels(); }
-        public void NextAwayTeam() { if (availableTeams == null) return; awayTeamIndex = NextIndex(awayTeamIndex, availableTeams.Length); RefreshLabels(); }
-        public void PreviousAwayTeam() { if (availableTeams == null) return; awayTeamIndex = PreviousIndex(awayTeamIndex, availableTeams.Length); RefreshLabels(); }
+        public void NextHomeTeam() { if (availableTeams == null || availableTeams.Length == 0) return; homeTeamIndex = NextIndex(homeTeamIndex, availableTeams.Length); if (availableTeams.Length > 1 && homeTeamIndex == awayTeamIndex) homeTeamIndex = NextIndex(homeTeamIndex, availableTeams.Length); RefreshLabels(); }
+        public void PreviousHomeTeam() { if (availableTeams == null || availableTeams.Length == 0) return; homeTeamIndex = PreviousIndex(homeTeamIndex, availableTeams.Length); if (availableTeams.Length > 1 && homeTeamIndex == awayTeamIndex) homeTeamIndex = PreviousIndex(homeTeamIndex, availableTeams.Length); RefreshLabels(); }
+        public void NextAwayTeam() { if (availableTeams == null || availableTeams.Length == 0) return; awayTeamIndex = NextIndex(awayTeamIndex, availableTeams.Length); if (availableTeams.Length > 1 && awayTeamIndex == homeTeamIndex) awayTeamIndex = NextIndex(awayTeamIndex, availableTeams.Length); RefreshLabels(); }
+        public void PreviousAwayTeam() { if (availableTeams == null || availableTeams.Length == 0) return; awayTeamIndex = PreviousIndex(awayTeamIndex, availableTeams.Length); if (availableTeams.Length > 1 && awayTeamIndex == homeTeamIndex) awayTeamIndex = PreviousIndex(awayTeamIndex, availableTeams.Length); RefreshLabels(); }
         public void NextHomeFormation() { if (availableFormations == null) return; homeFormationIndex = NextIndex(homeFormationIndex, availableFormations.Length); RefreshLabels(); }
         public void PreviousHomeFormation() { if (availableFormations == null) return; homeFormationIndex = PreviousIndex(homeFormationIndex, availableFormations.Length); RefreshLabels(); }
         public void NextAwayFormation() { if (availableFormations == null) return; awayFormationIndex = NextIndex(awayFormationIndex, availableFormations.Length); RefreshLabels(); }
@@ -77,9 +77,9 @@ namespace Quadra
         private void RefreshLabels()
         {
             if (homeTeamLabel && availableTeams != null && availableTeams.Length > 0)
-                homeTeamLabel.text = "CASA  •  " + availableTeams[homeTeamIndex].TeamName;
+                homeTeamLabel.text = "CASA  •  " + availableTeams[homeTeamIndex].TeamName + "\nVEL " + availableTeams[homeTeamIndex].Pace + "   CONT " + availableTeams[homeTeamIndex].Control + "   CHUTE " + availableTeams[homeTeamIndex].Shooting;
             if (awayTeamLabel && availableTeams != null && availableTeams.Length > 0)
-                awayTeamLabel.text = "VISITANTE  •  " + availableTeams[awayTeamIndex].TeamName;
+                awayTeamLabel.text = "VISITANTE  •  " + availableTeams[awayTeamIndex].TeamName + "\nVEL " + availableTeams[awayTeamIndex].Pace + "   CONT " + availableTeams[awayTeamIndex].Control + "   CHUTE " + availableTeams[awayTeamIndex].Shooting;
             if (homeFormationLabel && availableFormations != null && availableFormations.Length > 0)
                 homeFormationLabel.text = "FORMAÇÃO CASA  •  " + availableFormations[homeFormationIndex].FormationName;
             if (awayFormationLabel && availableFormations != null && availableFormations.Length > 0)
