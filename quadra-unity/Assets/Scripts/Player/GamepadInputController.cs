@@ -246,6 +246,7 @@ namespace Quadra
                     float charge = Mathf.Clamp01((Time.time - shotChargeStartedAt) / shotChargeDuration);
                     if (actions == shotChargePlayer && actions.HasPossession)
                         actions.ShootCharged(charge, shotChargeFinesse || pad.rightShoulder.isPressed);
+                    if (shotChargePlayer) shotChargePlayer.CancelShotCharge();
                     shotChargeActive = false;
                     shotChargeFinesse = false;
                     shotChargePlayer = null;
