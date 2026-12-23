@@ -42,8 +42,11 @@ namespace Quadra
                 foreach (Renderer target in renderers)
                 {
                     Color color;
-                    if (target.name == "Jersey")
+                    if (target.name == "Jersey" || target.name.StartsWith("Jersey_Shoulder"))
                         color = team.PrimaryColor;
+                    else if (target.name.StartsWith("Jersey_") || target.name.StartsWith("Shorts_Trim")
+                        || target.name.StartsWith("Socks_Trim") || target.name.StartsWith("Shoe_Sole"))
+                        color = team.SecondaryColor;
                     else if (target.name == "Shorts" || target.name.StartsWith("Leg_"))
                         color = team.SecondaryColor;
                     else
