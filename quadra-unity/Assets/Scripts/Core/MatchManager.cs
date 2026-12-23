@@ -99,6 +99,7 @@ namespace Quadra
             TeleportTeam(homeSpawnPoints);
             TeleportTeam(awaySpawnPoints);
             ResetGoalkeepers();
+            ResetTeamAI();
             running = true;
             if (timeRemaining <= 0f) EndMatch();
         }
@@ -159,6 +160,7 @@ namespace Quadra
             TeleportTeam(homeSpawnPoints);
             TeleportTeam(awaySpawnPoints);
             ResetGoalkeepers();
+            ResetTeamAI();
             running = true;
             RefreshUI();
         }
