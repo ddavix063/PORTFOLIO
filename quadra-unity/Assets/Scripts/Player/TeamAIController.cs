@@ -17,6 +17,11 @@ namespace Quadra
         [SerializeField] private float supportWidth = 3f;
         [SerializeField, Range(0f, 3f)] private float supportLanePreferenceWeight = 1.35f;
         [SerializeField] private Vector2 courtHalfExtents = new Vector2(8.5f, 7.2f);
+        [Header("Loose Ball Recovery")]
+        [SerializeField, Range(0.1f, 1.2f)] private float interceptHorizon = 0.8f;
+        [SerializeField, Range(0.05f, 0.3f)] private float interceptSampleStep = 0.1f;
+        [SerializeField, Range(3f, 8f)] private float interceptSpeedEstimate = 5.2f;
+        [SerializeField, Range(0f, 2f)] private float looseBallSupportSpread = 1.15f;
 
         private float nextDecisionTime;
         private static readonly float[] SupportLanes = { -1f, 0f, 1f };
@@ -85,6 +90,35 @@ namespace Quadra
             return bestPoint;
         }
 
+        private Vector3 GetLooseBallInterceptPoint(PlayerMotor player, out float arrivalScore)
+        {
+            Vector3 ballPosition = ball.PhysicsPosition;
+            Vector3 horizontalVelocity = ball.Velocity;
+            horizontalVelocity.y = 0f;
+
+            Vector3 bestPoint = ballPosition;
+            arrivalScore = float.MaxValue;
+            int samples = Mathf.Max(1, Mathf.CeilToInt(interceptHorizon / interceptSampleStep));
+            for (int sample = 1; sample <= samples; sample++)
+            {
+                float time = Mathf.Min(sample * interceptSampleStep, interceptHorizon);
+                Vector3 candidate = ballPosition + horizontalVelocity * time;
+                candidate.x = Mathf.Clamp(candidate.x, -courtHalfExtents.x, courtHalfExtents.x);
+                candidate.z = Mathf.Clamp(candidate.z, -courtHalfExtents.y, courtHalfExtents.y);
+
+                float travelTime = Vector3.Distance(player.transform.position, candidate)
+                    / Mathf.Max(1f, interceptSpeedEstimate);
+                float score = time + travelTime;
+                if (score < arrivalScore)
+                {
+                    arrivalScore = score;
+                    bestPoint = candidate;
+                }
+            }
+
+            return bestPoint;
+        }
+
         private void UpdateTeamOrders()
         {
             int chaserIndex = -1;
@@ -104,6 +138,7 @@ namespace Quadra
                 }
             }
 
+            Vector3 looseBallInterceptPoint = ball.PhysicsPosition;
             if (!teamHasPossession)
             {
                 for (int i = 0; i < players.Length; i++)
@@ -114,18 +149,30 @@ namespace Quadra
                     SimpleFootballAI ai = player.GetComponent<SimpleFootballAI>();
                     if (!ai || !ai.isActiveAndEnabled) continue;
 
-                    float distance = (player.transform.position - ball.transform.position).sqrMagnitude;
-                    if (distance < nearestDistance)
+                    float score;
+                    Vector3 candidatePoint;
+                    if (ball.Owner == null)
+                        candidatePoint = GetLooseBallInterceptPoint(player, out score);
+                    else
                     {
-                        nearestDistance = distance;
+                        candidatePoint = ball.PhysicsPosition;
+                        score = Vector3.Distance(player.transform.position, candidatePoint)
+                            / Mathf.Max(1f, interceptSpeedEstimate);
+                    }
+
+                    if (score < nearestDistance)
+                    {
+                        nearestDistance = score;
                         chaserIndex = i;
+                        looseBallInterceptPoint = candidatePoint;
                     }
                 }
             }
 
             Vector3 attackDirection = attackPositiveZ ? Vector3.forward : Vector3.back;
             Vector3 carrierPosition = teamHasPossession && ball.Owner
-                ? ball.Owner.transform.position : ball.transform.position;
+                ? ball.Owner.transform.position
+                : ball.Owner == null ? looseBallInterceptPoint : ball.PhysicsPosition;
 
             for (int i = 0; i < players.Length; i++)
             {
@@ -152,9 +199,17 @@ namespace Quadra
                 {
                     supportPoint = GetBestSupportPoint(player, i, carrierPosition, attackDirection);
                 }
+                else if (ball.Owner == null)
+                {
+                    // Teammates spread around the best interception point instead
+                    // of all collapsing onto the ball's current position.
+                    supportPoint = looseBallInterceptPoint
+                        - attackDirection * supportDepth * 0.45f
+                        + Vector3.right * (lane * looseBallSupportSpread);
+                }
                 else
                 {
-                    supportPoint = ball.transform.position
+                    supportPoint = ball.PhysicsPosition
                         + supportDirection * supportDepth
                         + Vector3.right * lane;
                 }
