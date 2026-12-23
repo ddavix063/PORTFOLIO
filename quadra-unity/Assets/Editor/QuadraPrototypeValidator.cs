@@ -25,6 +25,7 @@ namespace Quadra.EditorTools
             ValidatePassAnimationSource(issues);
             ValidateReceivingAndShieldSource(issues);
             ValidateDribbleAndFeintResponseSource(issues);
+            ValidateShieldContactAndShotCarrySource(issues);
             ValidateInputSystemPackage(issues);
             ValidateArena(issues);
             ValidateMenu(issues);
@@ -158,6 +159,33 @@ namespace Quadra.EditorTools
             if (!ai.Contains("feintEscape * 0.72f")
                 || !ai.Contains("ball.LastFeintSide"))
                 issues.Add("Projeto: defensor não recupera a posição após uma finta.");
+        }
+
+        private static void ValidateShieldContactAndShotCarrySource(List<string> issues)
+        {
+            const string ballPath = "Assets/Scripts/Ball/BallController.cs";
+            const string motorPath = "Assets/Scripts/Player/PlayerMotor.cs";
+            const string actionsPath = "Assets/Scripts/Player/PlayerActions.cs";
+            if (!System.IO.File.Exists(ballPath) || !System.IO.File.Exists(motorPath)
+                || !System.IO.File.Exists(actionsPath))
+            {
+                issues.Add("Projeto: scripts de proteção/contato/finalização ausentes.");
+                return;
+            }
+
+            string ball = System.IO.File.ReadAllText(ballPath);
+            string motor = System.IO.File.ReadAllText(motorPath);
+            string actions = System.IO.File.ReadAllText(actionsPath);
+            if (!ball.Contains("shieldResistance = Mathf.Lerp(0.58f, 0.82f")
+                || !ball.Contains("approachFromFront"))
+                issues.Add("Projeto: proteção da posse não considera o ângulo da disputa.");
+            if (!motor.Contains("GetContactResistance(Vector3 pushDirection)")
+                || !motor.Contains("controller.Move(horizontal * distance * GetContactResistance(horizontal))")
+                || !motor.Contains("EndSprintWithCarry()"))
+                issues.Add("Projeto: resistência física ou transição de sprint ausente.");
+            if (!actions.Contains("motor.EndSprintWithCarry();")
+                || !actions.Contains("public void ShootCharged(float charge01, bool finesse)"))
+                issues.Add("Projeto: finalização não preserva a transição de movimento.");
         }
 
         private static void ValidateInputSystemPackage(List<string> issues)
