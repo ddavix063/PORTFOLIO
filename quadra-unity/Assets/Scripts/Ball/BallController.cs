@@ -31,7 +31,13 @@ namespace Quadra
         [SerializeField, Range(0f, 0.35f)] private float shotLift = 0.18f;
         [SerializeField, Range(0f, 0.12f)] private float passLift = 0.025f;
         [SerializeField, Range(0f, 1f)] private float passGroundBias = 0.92f;
+        [SerializeField, Range(0.15f, 0.55f)] private float lobPassLift = 0.34f;
+        [SerializeField, Min(1f)] private float lobPassForce = 8.4f;
+        [SerializeField, Range(0.5f, 8f)] private float finesseCurveAcceleration = 3.2f;
+        [SerializeField, Range(0.1f, 1f)] private float finesseCurveDuration = 0.42f;
 
+        private float finesseCurveUntil;
+        private float finesseCurveSign = 1f;
         private Rigidbody body;
         private PlayerMotor owner;
         private float lastTouchTime;
@@ -59,7 +65,15 @@ namespace Quadra
 
         private void FixedUpdate()
         {
-            if (!owner) return;
+            if (!owner)
+            {
+                if (Time.time < finesseCurveUntil && body.velocity.sqrMagnitude > 0.5f)
+                {
+                    Vector3 lateral = Vector3.Cross(Vector3.up, body.velocity.normalized).normalized;
+                    body.AddForce(lateral * finesseCurveSign * finesseCurveAcceleration, ForceMode.Acceleration);
+                }
+                return;
+            }
 
             float movement = owner.MoveDirection.magnitude;
             PlayerActions ownerActions = owner.GetComponent<PlayerActions>();
@@ -92,7 +106,8 @@ namespace Quadra
             lastFeintAt = Time.time;
         }
 
-        public void Kick(PlayerMotor kicker, Vector3 direction, bool shot, float powerMultiplier = 1f)
+        public void Kick(PlayerMotor kicker, Vector3 direction, bool shot, float powerMultiplier = 1f,
+            bool lobPass = false, bool finesse = false, float curveSign = 1f)
         {
             if (!kicker) return;
             if (owner && owner != kicker) return;
@@ -111,14 +126,18 @@ namespace Quadra
             // a deliberate, tunable launch angle instead of sharing pass lift.
             float verticalLaunch = shot
                 ? Mathf.Max(0f, shotLift + Mathf.Clamp(direction.y, -0.05f, 0.18f))
-                : passLift;
-            Vector3 launchDirection = (horizontalAim * (shot ? 1f : passGroundBias)
+                : (lobPass ? lobPassLift : passLift);
+            Vector3 launchDirection = (horizontalAim * (shot ? 1f : (lobPass ? 0.9f : passGroundBias))
                 + Vector3.up * verticalLaunch).normalized;
 
-            float force = (shot ? maxShotForce : passForce) * Mathf.Clamp(powerMultiplier, 0.75f, 1.25f);
+            float baseForce = shot ? maxShotForce : (lobPass ? lobPassForce : passForce);
+            float force = baseForce * Mathf.Clamp(powerMultiplier, 0.75f, 1.25f);
+            if (finesse) force *= 0.94f;
             body.velocity = Vector3.zero;
             body.angularVelocity = Vector3.zero;
             body.AddForce(launchDirection * force, ForceMode.VelocityChange);
+            finesseCurveUntil = finesse ? Time.time + finesseCurveDuration : 0f;
+            finesseCurveSign = Mathf.Sign(curveSign == 0f ? 1f : curveSign);
         }
 
         public bool DeflectFromGoalkeeper(Vector3 reboundNormal, float lateralDirection)
@@ -213,6 +232,7 @@ namespace Quadra
             lastFeintAt = -10f;
             lastKicker = null;
             kickerClaimBlockedUntil = 0f;
+            finesseCurveUntil = 0f;
         }
     }
 }
