@@ -305,3 +305,7 @@ Esses elementos continuam sendo geometria provisória low-poly gerada por primit
 
 
 Os goleiros também passaram a ficar vinculados ao controlador visual da própria equipe. Assim, a seleção de cores aplica os detalhes do uniforme tanto aos jogadores de linha quanto ao goleiro, sem incluir o goleiro nas listas de formação ou de IA dos atletas de linha.
+
+## Sincronização da locomoção com o deslocamento real
+
+O `PlayerMotor.ActualSpeedNormalized` expõe a velocidade horizontal medida pelo `CharacterController` depois do movimento, normalizada pela velocidade esperada do atleta e pelo estado de sprint. O `PlayerVisualAnimator` usa esse valor no blend da passada em vez de tratar a intensidade do comando como velocidade efetiva. Quando o atleta encontra uma parede, outro jogador ou outro bloqueio, a animação reduz a cadência conforme o deslocamento realmente permitido. O valor é consultado no `LateUpdate`, depois da movimentação do motor. Essa sincronização deve ser observada no Play Mode em arrancadas, mudanças de direção, contenção e colisões; não substitui uma animação de contato física nem um sistema de IK.
