@@ -95,6 +95,7 @@ namespace Quadra
             if (ball) ball.ResetBall();
             TeleportTeam(homeSpawnPoints);
             TeleportTeam(awaySpawnPoints);
+            ResetGoalkeepers();
             running = true;
             if (timeRemaining <= 0f) EndMatch();
         }
