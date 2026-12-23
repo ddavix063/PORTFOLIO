@@ -247,11 +247,13 @@ namespace Quadra.EditorTools
 
             TeamFormationController homeFormation = homeRoot.gameObject.AddComponent<TeamFormationController>();
             SetEnum(homeFormation, "side", (int)TeamSide.Home);
+            SetVector3(homeFormation, "formationOrigin", new Vector3(0f, 0f, -3.2f));
             SetArray(homeFormation, "spawnPoints", homeSpawns);
             SetObject(homeFormation, "formation", defaultFormation);
 
             TeamFormationController awayFormation = awayRoot.gameObject.AddComponent<TeamFormationController>();
             SetEnum(awayFormation, "side", (int)TeamSide.Away);
+            SetVector3(awayFormation, "formationOrigin", new Vector3(0f, 0f, 3.2f));
             SetArray(awayFormation, "spawnPoints", awaySpawns);
             SetObject(awayFormation, "formation", defaultFormation);
             SetBool(awayFormation, "mirrorForwardAxis", true);
@@ -627,6 +629,16 @@ namespace Quadra.EditorTools
             SerializedProperty property = serialized.FindProperty(propertyName);
             if (property == null) return;
             property.boolValue = value;
+            serialized.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+
+        private static void SetVector3(Object target, string propertyName, Vector3 value)
+        {
+            SerializedObject serialized = new SerializedObject(target);
+            SerializedProperty property = serialized.FindProperty(propertyName);
+            if (property == null) return;
+            property.vector3Value = value;
             serialized.ApplyModifiedPropertiesWithoutUndo();
         }
 
