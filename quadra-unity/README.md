@@ -12,7 +12,7 @@ Partidas rápidas de futebol de rua com equipes fictícias, arenas compactas, co
 
 O repositório já contém:
 - movimentação do atleta, joystick virtual e troca do jogador controlado;
-- posse, domínio, passe, chute e desarme da bola;
+- posse, domínio, passe, chute, desarme e proteção de bola enquanto o botão é mantido pressionado;
 - condução com pequenos toques laterais alternados, distância ajustada à velocidade do atleta e acompanhamento físico da bola;
 - raio real de domínio ajustado pelo atributo de controle da equipe;
 - IA coordenada inicial: um atleta pressiona a bola quando o adversário tem a posse ou a bola está solta; quando a bola está livre, o perseguidor antecipa sua posição usando a velocidade atual; os demais defensores acompanham adversários distintos e tentam permanecer entre eles e o próprio gol; com a posse da própria equipe, os demais procuram linhas de apoio à frente do portador;
@@ -29,7 +29,7 @@ O repositório já contém:
 - controlador visual que aplica a cor primária à camisa e a secundária ao shorts/pernas, preservando materiais de pele e calçado;
 - três formações táticas iniciais (1-1-1, 2-1 e 1-2), com posicionamento ancorado no lado correto da quadra;
 - controlador para aplicar as escolhas da pré-partida e as formações aos pontos de posicionamento;
-- botões táteis de passe, chute, desarme, troca de jogador e pausa;
+- botões táteis de passe, chute, desarme, proteção de bola por pressão contínua, troca de jogador e pausa;
 - menu inicial, configurações básicas e fluxo entre cenas;
 - ferramenta do Editor que gera uma arena 3v3 provisória e as cenas de menu/partida;
 - validador estrutural das cenas geradas.
