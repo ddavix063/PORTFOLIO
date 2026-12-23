@@ -13,7 +13,7 @@ Crie um projeto chamado `QUADRA` usando o template **3D (URP)**. Copie as pastas
 
 ### Gerar a primeira versão automaticamente
 
-Depois que os scripts compilarem, abra **Tools > QUADRA > Generate Prototype** e confirme. A ferramenta cria materiais provisórios, duas equipes fictícias, três assets de formação (1-1-1, 2-1 e 1-2), a cena `MainMenu`, a arena `Arena_01`, seis jogadores de linha e dois goleiros provisórios, bola, gols, câmera, HUD, joystick, botões de passe/chute/desarme/proteção de bola/corrida/finta/disputa física, barra de energia no HUD, troca de jogador, tela pré-partida com seleção independente de equipe e formação para cada lado, controladores de formação, aparência dos atletas baseada nas cores das equipes, atributos de equipe (velocidade/controle/chute) e coordenadores de IA para as duas equipes e referências básicas. As duas cenas são adicionadas a Build Settings. Em seguida, abra **Tools > QUADRA > Validate Prototype** para verificar objetos e referências estruturais, incluindo os botões de passe e chute e a escalação de três jogadores de linha. O validador também confere as referências dos demais controles, listas de atletas da IA (sem referências vazias ou duplicadas), três pontos de formação e pelo menos três posições em cada asset, CharacterControllers dos jogadores, colisores/Rigidbodies cinemáticos dos goleiros, configuração dinâmica/interpolada da bola e alvo/parâmetros/campo de visão da câmera, CanvasScaler e GraphicRaycaster do HUD, os sete botões de ação (com tipo, rótulo e área de toque), os botões de troca/pausa e a área do joystick. A câmera de acompanhamento mantém orientação estável em relação à quadra; o deslocamento não gira com a direção do atleta, evitando inversões bruscas de perspectiva. Ele não compila os scripts nem substitui testes no Play Mode. Abra `Assets/Scenes/MainMenu.unity` e pressione Play.
+Depois que os scripts compilarem, abra **Tools > QUADRA > Generate Prototype** e confirme. A ferramenta cria materiais provisórios, duas equipes fictícias, três assets de formação (1-1-1, 2-1 e 1-2), a cena `MainMenu`, a arena `Arena_01`, seis jogadores de linha e dois goleiros provisórios, bola, gols, câmera, HUD, joystick, botões de passe/chute/desarme/proteção de bola/corrida/finta/disputa física, barra de energia no HUD, troca de jogador, tela pré-partida com seleção independente de equipe e formação para cada lado, controladores de formação, aparência dos atletas baseada nas cores das equipes, atributos de equipe (velocidade/controle/chute) e coordenadores de IA para as duas equipes e referências básicas. O HUD é criado dentro de uma raiz que acompanha a safe area do aparelho, e a orientação padrão é configurada para paisagem. Os botões de ação são organizados em uma grade compacta na lateral direita e o placar/cronômetro recebem áreas separadas. As duas cenas são adicionadas a Build Settings. Em seguida, abra **Tools > QUADRA > Validate Prototype** para verificar objetos e referências estruturais, incluindo a safe area, possíveis sobreposições entre áreas de toque, limites da interface, botões de passe e chute e a escalação de três jogadores de linha. O validador também confere as referências dos demais controles, listas de atletas da IA (sem referências vazias ou duplicadas), três pontos de formação e pelo menos três posições em cada asset, CharacterControllers dos jogadores, colisores/Rigidbodies cinemáticos dos goleiros, configuração dinâmica/interpolada da bola e alvo/parâmetros/campo de visão da câmera, CanvasScaler, GraphicRaycaster e SafeAreaFitter do HUD, os limites e a ausência de sobreposição das áreas de toque, os sete botões de ação (com tipo, rótulo e área de toque), os botões de troca/pausa e a área do joystick. A câmera de acompanhamento mantém orientação estável em relação à quadra; o deslocamento não gira com a direção do atleta, evitando inversões bruscas de perspectiva. Ele não compila os scripts nem substitui testes no Play Mode. Abra `Assets/Scenes/MainMenu.unity` e pressione Play.
 
 Essa ferramenta gera uma *graybox* para acelerar a montagem, com goleiros provisórios que se deslocam lateralmente e usam colisão física para bloquear a bola — não modelos finais, animações, arte profissional ou uma build validada. Se houver erro no Console, corrija-o antes de avançar. Os passos abaixo explicam a estrutura e permitem revisar/ajustar a cena gerada; não é necessário recriar manualmente os objetos que o gerador já criou.
 
@@ -106,7 +106,7 @@ No GameManager:
 
 ## 7. Controles por toque
 
-O Canvas deve usar Canvas Scaler em `Scale With Screen Size`.
+O Canvas deve usar Canvas Scaler em `Scale With Screen Size`. No gerador, todos os elementos ficam dentro de `SafeAreaRoot`, cujo `SafeAreaFitter` ajusta os anchors à área segura informada pelo sistema operacional. Isso protege os controles de notch, cantos arredondados e indicador de início do iPhone. O projeto é configurado para iniciar em paisagem; confirme essa orientação também nas configurações de Player e no dispositivo.
 
 ### Joystick
 1. Crie uma imagem-base e uma imagem-knob como elementos UI.
@@ -142,7 +142,7 @@ O Input Manager legado é usado apenas como fallback no Editor/Standalone quando
 
 ## 10. Câmera
 
-Adicione `FollowCamera` à câmera principal e arraste o Transform do atleta controlado para o campo `Target`. Ajuste distância, altura e suavização no Inspector. O offset é relativo à quadra (espaço global), não à rotação do atleta: assim, mudar a direção do jogador não provoca uma volta de 180° na câmera. Confira o enquadramento após trocar de atleta e em orientação paisagem/retrato. Confira a câmera em orientação paisagem e retrato antes de definir a orientação final do jogo.
+Adicione `FollowCamera` à câmera principal e arraste o Transform do atleta controlado para o campo `Target`. Ajuste distância, altura e suavização no Inspector. O offset é relativo à quadra (espaço global), não à rotação do atleta: assim, mudar a direção do jogador não provoca uma volta de 180° na câmera. Confira o enquadramento após trocar de atleta e em orientação paisagem/retrato. O jogo é configurado para orientação paisagem (com rotação entre paisagem esquerda/direita permitida e retrato desativado). Confira enquadramento, safe area e legibilidade em diferentes modelos de iPhone.
 
 ## 11. Menu e pausa
 
@@ -162,7 +162,9 @@ Faça os testes nesta ordem:
 - [ ] Após o gol, atletas e bola voltam aos pontos corretos; o reset da bola usa a posição do Rigidbody para preservar a sincronização da física/interpolação.
 - [ ] O cronômetro termina a partida e mostra o resultado.
 - [ ] Reiniciar a partida zera placar e tempo.
-- [ ] HUD e controles não ficam cortados em telas de iPhone.
+- [ ] HUD e controles respeitam a safe area em iPhones com notch, Dynamic Island e indicador inferior.
+- [ ] As áreas de toque dos botões não se sobrepõem e permanecem dentro dos limites da interface.
+- [ ] A partida abre em orientação paisagem e mantém placar/cronômetro legíveis.
 - [ ] Todos os sete botões de ação respondem ao toque correto; joystick, troca de atleta e pausa também funcionam.
 - [ ] Teste multitoque: movimentar pelo joystick enquanto aciona passe/chute/corrida; soltar um dedo não deve cancelar outra ação.
 - [ ] Teste de desempenho e estabilidade no iPhone real.
