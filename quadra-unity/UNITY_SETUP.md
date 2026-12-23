@@ -139,7 +139,7 @@ O Input System é a leitura principal de gamepads compatíveis; o Input Manager 
 2. Arraste cada texto para os campos do MatchManager.
 3. Crie um painel de resultado inicialmente desativado e um texto TextMeshPro dentro dele.
 4. Arraste o painel e o texto para `Result Panel` e `Result Text`.
-5. Configure o botão de revanche para chamar `MatchManager.RestartMatch()`.
+5. Configure o botão de revanche para chamar `MatchManager.RestartMatch()`. O MatchManager também precisa ter a referência `Player Team Controller`; a revanche retorna ao atleta inicial configurado, reassocia botões de toque e câmera e limpa as entradas de movimento anteriores.
 
 ## 10. Câmera
 
