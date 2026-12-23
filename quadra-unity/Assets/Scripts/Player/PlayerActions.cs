@@ -305,6 +305,22 @@ namespace Quadra
             motor.SetShielding(true);
         }
 
+        public void ResetForKickoff()
+        {
+            EndShield();
+            EndContain();
+            EndSprint();
+            nextTackleTime = Time.time;
+            nextBodyChallengeTime = Time.time;
+            nextFeintTime = Time.time;
+            nextSlideTackleTime = Time.time;
+            nextFeintSide = 1f;
+            CancelShotCharge();
+
+            PlayerVisualAnimator animator = GetComponent<PlayerVisualAnimator>();
+            if (animator) animator.CancelShotCharge();
+        }
+
         public void EndShield()
         {
             IsShielding = false;
