@@ -142,6 +142,7 @@ namespace Quadra.EditorTools
                 CheckArray(so, "players", "Arena: lista de jogadores controláveis vazia.", issues);
                 CheckReference(so, "movementStick", "Arena: joystick não atribuído ao controlador.", issues);
                 CheckReference(so, "tackleButton", "Arena: botão de desarme não atribuído ao controlador.", issues);
+                CheckReference(so, "shieldButton", "Arena: botão de proteção de bola não atribuído ao controlador.", issues);
                 CheckReference(so, "ball", "Arena: bola não atribuída ao controlador.", issues);
             }
 
