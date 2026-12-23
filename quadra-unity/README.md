@@ -14,6 +14,7 @@ O repositório já contém:
 - movimentação do atleta, joystick virtual e troca do jogador controlado;
 - disputa física contextual: botão CORPO para tentar deslocar o portador adversário e disputar a posse; atletas protegendo a bola resistem melhor ao contato;
 - posse, domínio, passe, chute, desarme e proteção de bola enquanto o botão é mantido pressionado;
+- bloqueio curto de retomada pelo próprio chutador após passe/chute, evitando que a bola volte imediatamente à posse de quem acabou de tocar;
 - condução com pequenos toques laterais alternados, distância ajustada à velocidade do atleta e acompanhamento físico da bola;
 - raio real de domínio ajustado pelo atributo de controle da equipe;
 - IA coordenada inicial: um atleta pressiona a bola quando o adversário tem a posse ou a bola está solta; quando a bola está livre, o perseguidor antecipa sua posição usando a velocidade atual; os demais defensores acompanham adversários distintos e tentam permanecer entre eles e o próprio gol; atletas controlados pela IA usam sprint em deslocamentos longos e administram a própria energia; quando carregam a bola sob pressão próxima, também usam proteção de posse; com a posse da própria equipe, os demais avaliam três corredores de apoio, buscando espaço longe dos marcadores e evitando aglomeração entre companheiros e aplicando separação local durante a movimentação;
