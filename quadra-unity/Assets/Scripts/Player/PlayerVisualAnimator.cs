@@ -30,10 +30,12 @@ namespace Quadra
         private float locomotionBlendVelocity;
         private float actionStartedAt = -10f;
         private float actionDuration;
-        private int actionType; // 1 = kick, 2 = tackle, 3 = feint, 4 = slide tackle, 5 = stagger
+        private int actionType; // 2 tackle, 3 feint, 4 slide, 5 stagger, 6 receive, 7 pass, 8 shot, 9 recovery
         private float actionSide = 1f;
+        private float actionStrength = 1f;
         private Vector3 smoothedVisualPosition;
         private Quaternion smoothedVisualRotation;
+        private bool wasStaggered;
 
         private void Awake()
         {
@@ -52,6 +54,7 @@ namespace Quadra
             if (rightLeg) rightLegBase = rightLeg.localRotation;
             phaseOffset = Random.Range(0f, Mathf.PI * 2f);
             gaitPhase = phaseOffset;
+            wasStaggered = motor && motor.IsStaggered;
         }
 
         private void ResolveReferences()
@@ -65,18 +68,30 @@ namespace Quadra
             if (!rightLeg) rightLeg = visualRoot.Find("Leg_Right");
         }
 
-        public void PlayKick() => StartAction(1, 0.42f, 1f);
+        // Compatibility alias for any existing caller.
+        public void PlayKick() => PlayShot(false);
         public void PlayTackle() => StartAction(2, 0.52f, 1f);
         public void PlaySlideTackle() => StartAction(4, 0.62f, 1f);
         public void PlayStagger(float side) => StartAction(5, 0.38f, side);
         public void PlayFeint(float side) => StartAction(3, 0.32f, side);
+        public void PlayPass() => StartAction(7, 0.42f, 1f);
+        public void PlayShot(bool finesse) => StartAction(8, finesse ? 0.62f : 0.56f, 1f,
+            finesse ? 0.88f : 1f);
+        public void PlayReceive(float alignment)
+        {
+            float quality = Mathf.InverseLerp(-0.5f, 0.9f, alignment);
+            StartAction(6, 0.36f, alignment, Mathf.Lerp(1.15f, 0.78f, quality));
+        }
 
-        private void StartAction(int type, float duration, float side)
+        private void PlayRecovery() => StartAction(9, 0.3f, 1f);
+
+        private void StartAction(int type, float duration, float side, float strength = 1f)
         {
             actionType = type;
             actionStartedAt = Time.time;
             actionDuration = duration;
             actionSide = Mathf.Abs(side) < 0.1f ? 1f : Mathf.Sign(side);
+            actionStrength = strength;
         }
 
         private void LateUpdate()
@@ -84,6 +99,10 @@ namespace Quadra
             // Generated objects may attach this component before PlayerMotor.
             ResolveReferences();
             if (!visualRoot || !motor) return;
+
+            bool staggered = motor.IsStaggered;
+            if (wasStaggered && !staggered) PlayRecovery();
+            wasStaggered = staggered;
 
             float deltaTime = Mathf.Max(Time.deltaTime, 0.0001f);
             Vector3 move = motor.MoveDirection;
@@ -104,24 +123,23 @@ namespace Quadra
             float rightLegAngle = oppositeSwing;
             float leftArmAngle = oppositeSwing * 0.72f;
             float rightArmAngle = swing * 0.72f;
+            float leftArmSpread = 0f;
+            float rightArmSpread = 0f;
             float actionBob = 0f;
             float actionLean = 0f;
             float actionYaw = 0f;
             float actionRoll = 0f;
 
-            float actionProgress = actionDuration > 0f
+            float progress = actionDuration > 0f
                 ? (Time.time - actionStartedAt) / actionDuration : 1f;
-            if (actionProgress >= 0f && actionProgress < 1f)
+            if (progress >= 0f && progress < 1f)
             {
-                float pulse = Mathf.Sin(actionProgress * Mathf.PI);
-                if (actionType == 1)
-                {
-                    leftLegAngle -= pulse * 52f;
-                    rightArmAngle += pulse * 48f;
-                    actionBob += pulse * 0.035f;
-                    actionLean -= pulse * 7f;
-                }
-                else if (actionType == 2)
+                float pulse = Mathf.Sin(progress * Mathf.PI);
+                float anticipation = 1f - Mathf.SmoothStep(0f, 0.38f, progress);
+                float followThrough = Mathf.SmoothStep(0.42f, 0.78f, progress)
+                    * (1f - Mathf.SmoothStep(0.82f, 1f, progress));
+
+                if (actionType == 2)
                 {
                     leftLegAngle -= pulse * 38f;
                     rightLegAngle += pulse * 22f;
@@ -163,16 +181,61 @@ namespace Quadra
                     actionYaw = pulse * 8f * actionSide;
                     actionRoll = pulse * 6f * actionSide;
                 }
+                else if (actionType == 6) // Receiving touch: open the frame and cushion the incoming ball.
+                {
+                    leftArmAngle -= pulse * 18f;
+                    rightArmAngle -= pulse * 18f;
+                    leftArmSpread = -pulse * 20f;
+                    rightArmSpread = pulse * 20f;
+                    leftLegAngle += pulse * 10f;
+                    rightLegAngle += pulse * 10f;
+                    actionBob -= pulse * 0.055f * actionStrength;
+                    actionLean += pulse * 9f * actionStrength;
+                    actionYaw = pulse * 3f * actionSide;
+                }
+                else if (actionType == 7) // Pass: compact preparation and controlled follow-through.
+                {
+                    leftLegAngle -= anticipation * 9f + pulse * 27f;
+                    rightLegAngle += pulse * 12f;
+                    leftArmAngle -= pulse * 16f;
+                    rightArmAngle += pulse * 22f;
+                    leftArmSpread = -pulse * 8f;
+                    rightArmSpread = pulse * 8f;
+                    actionLean -= anticipation * 5f;
+                    actionLean += followThrough * 8f;
+                    actionBob -= pulse * 0.025f;
+                }
+                else if (actionType == 8) // Shot: stronger wind-up, strike and upper-body follow-through.
+                {
+                    leftLegAngle -= anticipation * 18f + pulse * 48f * actionStrength;
+                    rightLegAngle += pulse * 16f;
+                    leftArmAngle -= pulse * 24f;
+                    rightArmAngle += pulse * 34f;
+                    leftArmSpread = -pulse * 12f;
+                    rightArmSpread = pulse * 12f;
+                    actionLean -= anticipation * 9f;
+                    actionLean += followThrough * 14f;
+                    actionYaw = pulse * (actionStrength > 0.9f ? 7f : 4f);
+                    actionBob -= pulse * 0.045f;
+                }
+                else if (actionType == 9) // Recover balance after a stagger.
+                {
+                    leftArmAngle += pulse * 14f * actionSide;
+                    rightArmAngle -= pulse * 14f * actionSide;
+                    actionLean -= pulse * 7f;
+                    actionRoll -= pulse * 5f * actionSide;
+                    actionBob += pulse * 0.02f;
+                }
             }
             else
             {
                 actionType = 0;
             }
 
-            ApplyLimbPose(leftLeg, leftLegBase, leftLegAngle, deltaTime);
-            ApplyLimbPose(rightLeg, rightLegBase, rightLegAngle, deltaTime);
-            ApplyLimbPose(leftArm, leftArmBase, leftArmAngle, deltaTime);
-            ApplyLimbPose(rightArm, rightArmBase, rightArmAngle, deltaTime);
+            ApplyLimbPose(leftLeg, leftLegBase, leftLegAngle, 0f, deltaTime);
+            ApplyLimbPose(rightLeg, rightLegBase, rightLegAngle, 0f, deltaTime);
+            ApplyLimbPose(leftArm, leftArmBase, leftArmAngle, leftArmSpread, deltaTime);
+            ApplyLimbPose(rightArm, rightArmBase, rightArmAngle, rightArmSpread, deltaTime);
 
             float movementBob = Mathf.Abs(Mathf.Sin(gaitPhase * 2f)) * 0.055f * locomotionBlend;
             float idleBreath = Mathf.Sin(Time.time * 2.1f + phaseOffset)
@@ -195,10 +258,11 @@ namespace Quadra
             visualRoot.localRotation = smoothedVisualRotation;
         }
 
-        private void ApplyLimbPose(Transform limb, Quaternion baseRotation, float angle, float deltaTime)
+        private void ApplyLimbPose(Transform limb, Quaternion baseRotation, float angle,
+            float sideSpread, float deltaTime)
         {
             if (!limb) return;
-            Quaternion target = baseRotation * Quaternion.Euler(angle, 0f, 0f);
+            Quaternion target = baseRotation * Quaternion.Euler(angle, 0f, sideSpread);
             float blend = 1f - Mathf.Exp(-poseBlendSpeed * deltaTime);
             limb.localRotation = Quaternion.Slerp(limb.localRotation, target, blend);
         }
