@@ -302,3 +302,6 @@ O parâmetro `passLeadDistance` limita a antecipação. Se o companheiro estiver
 O gerador procedural dos atletas acrescenta agora painéis nos ombros, faixa frontal, gola, detalhes laterais do short, meias, acabamento das chuteiras e cabelo. Os elementos de acabamento usam a cor secundária da equipe, enquanto a camisa e os painéis de ombro acompanham a cor primária. A aplicação de cores continua usando `MaterialPropertyBlock`, evitando criar uma cópia de material para cada atleta durante a troca de equipe.
 
 Esses elementos continuam sendo geometria provisória low-poly gerada por primitivas Unity. Não substituem modelos 3D autorais, UVs, texturas, rigging ou animações profissionais. Depois de regenerar a arena, conferir no Inspector se todos os detalhes aparecem corretamente e se a paleta acompanha a seleção dos dois times.
+
+
+Os goleiros também passaram a ficar vinculados ao controlador visual da própria equipe. Assim, a seleção de cores aplica os detalhes do uniforme tanto aos jogadores de linha quanto ao goleiro, sem incluir o goleiro nas listas de formação ou de IA dos atletas de linha.
