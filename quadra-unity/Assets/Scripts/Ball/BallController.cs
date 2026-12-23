@@ -15,6 +15,9 @@ namespace Quadra
         [SerializeField] private float sideTouchAmount = 0.13f;
         [SerializeField] private float touchFrequency = 7.5f;
         [SerializeField] private float maxFollowVelocity = 10f;
+        [SerializeField, Min(1f)] private float maxClaimSpeed = 12f;
+        [SerializeField, Range(0f, 1f)] private float firstTouchVelocityRetention = 0.18f;
+        [SerializeField, Range(0f, 1f)] private float firstTouchSpinRetention = 0.35f;
 
         [Header("Kick")]
         [SerializeField] private float maxShotForce = 13f;
@@ -124,9 +127,17 @@ namespace Quadra
             if (Vector3.Distance(player.transform.position, transform.position) > allowedDistance)
                 return false;
 
-            if (body.velocity.magnitude > 10f) return false;
+            // A controlled first touch can receive a moving pass without
+            // snapping the ball from an unrealistic distance or speed.
+            if (body.velocity.magnitude > maxClaimSpeed) return false;
 
+            bool receivingMovingBall = body.velocity.sqrMagnitude > 0.25f;
             owner = player;
+            if (receivingMovingBall)
+            {
+                body.velocity *= firstTouchVelocityRetention;
+                body.angularVelocity *= firstTouchSpinRetention;
+            }
             lastTouchTime = Time.time;
             return true;
         }
