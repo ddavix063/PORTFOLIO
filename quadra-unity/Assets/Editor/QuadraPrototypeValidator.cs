@@ -1240,8 +1240,10 @@ namespace Quadra.EditorTools
                 string simpleAiSource = System.IO.File.ReadAllText(simpleAiPath);
                 if (!simpleAiSource.Contains("GetSharedGoalkeepers()")
                     || !simpleAiSource.Contains("ResetSharedGoalkeeperCache")
-                    || !simpleAiSource.Contains("RuntimeInitializeLoadType.SubsystemRegistration"))
-                    issues.Add("Projeto: cache compartilhado de goleiros não possui inicialização e limpeza por sessão.");
+                    || !simpleAiSource.Contains("RuntimeInitializeLoadType.SubsystemRegistration")
+                    || !simpleAiSource.Contains("sharedGoalkeepers.Length == 2")
+                    || !simpleAiSource.Contains("if (!sharedGoalkeepers[i])"))
+                    issues.Add("Projeto: cache compartilhado de goleiros não valida os dois goleiros ativos após troca de cena.");
             }
 
             const string qualitySettingsPath = "Assets/Scripts/UI/QualitySettingsController.cs";
