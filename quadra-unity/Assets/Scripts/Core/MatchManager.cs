@@ -115,7 +115,12 @@ namespace Quadra
             {
                 if (!point) continue;
                 var player = point.GetComponentInChildren<PlayerMotor>();
-                if (player) player.ResetTo(point.position, point.rotation);
+                if (player)
+                {
+                    player.ResetTo(point.position, point.rotation);
+                    PlayerActions actions = player.GetComponent<PlayerActions>();
+                    if (actions) actions.ResetForKickoff();
+                }
             }
         }
 
