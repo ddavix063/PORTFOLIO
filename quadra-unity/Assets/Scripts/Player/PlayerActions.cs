@@ -22,6 +22,7 @@ namespace Quadra
         public bool IsShielding { get; private set; }
         public bool IsSprinting => motor && motor.IsSprinting;
         public bool HasPossession => ball && motor && ball.Owner == motor;
+        public float ControlQuality => controlMultiplier;
         private float nextSlideTackleTime;
 
         private void Awake()
