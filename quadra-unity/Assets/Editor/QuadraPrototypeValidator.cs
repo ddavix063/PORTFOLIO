@@ -69,6 +69,19 @@ namespace Quadra.EditorTools
             PlayerMotor[] players = Object.FindObjectsOfType<PlayerMotor>();
             PlayerVisualAnimator[] visualAnimators = Object.FindObjectsOfType<PlayerVisualAnimator>();
             GoalkeeperAI[] goalkeepers = Object.FindObjectsOfType<GoalkeeperAI>();
+            foreach (GoalkeeperAI goalkeeper in goalkeepers)
+            {
+                SerializedObject goalkeeperSo = new SerializedObject(goalkeeper);
+                SerializedProperty predictionLimit = goalkeeperSo.FindProperty("predictionLimit");
+                SerializedProperty movementSpeed = goalkeeperSo.FindProperty("movementSpeed");
+                SerializedProperty lateralRange = goalkeeperSo.FindProperty("maxLateralRange");
+                if (predictionLimit == null || predictionLimit.floatValue < 0.1f || predictionLimit.floatValue > 2f)
+                    issues.Add("Arena: horizonte de previsão do goleiro inválido.");
+                if (movementSpeed == null || movementSpeed.floatValue < 0.5f || movementSpeed.floatValue > 10f)
+                    issues.Add("Arena: velocidade de deslocamento do goleiro inválida.");
+                if (lateralRange == null || lateralRange.floatValue < 0.5f || lateralRange.floatValue > 4f)
+                    issues.Add("Arena: alcance lateral do goleiro inválido.");
+            }
             Canvas canvas = Object.FindObjectOfType<Canvas>();
             EventSystem eventSystem = Object.FindObjectOfType<EventSystem>();
 
