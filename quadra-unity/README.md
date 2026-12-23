@@ -85,3 +85,8 @@ Uma tela bonita ou código enviado ao GitHub não significa que o jogo está pro
 ## Controles
 
 O protótipo oferece controles por toque e uma camada de gamepad. O joystick virtual e os botões da tela continuam sendo o caminho independente; com controle físico, use o analógico esquerdo e os botões padrão documentados em `UNITY_SETUP.md`. O analógico físico assume o movimento quando o joystick virtual está parado. A compatibilidade final depende do modelo de controle e deve ser confirmada em iPhone real.
+
+
+## Desempenho mobile
+
+O gerador configura um alvo inicial de 60 FPS para iOS/Android e desativa VSync nessas plataformas. O alvo é uma solicitação ao runtime, não uma garantia de desempenho; a taxa real precisa ser medida em dispositivo físico.
