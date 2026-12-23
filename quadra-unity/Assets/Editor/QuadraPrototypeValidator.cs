@@ -59,6 +59,7 @@ namespace Quadra.EditorTools
             MatchManager match = Object.FindObjectOfType<MatchManager>();
             BallController ball = Object.FindObjectOfType<BallController>();
             PlayerTeamController team = Object.FindObjectOfType<PlayerTeamController>();
+            GamepadInputController gamepad = Object.FindObjectOfType<GamepadInputController>();
             TeamFormationController[] formations = Object.FindObjectsOfType<TeamFormationController>();
             TeamAIController[] teamAIs = Object.FindObjectsOfType<TeamAIController>();
             TeamStatsController[] teamStats = Object.FindObjectsOfType<TeamStatsController>();
@@ -73,6 +74,17 @@ namespace Quadra.EditorTools
             Require(match, "Arena: MatchManager ausente.", issues);
             Require(ball, "Arena: BallController ausente.", issues);
             Require(team, "Arena: PlayerTeamController ausente.", issues);
+            Require(gamepad, "Arena: GamepadInputController ausente; suporte a controle físico não está conectado.", issues);
+            if (gamepad)
+            {
+                SerializedObject gamepadSo = new SerializedObject(gamepad);
+                CheckReference(gamepadSo, "teamController", "Arena: GamepadInputController sem PlayerTeamController.", issues);
+                SerializedProperty horizontalAxis = gamepadSo.FindProperty("horizontalAxis");
+                SerializedProperty verticalAxis = gamepadSo.FindProperty("verticalAxis");
+                if (horizontalAxis == null || string.IsNullOrWhiteSpace(horizontalAxis.stringValue)
+                    || verticalAxis == null || string.IsNullOrWhiteSpace(verticalAxis.stringValue))
+                    issues.Add("Arena: eixos de movimentação do gamepad não configurados.");
+            }
             if (formations.Length < 2) issues.Add("Arena: esperados 2 TeamFormationController; encontrados " + formations.Length + ".");
             if (teamAIs.Length < 2) issues.Add("Arena: esperados 2 TeamAIController; encontrados " + teamAIs.Length + ".");
             foreach (TeamAIController teamAI in teamAIs)
