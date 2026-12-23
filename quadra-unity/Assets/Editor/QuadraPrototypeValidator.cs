@@ -183,6 +183,19 @@ namespace Quadra.EditorTools
                 if (!visualSource.Contains("PlayStagger(float side)") || !visualSource.Contains("actionType == 5"))
                     issues.Add("Arena: animação procedural de desequilíbrio ausente.");
             }
+            string ballSourcePath = "Assets/Scripts/Ball/BallController.cs";
+            if (System.IO.File.Exists(ballSourcePath))
+            {
+                string ballSource = System.IO.File.ReadAllText(ballSourcePath);
+                if (!ballSource.Contains("firstTouchMinimumRetention") ||
+                    !ballSource.Contains("Vector3.Dot(incomingDirection, intendedDirection)") ||
+                    !ballSource.Contains("player.IsSprinting"))
+                    issues.Add("Arena: domínio orientado, controle por atributo ou condução em sprint ausentes.");
+            }
+            string actionsControlPath = "Assets/Scripts/Player/PlayerActions.cs";
+            if (System.IO.File.Exists(actionsControlPath) &&
+                !System.IO.File.ReadAllText(actionsControlPath).Contains("ControlQuality => controlMultiplier"))
+                issues.Add("Arena: atributo de controle não está exposto para o primeiro toque.");
             string motorSourcePath = "Assets/Scripts/Player/PlayerMotor.cs";
             if (System.IO.File.Exists(motorSourcePath))
             {
