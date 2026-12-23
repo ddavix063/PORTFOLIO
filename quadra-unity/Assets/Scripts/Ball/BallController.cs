@@ -195,6 +195,7 @@ namespace Quadra
             if (body.velocity.magnitude > maxClaimSpeed) return false;
 
             bool receivingMovingBall = body.velocity.sqrMagnitude > 0.25f;
+            float receiveAlignment = 0f;
             PlayerActions receiverActions = player.GetComponent<PlayerActions>();
             float controlQuality = receiverActions ? receiverActions.ControlQuality : 1f;
             owner = player;
@@ -203,10 +204,10 @@ namespace Quadra
                 Vector3 incomingDirection = Vector3.ProjectOnPlane(body.velocity, Vector3.up).normalized;
                 Vector3 intendedDirection = player.HasMoveInput
                     ? player.MoveDirection.normalized : player.transform.forward;
-                float alignment = incomingDirection.sqrMagnitude > 0.01f
+                receiveAlignment = incomingDirection.sqrMagnitude > 0.01f
                     ? Vector3.Dot(incomingDirection, intendedDirection) : 0f;
                 float angleBonus = Mathf.Lerp(0f, alignedTouchBonus,
-                    Mathf.InverseLerp(-0.5f, 0.8f, alignment));
+                    Mathf.InverseLerp(-0.5f, 0.8f, receiveAlignment));
                 float skillRetention = Mathf.Lerp(0.24f, 0.12f,
                     Mathf.InverseLerp(0.85f, 1.15f, controlQuality));
                 float retention = Mathf.Clamp(skillRetention + angleBonus,
@@ -218,6 +219,8 @@ namespace Quadra
                 body.angularVelocity *= spinRetention;
             }
             lastTouchTime = Time.time;
+            PlayerVisualAnimator receiverAnimator = player.GetComponent<PlayerVisualAnimator>();
+            if (receiverAnimator) receiverAnimator.PlayReceive(receiveAlignment);
             return true;
         }
 
