@@ -47,15 +47,17 @@ namespace Quadra
 
         private static GoalkeeperAI[] GetSharedGoalkeepers()
         {
-            bool cacheIsValid = sharedGoalkeepers != null;
+            // Each generated match has exactly two goalkeepers. Require both
+            // cached references to remain alive so a scene transition cannot
+            // leave one stale goalkeeper in the shared array.
+            bool cacheIsValid = sharedGoalkeepers != null && sharedGoalkeepers.Length == 2;
             if (cacheIsValid)
             {
-                cacheIsValid = false;
                 for (int i = 0; i < sharedGoalkeepers.Length; i++)
                 {
-                    if (sharedGoalkeepers[i])
+                    if (!sharedGoalkeepers[i])
                     {
-                        cacheIsValid = true;
+                        cacheIsValid = false;
                         break;
                     }
                 }
