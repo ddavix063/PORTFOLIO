@@ -63,6 +63,12 @@ namespace Quadra
             if (coordinator) coordinator.SetSecondManPress(active);
         }
 
+        public void TriggerAttackingRun()
+        {
+            TeamAIController coordinator = GetComponentInParent<TeamAIController>();
+            if (coordinator) coordinator.TriggerAttackingRun();
+        }
+
         private void Start()
         {
             if (players == null || players.Length == 0)
