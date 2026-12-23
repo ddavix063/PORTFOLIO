@@ -41,6 +41,22 @@ namespace Quadra
                 ? players[activeIndex]
                 : null;
 
+        public PlayerActions ActiveActions => ActivePlayer
+            ? ActivePlayer.GetComponent<PlayerActions>()
+            : null;
+
+        public void SetGamepadMovement(Vector2 input)
+        {
+            if (ActivePlayer) ActivePlayer.SetGamepadInput(input);
+        }
+
+        public void ClearGamepadMovement()
+        {
+            if (players == null) return;
+            foreach (PlayerMotor player in players)
+                if (player) player.SetGamepadInput(Vector2.zero);
+        }
+
         private void Start()
         {
             if (players == null || players.Length == 0)
@@ -107,6 +123,7 @@ namespace Quadra
                     playerActions.EndSprint();
                 }
                 player.SetMovementStick(isActive ? movementStick : null);
+                player.SetGamepadInput(Vector2.zero);
 
                 SimpleFootballAI ai = player.GetComponent<SimpleFootballAI>();
                 if (ai) ai.enabled = !isActive;
