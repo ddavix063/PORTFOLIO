@@ -327,3 +327,16 @@ O caminho do Input System moderno e o caminho legado chamam `BeginShotCharge`; o
 Os passes rasteiros, em profundidade e altos iniciam a animação somente depois que `BallController.Kick` confirma a aplicação do impulso. O passe curto usa uma preparação compacta e acompanhamento baixo; o passe em profundidade recebe um balanço um pouco mais forte; o passe alto usa perfil separado, com abertura dos braços, inclinação e maior elevação da perna no acompanhamento. O alias `PlayKick` foi alinhado ao passe para impedir que uma chamada genérica de chute de bola reproduza a finalização de gol.
 
 Os perfis são aproximações procedurais sobre a geometria low-poly atual. A direção da perna de contato ainda depende da orientação do modelo e não há IK para posicionar o pé exatamente na bola. O validador verifica a existência dos perfis e a confirmação do impulso, mas a leitura visual, a duração e a correspondência com a trajetória precisam ser avaliadas no Play Mode.
+
+
+## Orientação do recebedor e primeiro domínio
+
+Quando um atleta recebe um passe em movimento e está parado, o `PlayerMotor` recebe uma orientação temporária para virar o corpo na direção de onde a bola está chegando. Se o atleta já estiver se deslocando, a direção de corrida continua tendo prioridade. A rotação usa interpolação exponencial independente da taxa de quadros para evitar mudanças bruscas.
+
+O primeiro toque também identifica de qual lado a bola chega em relação ao atleta. `PlayerVisualAnimator` usa esse lado para abrir a postura e ajustar a perna de recepção, enquanto a retenção de velocidade da bola continua sob responsabilidade da qualidade de controle e do alinhamento do toque. Não há IK nem contato pé-bola modelado: trata-se de preparação visual procedural.
+
+## Postura de proteção da bola
+
+Enquanto o atleta possui a bola e `PlayerActions.IsShielding` está ativo, o visual mistura gradualmente uma postura de proteção: braços mais fechados, base ligeiramente flexionada e tronco inclinado. Ao encerrar a proteção ou perder a posse, a postura retorna suavemente à locomoção normal. A movimentação continua ativa, com o redutor de velocidade e a resistência física existentes no motor e na disputa pela bola.
+
+O validador verifica a presença da orientação temporária, do domínio lateral e da postura de proteção. A avaliação de leitura visual, colisões, lado correto do pé e transições de animação depende de execução no Play Mode e de um modelo com rig adequado.
