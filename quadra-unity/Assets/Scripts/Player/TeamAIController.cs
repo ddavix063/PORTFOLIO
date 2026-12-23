@@ -95,6 +95,9 @@ namespace Quadra
             float depth = supportDepth + (playerIndex % 2) * 1.1f
                 + Mathf.Clamp01(carrierPace) * 0.7f;
             float dynamicWidth = supportWidth * Mathf.Lerp(1f, 1.16f, carrierPace);
+            float sidelinePressure = Mathf.InverseLerp(
+                courtHalfExtents.x * 0.45f, courtHalfExtents.x, Mathf.Abs(carrierPosition.x));
+            dynamicWidth *= Mathf.Lerp(1f, 0.72f, sidelinePressure);
             Vector3 bestPoint = carrierPosition + attackDirection * depth;
             float bestScore = float.MaxValue;
             float preferredLane = SupportLanes[playerIndex % SupportLanes.Length];
