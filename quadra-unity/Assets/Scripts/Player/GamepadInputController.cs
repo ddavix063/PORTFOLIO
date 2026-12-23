@@ -24,11 +24,15 @@ namespace Quadra
         [SerializeField, Range(0f, 0.5f)] private float stickDeadzone = 0.16f;
         [SerializeField, Range(0.1f, 0.9f)] private float triggerThreshold = 0.25f;
         [SerializeField, Range(0.2f, 0.95f)] private float skillMoveThreshold = 0.62f;
+        [SerializeField, Range(0.3f, 1.5f)] private float shotChargeDuration = 0.9f;
 
         private bool sprintHeld;
         private bool shieldHeld;
         private bool containHeld;
         private bool finesseHeld;
+        private bool shotChargeActive;
+        private bool shotChargeFinesse;
+        private float shotChargeStartedAt;
         private bool skillWasActive;
         private bool aButtonHeld;
 
@@ -68,8 +72,21 @@ namespace Quadra
             // B: normal shot with possession, standing tackle without it.
             if (Input.GetKeyDown(KeyCode.JoystickButton1))
             {
-                if (hasBall) actions.Shoot(finesseHeld);
+                if (hasBall)
+                {
+                    shotChargeActive = true;
+                    shotChargeStartedAt = Time.time;
+                    shotChargeFinesse = finesseHeld;
+                }
                 else actions.Tackle();
+            }
+            if (Input.GetKeyUp(KeyCode.JoystickButton1) && shotChargeActive)
+            {
+                float charge = Mathf.Clamp01((Time.time - shotChargeStartedAt) / shotChargeDuration);
+                if (actions.HasPossession)
+                    actions.ShootCharged(charge, shotChargeFinesse || finesseHeld);
+                shotChargeActive = false;
+                shotChargeFinesse = false;
             }
 
             // X: lob pass/cross in attack; sliding tackle in defence.
@@ -90,6 +107,7 @@ namespace Quadra
             if (Input.GetKeyDown(KeyCode.JoystickButton5))
             {
                 finesseHeld = hasBall;
+                if (shotChargeActive) shotChargeFinesse = true;
                 if (!hasBall)
                 {
                     actions.BodyChallenge();
@@ -161,8 +179,21 @@ namespace Quadra
 
                 if (pad.buttonEast.wasPressedThisFrame)
                 {
-                    if (hasBall) actions.Shoot(pad.rightShoulder.isPressed);
+                    if (hasBall)
+                    {
+                        shotChargeActive = true;
+                        shotChargeStartedAt = Time.time;
+                        shotChargeFinesse = pad.rightShoulder.isPressed;
+                    }
                     else actions.Tackle();
+                }
+                if (pad.buttonEast.wasReleasedThisFrame && shotChargeActive)
+                {
+                    float charge = Mathf.Clamp01((Time.time - shotChargeStartedAt) / shotChargeDuration);
+                    if (actions.HasPossession)
+                        actions.ShootCharged(charge, shotChargeFinesse || pad.rightShoulder.isPressed);
+                    shotChargeActive = false;
+                    shotChargeFinesse = false;
                 }
 
                 if (pad.buttonWest.wasPressedThisFrame)
@@ -180,6 +211,7 @@ namespace Quadra
                 if (pad.rightShoulder.wasPressedThisFrame)
                 {
                     finesseHeld = hasBall;
+                    if (shotChargeActive) shotChargeFinesse = true;
                     if (!hasBall) actions.BodyChallenge();
                 }
                 if (!pad.rightShoulder.isPressed)
@@ -260,6 +292,8 @@ namespace Quadra
             shieldHeld = false;
             containHeld = false;
             finesseHeld = false;
+            shotChargeActive = false;
+            shotChargeFinesse = false;
             aButtonHeld = false;
             if (teamController) teamController.SetSecondManPress(false);
             skillWasActive = false;
