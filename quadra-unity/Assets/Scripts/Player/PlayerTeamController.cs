@@ -121,6 +121,7 @@ namespace Quadra
                 {
                     playerActions.EndShield();
                     playerActions.EndSprint();
+                    playerActions.EndContain();
                 }
                 player.SetMovementStick(isActive ? movementStick : null);
                 player.SetGamepadInput(Vector2.zero);
