@@ -13,6 +13,7 @@ namespace Quadra
         [SerializeField] private TouchActionButton passButton;
         [SerializeField] private TouchActionButton shootButton;
         [SerializeField] private TouchActionButton tackleButton;
+        [SerializeField] private TouchActionButton shieldButton;
         [SerializeField] private FollowCamera followCamera;
         [SerializeField] private BallController ball;
         [SerializeField] private int startingPlayerIndex;
@@ -81,6 +82,11 @@ namespace Quadra
             {
                 if (!player) continue;
                 bool isActive = player == active;
+                if (!isActive)
+                {
+                    PlayerActions previousActions = player.GetComponent<PlayerActions>();
+                    if (previousActions) previousActions.EndShield();
+                }
                 player.SetMovementStick(isActive ? movementStick : null);
 
                 SimpleFootballAI ai = player.GetComponent<SimpleFootballAI>();
@@ -91,6 +97,7 @@ namespace Quadra
             if (passButton) passButton.SetPlayer(actions);
             if (shootButton) shootButton.SetPlayer(actions);
             if (tackleButton) tackleButton.SetPlayer(actions);
+            if (shieldButton) shieldButton.SetPlayer(actions);
             if (followCamera) followCamera.SetTarget(active.transform);
         }
     }
