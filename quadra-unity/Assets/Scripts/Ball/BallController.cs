@@ -50,6 +50,7 @@ namespace Quadra
         private float finesseCurveSign = 1f;
         private Rigidbody body;
         private PlayerMotor owner;
+        private PlayerActions ownerActions;
         private float lastTouchTime;
         private float dribblePhase;
         private float firstTouchCarryUntil;
@@ -92,7 +93,6 @@ namespace Quadra
             }
 
             float movement = owner.MoveDirection.magnitude;
-            PlayerActions ownerActions = owner.GetComponent<PlayerActions>();
             bool shielding = ownerActions && ownerActions.IsShielding;
             float distance = Mathf.Lerp(dribbleDistance, runningDribbleDistance, Mathf.Clamp01(movement));
             if (owner.IsSprinting)
@@ -145,6 +145,12 @@ namespace Quadra
             body.angularVelocity *= 0.92f;
         }
 
+        private void SetOwner(PlayerMotor newOwner)
+        {
+            owner = newOwner;
+            ownerActions = owner ? owner.GetComponent<PlayerActions>() : null;
+        }
+
         public void RegisterFeint(PlayerMotor player, float side)
         {
             if (!player || owner != player) return;
@@ -159,7 +165,7 @@ namespace Quadra
             if (!kicker) return false;
             if (owner && owner != kicker) return false;
 
-            owner = null;
+            SetOwner(null);
             lastTouchTime = Time.time;
             lastKicker = kicker;
             kickerClaimBlockedUntil = Time.time + postKickClaimLock;
@@ -232,7 +238,7 @@ namespace Quadra
             body.velocity = Vector3.ClampMagnitude(rebound, keeperReboundMaxSpeed);
             body.angularVelocity *= 0.45f;
 
-            owner = null;
+            SetOwner(null);
             lastKicker = null;
             kickerClaimBlockedUntil = 0f;
             lastTouchTime = Time.time;
@@ -273,7 +279,7 @@ namespace Quadra
                 if (!player.HasMoveInput) player.FaceDirection(-incomingDirection, 0.3f);
                 receiveSide = Vector3.Dot(incomingDirection, player.transform.right) >= 0f ? 1f : -1f;
             }
-            owner = player;
+            SetOwner(player);
             if (receivingMovingBall)
             {
                 Vector3 intendedDirection = player.HasMoveInput
@@ -310,7 +316,6 @@ namespace Quadra
             if (!challenger) return false;
             if (!owner) return TryClaim(challenger, distance);
             if (owner == challenger) return false;
-            PlayerActions ownerActions = owner.GetComponent<PlayerActions>();
             float effectiveStealDistance = distance;
             if (ownerActions && ownerActions.IsShielding)
             {
@@ -326,7 +331,7 @@ namespace Quadra
             if (Vector3.Distance(challenger.transform.position, transform.position) > effectiveStealDistance)
                 return false;
 
-            owner = challenger;
+            SetOwner(challenger);
             body.velocity = Vector3.zero;
             body.angularVelocity = Vector3.zero;
             lastTouchTime = Time.time;
@@ -335,12 +340,12 @@ namespace Quadra
 
         public void Release(PlayerMotor player)
         {
-            if (owner == player) owner = null;
+            if (owner == player) SetOwner(null);
         }
 
         public void ResetBall()
         {
-            owner = null;
+            SetOwner(null);
             body.velocity = Vector3.zero;
             body.angularVelocity = Vector3.zero;
             // Move the interpolated Rigidbody directly so its physics pose and
