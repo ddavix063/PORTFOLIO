@@ -154,8 +154,8 @@ namespace Quadra.EditorTools
             Require(eventSystem, "Arena: EventSystem ausente.", issues);
 
             if (players.Length != 6) issues.Add("Arena: esperados exatamente 6 PlayerMotor (3 por equipe); encontrados " + players.Length + ".");
-            if (visualAnimators.Length < 8)
-                issues.Add("Arena: esperados animadores visuais nos seis atletas e dois goleiros; encontrados " + visualAnimators.Length + ".");
+            if (visualAnimators.Length != 6)
+                issues.Add("Arena: esperados exatamente seis PlayerVisualAnimator, um para cada atleta de linha; encontrados " + visualAnimators.Length + ".");
             foreach (PlayerVisualAnimator animator in visualAnimators)
             {
                 SerializedObject animatorSo = new SerializedObject(animator);
