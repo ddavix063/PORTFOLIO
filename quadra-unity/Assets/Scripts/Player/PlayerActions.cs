@@ -14,6 +14,7 @@ namespace Quadra
         [SerializeField] private float tackleCooldown = 0.7f;
         private float nextTackleTime;
         public bool IsShielding { get; private set; }
+        public bool IsSprinting => motor && motor.IsSprinting;
 
         private void Awake()
         {
@@ -97,6 +98,7 @@ namespace Quadra
         public void BeginShield()
         {
             if (!ball || !motor || ball.Owner != motor) return;
+            EndSprint();
             IsShielding = true;
             motor.SetShielding(true);
         }
@@ -105,6 +107,18 @@ namespace Quadra
         {
             IsShielding = false;
             if (motor) motor.SetShielding(false);
+        }
+
+        public void BeginSprint()
+        {
+            if (!motor) return;
+            EndShield();
+            motor.SetSprinting(true);
+        }
+
+        public void EndSprint()
+        {
+            if (motor) motor.SetSprinting(false);
         }
 
         private bool CanPlayBall()
