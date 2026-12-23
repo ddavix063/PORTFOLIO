@@ -180,6 +180,15 @@ namespace Quadra.EditorTools
                 string visualSource = System.IO.File.ReadAllText(visualAnimatorSourcePath);
                 if (!visualSource.Contains("PlaySlideTackle()") || !visualSource.Contains("actionType == 4"))
                     issues.Add("Arena: animação procedural de carrinho ausente.");
+                if (!visualSource.Contains("PlayStagger(float side)") || !visualSource.Contains("actionType == 5"))
+                    issues.Add("Arena: animação procedural de desequilíbrio ausente.");
+            }
+            string motorSourcePath = "Assets/Scripts/Player/PlayerMotor.cs";
+            if (System.IO.File.Exists(motorSourcePath))
+            {
+                string motorSource = System.IO.File.ReadAllText(motorSourcePath);
+                if (!motorSource.Contains("ApplyStagger(Vector3 direction") || !motorSource.Contains("staggerRecoverySpeed"))
+                    issues.Add("Arena: recuperação física de desequilíbrio ausente no PlayerMotor.");
             }
             Require(gamepad, "Arena: GamepadInputController ausente; suporte a controle físico não está conectado.", issues);
             if (gamepad)
