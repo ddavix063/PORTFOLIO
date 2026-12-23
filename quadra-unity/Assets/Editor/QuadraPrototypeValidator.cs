@@ -60,6 +60,12 @@ namespace Quadra.EditorTools
             Require(team, "Arena: PlayerTeamController ausente.", issues);
             if (formations.Length < 2) issues.Add("Arena: esperados 2 TeamFormationController; encontrados " + formations.Length + ".");
             if (teamAIs.Length < 2) issues.Add("Arena: esperados 2 TeamAIController; encontrados " + teamAIs.Length + ".");
+            foreach (TeamAIController teamAI in teamAIs)
+            {
+                SerializedObject aiSo = new SerializedObject(teamAI);
+                CheckArray(aiSo, "players", "Arena: coordenador de IA sem jogadores da própria equipe.", issues);
+                CheckArray(aiSo, "opponents", "Arena: coordenador de IA sem jogadores adversários para marcação.", issues);
+            }
             if (teamStats.Length < 2) issues.Add("Arena: esperados 2 TeamStatsController; encontrados " + teamStats.Length + ".");
             if (appearances.Length < 2) issues.Add("Arena: esperados 2 TeamAppearanceController; encontrados " + appearances.Length + ".");
             Require(follow, "Arena: FollowCamera ausente.", issues);
