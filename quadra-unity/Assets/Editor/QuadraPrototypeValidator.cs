@@ -240,10 +240,23 @@ namespace Quadra.EditorTools
                     issues.Add("Arena: animação procedural de carrinho ausente.");
                 if (!visualSource.Contains("PlayStagger(float side)") || !visualSource.Contains("actionType == 5"))
                     issues.Add("Arena: animação procedural de desequilíbrio ausente.");
+                if (!visualSource.Contains("PlayReceive(float alignment)") ||
+                    !visualSource.Contains("actionType == 6") ||
+                    !visualSource.Contains("actionType == 7") ||
+                    !visualSource.Contains("actionType == 8") ||
+                    !visualSource.Contains("PlayRecovery()"))
+                    issues.Add("Arena: animações de recepção, passe, chute ou recuperação ausentes.");
                 if (!visualSource.Contains("Mathf.SmoothDamp(locomotionBlend") ||
                     !visualSource.Contains("gaitPhase += gaitRate * deltaTime") ||
                     !visualSource.Contains("Quaternion.Slerp(smoothedVisualRotation"))
                     issues.Add("Arena: blend suave de locomoção e transição de pose ausentes.");
+            }
+            string ballSourcePath = "Assets/Scripts/Ball/BallController.cs";
+            if (System.IO.File.Exists(ballSourcePath))
+            {
+                string ballSource = System.IO.File.ReadAllText(ballSourcePath);
+                if (!ballSource.Contains("receiverAnimator.PlayReceive(receiveAlignment)"))
+                    issues.Add("Arena: recepção da bola não aciona a resposta visual do atleta.");
             }
             string teamAiSourcePath = "Assets/Scripts/Player/TeamAIController.cs";
             if (System.IO.File.Exists(teamAiSourcePath))
