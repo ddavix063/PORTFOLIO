@@ -268,7 +268,18 @@ namespace Quadra
             if (!owner) return TryClaim(challenger, distance);
             if (owner == challenger) return false;
             PlayerActions ownerActions = owner.GetComponent<PlayerActions>();
-            float effectiveStealDistance = ownerActions && ownerActions.IsShielding ? distance * 0.72f : distance;
+            float effectiveStealDistance = distance;
+            if (ownerActions && ownerActions.IsShielding)
+            {
+                Vector3 challengerDirection = challenger.transform.position - owner.transform.position;
+                challengerDirection.y = 0f;
+                float approachFromFront = challengerDirection.sqrMagnitude > 0.001f
+                    ? Vector3.Dot(owner.transform.forward, challengerDirection.normalized) : 0f;
+                // A braced player protects the ball best when the opponent must get through the body.
+                float shieldResistance = Mathf.Lerp(0.58f, 0.82f,
+                    Mathf.InverseLerp(-0.8f, 0.8f, approachFromFront));
+                effectiveStealDistance *= shieldResistance;
+            }
             if (Vector3.Distance(challenger.transform.position, transform.position) > effectiveStealDistance)
                 return false;
 
