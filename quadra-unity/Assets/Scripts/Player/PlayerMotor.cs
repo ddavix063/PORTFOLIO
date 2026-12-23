@@ -142,6 +142,13 @@ namespace Quadra
             if (value) SetSprinting(false);
         }
 
+        public void ApplyContactPush(Vector3 direction, float distance)
+        {
+            if (!controller || !controller.enabled || direction.sqrMagnitude < 0.001f || distance <= 0f) return;
+            Vector3 horizontal = Vector3.ProjectOnPlane(direction, Vector3.up).normalized;
+            controller.Move(horizontal * distance);
+        }
+
         public void SetTeamPace(int paceRating)
         {
             teamPaceMultiplier = Mathf.Lerp(0.82f, 1.18f, Mathf.Clamp01(paceRating / 99f));
