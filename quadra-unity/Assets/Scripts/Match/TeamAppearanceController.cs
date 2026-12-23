@@ -41,9 +41,11 @@ namespace Quadra
                 Renderer[] renderers = player.GetComponentsInChildren<Renderer>(true);
                 foreach (Renderer target in renderers)
                 {
+                    Color color = team.PrimaryColor;
+                    if (target.name.StartsWith("Shorts")) color = team.SecondaryColor;
                     target.GetPropertyBlock(block);
-                    block.SetColor("_BaseColor", team.PrimaryColor);
-                    block.SetColor("_Color", team.PrimaryColor);
+                    block.SetColor("_BaseColor", color);
+                    block.SetColor("_Color", color);
                     target.SetPropertyBlock(block);
                 }
             }
