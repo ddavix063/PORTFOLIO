@@ -19,6 +19,7 @@ namespace Quadra
         [SerializeField] private Transform[] homeSpawnPoints;
         [SerializeField] private Transform[] awaySpawnPoints;
         [SerializeField] private BallController ball;
+        [SerializeField] private PlayerTeamController playerTeamController;
         [Header("Ball Out")]
         [SerializeField] private Vector2 ballOutHalfExtents = new Vector2(10.65f, 9.15f);
         [SerializeField, Min(2f)] private float ballOutMaximumHeight = 4.5f;
@@ -161,6 +162,7 @@ namespace Quadra
             TeleportTeam(awaySpawnPoints);
             ResetGoalkeepers();
             ResetTeamAI();
+            if (playerTeamController) playerTeamController.ResetToStartingPlayer();
             running = true;
             RefreshUI();
         }
