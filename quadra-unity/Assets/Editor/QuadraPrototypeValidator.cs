@@ -328,6 +328,18 @@ namespace Quadra.EditorTools
                 SerializedProperty interceptSampleStep = aiSo.FindProperty("interceptSampleStep");
                 SerializedProperty interceptSpeedEstimate = aiSo.FindProperty("interceptSpeedEstimate");
                 SerializedProperty looseBallSupportSpread = aiSo.FindProperty("looseBallSupportSpread");
+                SerializedProperty passReceptionHorizon = aiSo.FindProperty("passReceptionHorizon");
+                SerializedProperty passReceptionSampleStep = aiSo.FindProperty("passReceptionSampleStep");
+                SerializedProperty passReceptionLaneRadius = aiSo.FindProperty("passReceptionLaneRadius");
+                SerializedProperty passReceptionArrivalWeight = aiSo.FindProperty("passReceptionArrivalWeight");
+                if (passReceptionHorizon == null || passReceptionHorizon.floatValue < 0.4f || passReceptionHorizon.floatValue > 1.8f)
+                    issues.Add("Arena: horizonte de recepção de passe inválido.");
+                if (passReceptionSampleStep == null || passReceptionSampleStep.floatValue < 0.05f || passReceptionSampleStep.floatValue > 0.25f)
+                    issues.Add("Arena: amostragem da trajetória de passe inválida.");
+                if (passReceptionLaneRadius == null || passReceptionLaneRadius.floatValue < 0.5f || passReceptionLaneRadius.floatValue > 2.5f)
+                    issues.Add("Arena: raio de aproximação para recepção inválido.");
+                if (passReceptionArrivalWeight == null || passReceptionArrivalWeight.floatValue < 0.1f || passReceptionArrivalWeight.floatValue > 1.5f)
+                    issues.Add("Arena: peso de tempo de chegada do recebedor inválido.");
                 if (interceptHorizon == null || interceptHorizon.floatValue < 0.1f || interceptHorizon.floatValue > 1.2f)
                     issues.Add("Arena: horizonte de interceptação da bola livre inválido.");
                 if (interceptSampleStep == null || interceptSampleStep.floatValue < 0.05f || interceptSampleStep.floatValue > 0.3f)
@@ -363,6 +375,10 @@ namespace Quadra.EditorTools
                 else
                 {
                     string teamAiSource = System.IO.File.ReadAllText(teamAiSourcePath);
+                    if (!teamAiSource.Contains("TryGetPassReceiver")
+                        || !teamAiSource.Contains("IsOwnPlayer(ball.LastKicker)")
+                        || !teamAiSource.Contains("passReceptionHorizon"))
+                        issues.Add("Projeto: seleção de recebedor para passe em trajetória ausente.");
                     if (!teamAiSource.Contains("receivingLeadDistance")
                         || !teamAiSource.Contains("receiverMinimumSeparation")
                         || !teamAiSource.Contains("GetPassLaneRisk(carrierPosition, candidate)")
