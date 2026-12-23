@@ -23,6 +23,8 @@ namespace Quadra.EditorTools
         private static Material wallMaterial;
         private static Material ballMaterial;
         private static FormationDefinition defaultFormation;
+        private static TeamDefinition homeTeamDefinition;
+        private static TeamDefinition awayTeamDefinition;
 
         [MenuItem("Tools/QUADRA/Generate Prototype")]
         public static void Generate()
@@ -35,6 +37,7 @@ namespace Quadra.EditorTools
             EnsureFolders();
             CreateMaterials();
             CreateDefaultFormationAsset();
+            CreateDefaultTeamAssets();
             CreateArena();
             CreateMainMenu();
             ConfigureBuildScenes();
@@ -75,6 +78,41 @@ namespace Quadra.EditorTools
             defaultFormation = ScriptableObject.CreateInstance<FormationDefinition>();
             AssetDatabase.CreateAsset(defaultFormation, path);
             EditorUtility.SetDirty(defaultFormation);
+        }
+
+        private static void CreateDefaultTeamAssets()
+        {
+            homeTeamDefinition = CreateTeamAsset(
+                "Team_Home_StreetCrew", "STREET CREW",
+                new Color(0.12f, 0.15f, 0.18f), new Color(0.92f, 0.91f, 0.82f),
+                78, 74, 72);
+            awayTeamDefinition = CreateTeamAsset(
+                "Team_Away_RedDistrict", "RED DISTRICT",
+                new Color(0.82f, 0.25f, 0.18f), new Color(0.96f, 0.86f, 0.78f),
+                72, 68, 82);
+        }
+
+        private static TeamDefinition CreateTeamAsset(string fileName, string displayName,
+            Color primary, Color secondary, int pace, int control, int shooting)
+        {
+            string path = "Assets/Data/" + fileName + ".asset";
+            TeamDefinition asset = AssetDatabase.LoadAssetAtPath<TeamDefinition>(path);
+            if (!asset)
+            {
+                asset = ScriptableObject.CreateInstance<TeamDefinition>();
+                AssetDatabase.CreateAsset(asset, path);
+            }
+
+            SerializedObject so = new SerializedObject(asset);
+            so.FindProperty("teamName").stringValue = displayName;
+            so.FindProperty("primaryColor").colorValue = primary;
+            so.FindProperty("secondaryColor").colorValue = secondary;
+            so.FindProperty("pace").intValue = pace;
+            so.FindProperty("control").intValue = control;
+            so.FindProperty("shooting").intValue = shooting;
+            so.ApplyModifiedPropertiesWithoutUndo();
+            EditorUtility.SetDirty(asset);
+            return asset;
         }
 
         private static Material MakeMaterial(string name, Color color)
@@ -140,6 +178,14 @@ namespace Quadra.EditorTools
             Transform awayRoot = Child("Away", teams.transform).transform;
             PlayerMotor[] homePlayers = CreateTeam(homeRoot, "Home", homeMaterial, ball, true);
             PlayerMotor[] awayPlayers = CreateTeam(awayRoot, "Away", awayMaterial, ball, false);
+
+            TeamStatsController homeStats = homeRoot.gameObject.AddComponent<TeamStatsController>();
+            SetObject(homeStats, "team", homeTeamDefinition);
+            SetArray(homeStats, "players", homePlayers);
+
+            TeamStatsController awayStats = awayRoot.gameObject.AddComponent<TeamStatsController>();
+            SetObject(awayStats, "team", awayTeamDefinition);
+            SetArray(awayStats, "players", awayPlayers);
 
             TeamAIController homeAI = homeRoot.gameObject.AddComponent<TeamAIController>();
             SetArray(homeAI, "players", homePlayers);
