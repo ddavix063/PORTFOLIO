@@ -21,6 +21,9 @@ namespace Quadra
         [SerializeField] private float stopDistance = 0.7f;
         [SerializeField] private Vector3 attackGoalPosition;
         [SerializeField] private float shootingDecisionDistance = 6.5f;
+        [SerializeField, Range(0.5f, 2f)] private float shotLaneClearance = 0.95f;
+        [SerializeField, Range(0f, 5f)] private float maxShotLaneRisk = 1.6f;
+        [SerializeField, Range(0.5f, 2f)] private float shotTargetOffset = 1.25f;
         [SerializeField] private float looseBallLeadTime = 0.18f;
         [SerializeField] private float maxLooseBallLead = 1.8f;
         [SerializeField, Min(0.5f)] private float teammateSeparationRadius = 1.35f;
@@ -54,7 +57,7 @@ namespace Quadra
             teammates = teamPlayers;
         }
 
-        private Vector3 GetBestPassTarget()
+        private bool TryGetBestPassTarget(out Vector3 targetPosition)
         {
             Vector3 attackDirection = attackGoalPosition - transform.position;
             attackDirection.y = 0f;
@@ -114,7 +117,53 @@ namespace Quadra
                 }
             }
 
-            return bestPlayer ? bestPlayer.transform.position : attackGoalPosition;
+            targetPosition = bestPlayer ? bestPlayer.transform.position : Vector3.zero;
+            return bestPlayer != null;
+        }
+
+        private float GetShotLaneRisk(Vector3 target)
+        {
+            Vector3 origin = transform.position;
+            origin.y = 0f;
+            target.y = 0f;
+            Vector3 segment = target - origin;
+            float lengthSquared = segment.sqrMagnitude;
+            if (lengthSquared < 0.01f || opponents == null) return 0f;
+
+            float risk = 0f;
+            for (int i = 0; i < opponents.Length; i++)
+            {
+                PlayerMotor defender = opponents[i];
+                if (!defender) continue;
+                Vector3 position = defender.transform.position;
+                position.y = 0f;
+                float projection = Mathf.Clamp01(Vector3.Dot(position - origin, segment) / lengthSquared);
+                if (projection < 0.08f || projection > 0.94f) continue;
+                float laneDistance = Vector3.Distance(position, origin + segment * projection);
+                if (laneDistance < shotLaneClearance)
+                    risk += (shotLaneClearance - laneDistance) * 2f;
+            }
+            return risk;
+        }
+
+        private Vector3 GetBestShotTarget(out float laneRisk)
+        {
+            Vector3 bestTarget = attackGoalPosition;
+            laneRisk = float.MaxValue;
+            float bestScore = float.MaxValue;
+            for (int side = -1; side <= 1; side++)
+            {
+                Vector3 candidate = attackGoalPosition + Vector3.right * (side * shotTargetOffset);
+                float risk = GetShotLaneRisk(candidate);
+                float score = risk * 2f + Mathf.Abs(side) * 0.12f;
+                if (score < bestScore)
+                {
+                    bestScore = score;
+                    laneRisk = risk;
+                    bestTarget = candidate;
+                }
+            }
+            return bestTarget;
         }
 
         private Vector3 GetBallChasePoint()
@@ -226,9 +275,24 @@ namespace Quadra
                 float distanceToGoal = Vector3.Distance(transform.position,
                     new Vector3(attackGoalPosition.x, transform.position.y, attackGoalPosition.z));
                 if (distanceToGoal <= shootingDecisionDistance)
-                    actions.ShootAt(attackGoalPosition);
+                {
+                    float shotRisk;
+                    Vector3 shotTarget = GetBestShotTarget(out shotRisk);
+                    Vector3 passTarget;
+                    bool hasSafePass = TryGetBestPassTarget(out passTarget);
+                    if (shotRisk <= maxShotLaneRisk || !hasSafePass)
+                        actions.ShootAt(shotTarget);
+                    else
+                        actions.PassAt(passTarget);
+                }
                 else
-                    actions.PassAt(GetBestPassTarget());
+                {
+                    Vector3 passTarget;
+                    if (TryGetBestPassTarget(out passTarget))
+                        actions.PassAt(passTarget);
+                    else
+                        actions.ShootAt(attackGoalPosition);
+                }
             }
             else if (ball.Owner != null && ball.Owner != motor
                 && distanceToBall <= challengeDecisionDistance)
