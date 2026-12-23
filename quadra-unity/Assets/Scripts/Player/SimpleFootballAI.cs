@@ -16,6 +16,8 @@ namespace Quadra
         [SerializeField] private PlayerMotor[] teammates;
         [SerializeField] private PlayerMotor[] opponents;
         [SerializeField] private float actionCooldown = 1.1f;
+        [SerializeField, Range(0.1f, 0.8f)] private float failedChallengeRetryDelay = 0.32f;
+        [SerializeField, Range(0.4f, 1.5f)] private float successfulChallengeRecovery = 0.95f;
         [SerializeField] private float stopDistance = 0.7f;
         [SerializeField] private Vector3 attackGoalPosition;
         [SerializeField] private float shootingDecisionDistance = 6.5f;
@@ -233,8 +235,11 @@ namespace Quadra
             {
                 // Start the body challenge before reaching the ball's pickup radius.
                 // BodyChallenge still enforces player-to-player and ball proximity checks.
-                nextActionTime = Time.time + actionCooldown;
-                actions.BodyChallenge();
+                bool wonChallenge = actions.BodyChallenge();
+                // A failed contest should not freeze the defender for a full
+                // offensive action cycle; allow a quick retry if contact remains possible.
+                nextActionTime = Time.time + (wonChallenge
+                    ? successfulChallengeRecovery : failedChallengeRetryDelay);
             }
         }
     }
