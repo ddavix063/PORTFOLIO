@@ -38,6 +38,7 @@ Inicial → Jogar → Selecionar equipe → Formação → Arena → Partida →
 - Companheiros que abrem linha de passe, escolhendo entre corredores laterais e centrais conforme a pressão dos defensores e o posicionamento dos próprios colegas.
 - Movimentação de apoio com separação local entre companheiros, reduzindo sobreposição e aglomeração em corridas para receber o passe.
 - Atletas controlados pela IA devem usar sprint em deslocamentos longos e respeitar a mesma reserva de energia e recuperação do jogador humano.
+- O portador controlado pela IA deve proteger a bola quando um defensor se aproxima, abandonando a proteção para passar ou finalizar.
 - Finalização inicial da IA direcionada ao gol adversário quando o atleta está em alcance de chute.
 - Passe da IA direcionado a um companheiro elegível em posição avançada, avaliando defensores na linha do passe e a pressão sobre o receptor; avanço do portador em direção ao gol.
 - Detecção de gol e reinício após gol.
