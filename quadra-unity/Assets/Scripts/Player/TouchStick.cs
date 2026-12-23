@@ -32,6 +32,16 @@ namespace Quadra
 
         public void OnPointerUp(PointerEventData eventData)
         {
+            ResetStick();
+        }
+
+        private void OnDisable()
+        {
+            ResetStick();
+        }
+
+        private void ResetStick()
+        {
             Value = Vector2.zero;
             if (knob) knob.anchoredPosition = Vector2.zero;
         }
