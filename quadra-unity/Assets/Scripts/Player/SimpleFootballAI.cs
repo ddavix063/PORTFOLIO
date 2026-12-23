@@ -85,7 +85,9 @@ namespace Quadra
 
             Vector3 target = homePosition ? homePosition.position : transform.position;
             float distanceToBall = Vector3.Distance(transform.position, ball.transform.position);
-            if (hasTacticalOrder)
+            if (ball.Owner == motor)
+                target = attackGoalPosition;
+            else if (hasTacticalOrder)
                 target = chaseBall ? ball.transform.position : tacticalSupportPoint;
             else if (chaseBall || distanceToBall < decisionRadius)
                 target = ball.transform.position;
