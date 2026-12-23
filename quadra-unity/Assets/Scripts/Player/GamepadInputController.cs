@@ -43,20 +43,14 @@ namespace Quadra
                 gameFlow.TogglePause();                                        // Start / Options
 
             bool nextShield = Input.GetKey(KeyCode.JoystickButton4);             // LB / L1
-            if (nextShield != shieldHeld)
-            {
-                shieldHeld = nextShield;
-                if (shieldHeld) actions.BeginShield();
-                else actions.EndShield();
-            }
+            if (nextShield) actions.BeginShield();
+            else if (shieldHeld) actions.EndShield();
+            shieldHeld = nextShield;
 
             bool nextSprint = Input.GetKey(KeyCode.JoystickButton8);              // L3
-            if (nextSprint != sprintHeld)
-            {
-                sprintHeld = nextSprint;
-                if (sprintHeld) actions.BeginSprint();
-                else actions.EndSprint();
-            }
+            if (nextSprint) actions.BeginSprint();
+            else if (sprintHeld) actions.EndSprint();
+            sprintHeld = nextSprint;
         }
 
         private float SafeGetAxis(string axisName)
