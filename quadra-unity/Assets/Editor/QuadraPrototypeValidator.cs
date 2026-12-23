@@ -287,6 +287,18 @@ namespace Quadra.EditorTools
                         issues.Add("Arena: atrito dinâmico da bola fora do intervalo esperado (0.1 a 0.8).");
                 }
 
+                SerializedProperty maxClaimSpeed = ballSo.FindProperty("maxClaimSpeed");
+                SerializedProperty firstTouchVelocityRetention = ballSo.FindProperty("firstTouchVelocityRetention");
+                SerializedProperty firstTouchSpinRetention = ballSo.FindProperty("firstTouchSpinRetention");
+                if (maxClaimSpeed == null || maxClaimSpeed.floatValue < 1f || maxClaimSpeed.floatValue > 20f)
+                    issues.Add("Arena: velocidade máxima de recepção da bola inválida.");
+                if (firstTouchVelocityRetention == null || firstTouchVelocityRetention.floatValue < 0f
+                    || firstTouchVelocityRetention.floatValue > 1f)
+                    issues.Add("Arena: retenção de velocidade no primeiro toque inválida.");
+                if (firstTouchSpinRetention == null || firstTouchSpinRetention.floatValue < 0f
+                    || firstTouchSpinRetention.floatValue > 1f)
+                    issues.Add("Arena: retenção de rotação no primeiro toque inválida.");
+
                 SerializedProperty shotLift = ballSo.FindProperty("shotLift");
                 SerializedProperty passLift = ballSo.FindProperty("passLift");
                 SerializedProperty passGroundBias = ballSo.FindProperty("passGroundBias");
