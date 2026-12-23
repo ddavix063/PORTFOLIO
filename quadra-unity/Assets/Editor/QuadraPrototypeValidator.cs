@@ -299,6 +299,10 @@ namespace Quadra.EditorTools
             if (!match.Contains("IsBallOutOfPlay()") || !match.Contains("ResetAfterBallOut()")
                 || !match.Contains("ballOutHalfExtents") || !match.Contains("ballOutMaximumHeight"))
                 issues.Add("Partida: bola fora não possui detecção e reinício seguro.");
+            if (!match.Contains("ResetGoalkeepers();")
+                || !keeper.Contains("public void ResetToInitialPosition()")
+                || !keeper.Contains("body.position = initialPosition;"))
+                issues.Add("Partida: goleiros não retornam à posição inicial após reinício.");
             const string teamAiPath = "Assets/Scripts/Player/TeamAIController.cs";
             if (!System.IO.File.Exists(teamAiPath))
                 issues.Add("Projeto: TeamAIController ausente para validação tática.");
