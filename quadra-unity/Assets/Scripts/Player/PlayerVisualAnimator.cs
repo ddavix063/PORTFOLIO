@@ -24,7 +24,7 @@ namespace Quadra
         private float phaseOffset;
         private float actionStartedAt = -10f;
         private float actionDuration;
-        private int actionType; // 1 = kick, 2 = tackle, 3 = feint
+        private int actionType; // 1 = kick, 2 = tackle, 3 = feint, 4 = slide tackle
         private float feintSide = 1f;
 
         private void Awake()
@@ -60,6 +60,13 @@ namespace Quadra
             actionType = 2;
             actionStartedAt = Time.time;
             actionDuration = 0.52f;
+        }
+
+        public void PlaySlideTackle()
+        {
+            actionType = 4;
+            actionStartedAt = Time.time;
+            actionDuration = 0.62f;
         }
 
         public void PlayFeint(float side)
@@ -128,6 +135,16 @@ namespace Quadra
                     actionBob += pulse * 0.025f;
                     actionLean -= pulse * 5f;
                     actionYaw = pulse * 9f * feintSide;
+                }
+                else if (actionType == 4)
+                {
+                    leftLegAngle -= pulse * 58f;
+                    rightLegAngle += pulse * 42f;
+                    leftArmAngle -= pulse * 52f;
+                    rightArmAngle -= pulse * 52f;
+                    actionBob -= pulse * 0.14f;
+                    actionLean += pulse * 48f;
+                    actionYaw = pulse * 5f;
                 }
             }
             else
