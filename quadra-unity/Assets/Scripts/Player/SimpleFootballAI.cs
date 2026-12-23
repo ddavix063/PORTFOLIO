@@ -27,6 +27,8 @@ namespace Quadra
         [SerializeField, Range(0f, 2.5f)] private float passLeadDistance = 1.2f;
         [SerializeField] private float looseBallLeadTime = 0.18f;
         [SerializeField] private float maxLooseBallLead = 1.8f;
+        [SerializeField, Range(0.05f, 0.3f)] private float carrierInterceptLeadTime = 0.14f;
+        [SerializeField, Range(0.2f, 0.9f)] private float maxCarrierInterceptLead = 0.65f;
         [SerializeField, Min(0.5f)] private float teammateSeparationRadius = 1.35f;
         [SerializeField, Range(0f, 2f)] private float teammateSeparationWeight = 0.85f;
         [SerializeField, Min(1f)] private float sprintStartDistance = 4.5f;
@@ -182,12 +184,21 @@ namespace Quadra
             Vector3 point = ball.transform.position;
             // When the ball is loose, run toward its short-term projected position
             // instead of following its current position and arriving too late.
+            Vector3 horizontalVelocity = ball.Velocity;
+            horizontalVelocity.y = 0f;
             if (ball.Owner == null)
             {
-                Vector3 horizontalVelocity = ball.Velocity;
-                horizontalVelocity.y = 0f;
+                // Loose-ball pursuit uses a short projection; team coordination
+                // supplies the longer friction-aware interception estimate.
                 Vector3 lead = horizontalVelocity * looseBallLeadTime;
                 point += Vector3.ClampMagnitude(lead, maxLooseBallLead);
+            }
+            else if (ball.Owner != motor)
+            {
+                // When defending, aim at the carrier's near-future ball position
+                // rather than trailing the current attachment point.
+                Vector3 carrierLead = horizontalVelocity * carrierInterceptLeadTime;
+                point += Vector3.ClampMagnitude(carrierLead, maxCarrierInterceptLead);
             }
             return point;
         }
