@@ -1,4 +1,7 @@
 using UnityEngine;
+#if ENABLE_INPUT_SYSTEM
+using UnityEngine.InputSystem;
+#endif
 
 namespace Quadra
 {
@@ -27,16 +30,24 @@ namespace Quadra
         private bool containHeld;
         private bool finesseHeld;
         private bool skillWasActive;
+        private bool aButtonHeld;
 
         private void Update()
         {
             if (!teamController) return;
 
-            Vector2 move = ReadStick(horizontalAxis, verticalAxis);
-            teamController.SetGamepadMovement(move);
-
             PlayerActions actions = teamController.ActiveActions;
             bool hasBall = actions && actions.HasPossession;
+#if ENABLE_INPUT_SYSTEM
+            Gamepad currentPad = Gamepad.current;
+            if (currentPad != null)
+            {
+                ProcessInputSystem(currentPad, actions, hasBall);
+                return;
+            }
+#endif
+            Vector2 move = ReadStick(horizontalAxis, verticalAxis);
+            teamController.SetGamepadMovement(move);
             if (Input.GetKeyDown(KeyCode.JoystickButton4))
             {
                 if (hasBall) teamController.TriggerAttackingRun(); // LB: send a teammate on an attacking run
@@ -119,6 +130,92 @@ namespace Quadra
                 gameFlow.TogglePause(); // Start/Options
         }
 
+#if ENABLE_INPUT_SYSTEM
+        private void ProcessInputSystem(Gamepad pad, PlayerActions actions, bool hasBall)
+        {
+            teamController.SetGamepadMovement(pad.leftStick.ReadValue());
+
+            if (pad.leftShoulder.wasPressedThisFrame)
+            {
+                if (hasBall) teamController.TriggerAttackingRun();
+                else teamController.SelectNearestToBall();
+            }
+
+            if (actions)
+            {
+                if (pad.buttonSouth.wasPressedThisFrame)
+                {
+                    if (hasBall) actions.Pass();
+                    else actions.BeginContain();
+                }
+                if (pad.buttonSouth.isPressed && !hasBall) actions.BeginContain();
+                if (!pad.buttonSouth.isPressed && aButtonHeld) actions.EndContain();
+                aButtonHeld = pad.buttonSouth.isPressed && !hasBall;
+
+                if (pad.buttonEast.wasPressedThisFrame)
+                {
+                    if (hasBall) actions.Shoot(pad.rightShoulder.isPressed);
+                    else actions.Tackle();
+                }
+
+                if (pad.buttonWest.wasPressedThisFrame)
+                {
+                    if (hasBall) actions.LobPass();
+                    else actions.SlideTackle();
+                }
+
+                if (pad.buttonNorth.wasPressedThisFrame)
+                {
+                    if (hasBall) actions.ThroughPass();
+                    else teamController.CyclePlayer();
+                }
+
+                if (pad.rightShoulder.wasPressedThisFrame)
+                {
+                    finesseHeld = hasBall;
+                    if (!hasBall) actions.BodyChallenge();
+                }
+                if (!pad.rightShoulder.isPressed)
+                {
+                    finesseHeld = false;
+                    teamController.SetSecondManPress(false);
+                }
+                else if (!hasBall)
+                {
+                    teamController.SetSecondManPress(true);
+                }
+
+                float leftTrigger = pad.leftTrigger.ReadValue();
+                bool nextShield = leftTrigger >= triggerThreshold;
+                if (nextShield && hasBall) actions.BeginShield();
+                else if (nextShield) actions.BeginContain();
+                else
+                {
+                    if (shieldHeld) actions.EndShield();
+                    if (containHeld) actions.EndContain();
+                }
+                shieldHeld = nextShield && hasBall;
+                containHeld = nextShield && !hasBall;
+
+                bool nextSprint = pad.rightTrigger.ReadValue() >= triggerThreshold;
+                if (nextSprint) actions.BeginSprint();
+                else if (sprintHeld) actions.EndSprint();
+                sprintHeld = nextSprint;
+
+                Vector2 skill = pad.rightStick.ReadValue();
+                bool skillActive = skill.magnitude >= skillMoveThreshold;
+                if (hasBall && skillActive && !skillWasActive)
+                    actions.Feint(Mathf.Abs(skill.x) > 0.2f ? Mathf.Sign(skill.x) : 0f);
+                skillWasActive = skillActive;
+
+                if (pad.selectButton.wasPressedThisFrame && hasBall) actions.Feint();
+            }
+
+            if (pad.startButton.wasPressedThisFrame && gameFlow)
+                gameFlow.TogglePause();
+        }
+#endif
+
         private Vector2 ReadStick(string xAxis, string yAxis)
         {
             Vector2 value = new Vector2(SafeGetAxis(xAxis), SafeGetAxis(yAxis));
@@ -153,6 +250,7 @@ namespace Quadra
             shieldHeld = false;
             containHeld = false;
             finesseHeld = false;
+            aButtonHeld = false;
             if (teamController) teamController.SetSecondManPress(false);
             skillWasActive = false;
         }
