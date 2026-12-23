@@ -75,9 +75,17 @@ namespace Quadra
             if (Input.GetKeyDown(KeyCode.JoystickButton5))
             {
                 finesseHeld = hasBall;
-                if (!hasBall) actions.BodyChallenge();
+                if (!hasBall)
+                {
+                    actions.BodyChallenge();
+                    teamController.SetSecondManPress(true);
+                }
             }
-            if (Input.GetKeyUp(KeyCode.JoystickButton5)) finesseHeld = false;
+            if (Input.GetKeyUp(KeyCode.JoystickButton5))
+            {
+                finesseHeld = false;
+                teamController.SetSecondManPress(false);
+            }
 
             // LT protects possession; while defending it activates a compact jockey stance.
             bool nextShield = ReadTrigger(leftTriggerAxis) >= triggerThreshold;
@@ -143,6 +151,7 @@ namespace Quadra
             shieldHeld = false;
             containHeld = false;
             finesseHeld = false;
+            if (teamController) teamController.SetSecondManPress(false);
             skillWasActive = false;
         }
     }
