@@ -174,6 +174,13 @@ namespace Quadra.EditorTools
                 if (actionsSource.Contains("TrySteal(motor, opponentShielding ?"))
                     issues.Add("Arena: disputa corporal aplica penalidade de proteção duplicada.");
             }
+            string visualAnimatorSourcePath = "Assets/Scripts/Player/PlayerVisualAnimator.cs";
+            if (System.IO.File.Exists(visualAnimatorSourcePath))
+            {
+                string visualSource = System.IO.File.ReadAllText(visualAnimatorSourcePath);
+                if (!visualSource.Contains("PlaySlideTackle()") || !visualSource.Contains("actionType == 4"))
+                    issues.Add("Arena: animação procedural de carrinho ausente.");
+            }
             Require(gamepad, "Arena: GamepadInputController ausente; suporte a controle físico não está conectado.", issues);
             if (gamepad)
             {
