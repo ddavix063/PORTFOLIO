@@ -24,7 +24,14 @@ namespace Quadra
         [SerializeField, Range(0f, 2f)] private float looseBallSupportSpread = 1.15f;
 
         private float nextDecisionTime;
+        private bool secondManPressRequested;
         private static readonly float[] SupportLanes = { -1f, 0f, 1f };
+
+        public void SetSecondManPress(bool active)
+        {
+            secondManPressRequested = active;
+            nextDecisionTime = 0f;
+        }
 
         private void Update()
         {
@@ -139,6 +146,7 @@ namespace Quadra
             }
 
             Vector3 looseBallInterceptPoint = ball.PhysicsPosition;
+            int secondChaserIndex = -1;
             if (!teamHasPossession)
             {
                 for (int i = 0; i < players.Length; i++)
@@ -169,6 +177,23 @@ namespace Quadra
                 }
             }
 
+            if (secondManPressRequested && !teamHasPossession && chaserIndex >= 0)
+            {
+                float secondNearestDistance = float.MaxValue;
+                for (int i = 0; i < players.Length; i++)
+                {
+                    if (i == chaserIndex || !players[i]) continue;
+                    SimpleFootballAI candidateAI = players[i].GetComponent<SimpleFootballAI>();
+                    if (!candidateAI || !candidateAI.isActiveAndEnabled) continue;
+                    float distance = Vector3.Distance(players[i].transform.position, ball.PhysicsPosition);
+                    if (distance < secondNearestDistance)
+                    {
+                        secondNearestDistance = distance;
+                        secondChaserIndex = i;
+                    }
+                }
+            }
+
             Vector3 attackDirection = attackPositiveZ ? Vector3.forward : Vector3.back;
             Vector3 carrierPosition = teamHasPossession && ball.Owner
                 ? ball.Owner.transform.position
@@ -182,7 +207,7 @@ namespace Quadra
                 SimpleFootballAI ai = player.GetComponent<SimpleFootballAI>();
                 if (!ai || !ai.isActiveAndEnabled) continue;
 
-                bool isChaser = i == chaserIndex;
+                bool isChaser = i == chaserIndex || i == secondChaserIndex;
                 float lane = (i - (players.Length - 1) * 0.5f) * supportWidth;
                 Vector3 supportDirection = teamHasPossession ? attackDirection : -attackDirection;
                 Vector3 supportPoint;
