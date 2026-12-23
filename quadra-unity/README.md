@@ -37,7 +37,7 @@ O repositório já contém:
 - validador estrutural que detecta áreas de toque sobrepostas ou fora dos limites seguros;
 - sistema de fôlego: sprint aumenta a velocidade enquanto há movimento, consome energia gradualmente, recupera automaticamente quando não está em sprint e bloqueia temporariamente a corrida ao esgotar; barra de energia no HUD;
 - botão de finta com corte lateral curto, alternância de lado, animação procedural e breve hesitação da IA defensora próxima; a finta exige posse da bola e tem tempo de recarga;
-- menu inicial, configurações básicas e fluxo entre cenas;
+- menu inicial, configurações de áudio com volume geral ajustável em tempo real e fluxo entre cenas;
 - ferramenta do Editor que gera uma arena 3 contra 3 com goleiros (quatro atletas por lado), além das cenas de menu/partida;
 - validador estrutural das cenas geradas, incluindo a presença dos botões essenciais de passe, chute, desarme, proteção, corrida, finta e disputa física e a escalação de três jogadores de linha;
 - liberação explícita de proteção e sprint na IA quando um defensor reage a uma finta, evitando manter estados de ação ativos após a interrupção do movimento.
