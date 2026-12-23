@@ -80,6 +80,21 @@ namespace Quadra
             return true;
         }
 
+        public bool TrySteal(PlayerMotor challenger, float distance = 1.5f)
+        {
+            if (!challenger) return false;
+            if (!owner) return TryClaim(challenger, distance);
+            if (owner == challenger) return false;
+            if (Vector3.Distance(challenger.transform.position, transform.position) > distance)
+                return false;
+
+            owner = challenger;
+            body.velocity = Vector3.zero;
+            body.angularVelocity = Vector3.zero;
+            lastTouchTime = Time.time;
+            return true;
+        }
+
         public void Release(PlayerMotor player)
         {
             if (owner == player) owner = null;
