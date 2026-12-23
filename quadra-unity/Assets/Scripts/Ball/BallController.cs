@@ -19,6 +19,12 @@ namespace Quadra
         [SerializeField, Range(0f, 1f)] private float firstTouchVelocityRetention = 0.18f;
         [SerializeField, Range(0f, 1f)] private float firstTouchSpinRetention = 0.35f;
 
+        [Header("Goalkeeper Rebound")]
+        [SerializeField, Range(0.2f, 1f)] private float keeperReboundRetention = 0.58f;
+        [SerializeField, Range(0f, 4f)] private float keeperReboundForwardBoost = 1.8f;
+        [SerializeField, Range(0f, 3f)] private float keeperReboundLateralBoost = 1.1f;
+        [SerializeField, Range(2f, 14f)] private float keeperReboundMaxSpeed = 10.5f;
+
         [Header("Kick")]
         [SerializeField] private float maxShotForce = 13f;
         [SerializeField] private float passForce = 7f;
@@ -112,6 +118,34 @@ namespace Quadra
             body.velocity = Vector3.zero;
             body.angularVelocity = Vector3.zero;
             body.AddForce(launchDirection * force, ForceMode.VelocityChange);
+        }
+
+        public bool DeflectFromGoalkeeper(Vector3 reboundNormal, float lateralDirection)
+        {
+            if (!body || owner) return false;
+
+            Vector3 normal = Vector3.ProjectOnPlane(reboundNormal, Vector3.up);
+            if (normal.sqrMagnitude < 0.01f) return false;
+            normal.Normalize();
+
+            Vector3 incoming = body.velocity;
+            if (Vector3.Dot(incoming, normal) >= -0.1f) return false;
+
+            // A save releases the ball into open play; it never grants possession
+            // to the goalkeeper or leaves the previous shooter as its owner.
+            Vector3 rebound = Vector3.Reflect(incoming, normal) * keeperReboundRetention;
+            rebound += normal * keeperReboundForwardBoost;
+            rebound += Vector3.right * Mathf.Clamp(lateralDirection, -1f, 1f)
+                * keeperReboundLateralBoost;
+            rebound.y = Mathf.Max(0.65f, Mathf.Abs(incoming.y) * 0.35f);
+            body.velocity = Vector3.ClampMagnitude(rebound, keeperReboundMaxSpeed);
+            body.angularVelocity *= 0.45f;
+
+            owner = null;
+            lastKicker = null;
+            kickerClaimBlockedUntil = 0f;
+            lastTouchTime = Time.time;
+            return true;
         }
 
         public bool TryClaim(PlayerMotor player, float distance = -1f)
