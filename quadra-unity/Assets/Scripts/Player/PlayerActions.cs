@@ -1,0 +1,44 @@
+using UnityEngine;
+
+namespace Quadra
+{
+    public class PlayerActions : MonoBehaviour
+    {
+        [SerializeField] private PlayerMotor motor;
+        [SerializeField] private BallController ball;
+        [SerializeField] private float controlDistance = 1.45f;
+        [SerializeField] private float shotAimHeight = 0.08f;
+
+        private void Awake()
+        {
+            if (!motor) motor = GetComponent<PlayerMotor>();
+        }
+
+        private void Update()
+        {
+            if (!ball || !motor) return;
+            if (Vector3.Distance(transform.position, ball.transform.position) <= controlDistance)
+                ball.TryClaim(motor, controlDistance);
+        }
+
+        public void Pass()
+        {
+            if (!CanPlayBall()) return;
+            Vector3 direction = motor.HasMoveInput ? motor.MoveDirection : transform.forward;
+            ball.Kick(motor, direction, false);
+        }
+
+        public void Shoot()
+        {
+            if (!CanPlayBall()) return;
+            Vector3 direction = motor.HasMoveInput ? motor.MoveDirection : transform.forward;
+            direction.y += shotAimHeight;
+            ball.Kick(motor, direction, true);
+        }
+
+        private bool CanPlayBall()
+        {
+            return ball && motor && Vector3.Distance(transform.position, ball.transform.position) <= controlDistance + 0.35f;
+        }
+    }
+}
