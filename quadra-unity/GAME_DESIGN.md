@@ -32,7 +32,7 @@ Inicial → Jogar → Selecionar equipe → Formação → Arena → Partida →
 - Proteção de bola com botão pressionado: reduz a velocidade do portador, limita os toques de condução e ajuda a manter o corpo entre o adversário e a bola.
 - Goleiros que acompanham a largura da bola na linha de gol e antecipam a trajetória lateral de finalizações.
 - Adversários de linha que pressionam e tentam recuperar a bola; quando a bola está solta, a IA antecipa uma posição provável de interceptação; defensores sem a função de pressionar acompanham adversários distintos e protegem o lado do próprio gol.
-- Companheiros que abrem linha de passe.
+- Companheiros que abrem linha de passe, escolhendo entre corredores laterais e centrais conforme a pressão dos defensores e o posicionamento dos próprios colegas.
 - Finalização inicial da IA direcionada ao gol adversário quando o atleta está em alcance de chute.
 - Passe da IA direcionado a um companheiro elegível em posição avançada, avaliando defensores na linha do passe e a pressão sobre o receptor; avanço do portador em direção ao gol.
 - Detecção de gol e reinício após gol.
