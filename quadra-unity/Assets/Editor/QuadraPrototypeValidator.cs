@@ -188,8 +188,18 @@ namespace Quadra.EditorTools
                     if (!gamepadSource.Contains("actions.ThroughPass()")
                         || !gamepadSource.Contains("actions.LobPass()")
                         || !gamepadSource.Contains("actions.Shoot(finesseHeld)")
-                        || !gamepadSource.Contains("actions.SlideTackle()"))
+                        || !gamepadSource.Contains("actions.SlideTackle()")
+                        || !gamepadSource.Contains("SetSecondManPress(true)"))
                         issues.Add("Arena: comandos contextuais de ataque/defesa do gamepad estão incompletos.");
+                }
+                string motorSourcePath = "Assets/Scripts/Player/PlayerMotor.cs";
+                if (System.IO.File.Exists(motorSourcePath))
+                {
+                    string motorSource = System.IO.File.ReadAllText(motorSourcePath);
+                    if (!motorSource.Contains("BeginSlideLunge")
+                        || !motorSource.Contains("SetContainMode")
+                        || !motorSource.Contains("!containMode && !sprintLocked"))
+                        issues.Add("Arena: locomoção de carrinho/contenção ou bloqueio de sprint simultâneo ausente.");
                 }
                 string ballSourcePath = "Assets/Scripts/Ball/BallController.cs";
                 if (System.IO.File.Exists(ballSourcePath))
