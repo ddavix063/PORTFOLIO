@@ -47,6 +47,7 @@ namespace Quadra
         public float LastFeintAt => lastFeintAt;
         public float LastTouchTime => lastTouchTime;
         public Vector3 Velocity => body ? body.velocity : Vector3.zero;
+        public Vector3 PhysicsPosition => body ? body.position : transform.position;
         public bool IsOwned => owner != null;
 
         private void Awake()
