@@ -99,6 +99,25 @@ namespace Quadra.EditorTools
                     issues.Add("Arena: campo de visão da câmera fora da faixa recomendada para o protótipo.");
             }
             Require(canvas, "Arena: Canvas ausente.", issues);
+            if (canvas)
+            {
+                if (canvas.renderMode != RenderMode.ScreenSpaceOverlay)
+                    issues.Add("Arena: Canvas do HUD deve usar Screen Space - Overlay no protótipo.");
+                CanvasScaler canvasScaler = canvas.GetComponent<CanvasScaler>();
+                if (!canvasScaler)
+                    issues.Add("Arena: Canvas sem CanvasScaler para adaptação de resolução.");
+                else
+                {
+                    if (canvasScaler.uiScaleMode != CanvasScaler.ScaleMode.ScaleWithScreenSize)
+                        issues.Add("Arena: CanvasScaler deve usar Scale With Screen Size.");
+                    if (canvasScaler.referenceResolution.x < 640f || canvasScaler.referenceResolution.y < 360f)
+                        issues.Add("Arena: resolução de referência do CanvasScaler muito baixa.");
+                    if (canvasScaler.matchWidthOrHeight < 0f || canvasScaler.matchWidthOrHeight > 1f)
+                        issues.Add("Arena: Match do CanvasScaler precisa ficar entre 0 e 1.");
+                }
+                if (!canvas.GetComponent<GraphicRaycaster>())
+                    issues.Add("Arena: Canvas sem GraphicRaycaster; controles por toque podem não receber eventos.");
+            }
             Require(eventSystem, "Arena: EventSystem ausente.", issues);
 
             if (players.Length != 6) issues.Add("Arena: esperados exatamente 6 PlayerMotor (3 por equipe); encontrados " + players.Length + ".");
