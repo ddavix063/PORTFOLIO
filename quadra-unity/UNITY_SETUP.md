@@ -179,19 +179,21 @@ Não publique nem distribua uma build antes de cumprir a lista de testes.
 
 A arena gerada inclui `GamepadInputController` junto ao `PlayerTeamController`. Os controles de toque permanecem ativos e não dependem da presença de um gamepad. O analógico físico é usado quando o joystick virtual está em repouso; quando o jogador toca o joystick virtual, o toque tem prioridade. Assim, os dois métodos podem coexistir.
 
-Mapeamento padrão de gamepad (layout Xbox; equivalentes PlayStation entre parênteses):
+Mapeamento de gamepad inspirado no padrão de futebol/EA SPORTS FC (layout Xbox; equivalentes PlayStation entre parênteses):
 - Analógico esquerdo: movimentação.
-- A (Cross): passe.
+- A (Cross): passe curto.
 - B (Circle): desarme.
 - X (Square): chute.
-- Y (Triangle): trocar atleta.
-- LB (L1), pressionado: proteger a bola.
+- Y (Triangle): troca rápida de atleta.
+- LB (L1): selecionar o atleta mais próximo da bola.
+- LT (L2): proteger a bola enquanto pressionado.
+- RT (R2): correr enquanto pressionado; consome stamina.
 - RB (R1): disputa corporal.
-- Back/Select: finta.
+- Analógico direito: gesto/flick para finta; a direção horizontal escolhe o lado do corte.
+- Back/Select: finta alternativa.
 - Start/Options: pausar.
-- Clique do analógico esquerdo (L3), pressionado: correr.
 
-O script usa o Input Manager legado do Unity e os eixos `Horizontal` e `Vertical`. Verifique o mapeamento real no dispositivo e no controle usado: nomes/índices de botões podem variar entre fabricantes e plataformas. O código foi integrado e validado estaticamente, mas a leitura de um controle Bluetooth em iOS ainda precisa de teste em dispositivo físico. Não considere o suporte a todos os modelos de controle certificado antes desse teste.
+Os nomes dos eixos dos dois analógicos e dos gatilhos ficam configuráveis no componente `GamepadInputController`. Os valores iniciais usam `Horizontal`, `Vertical`, `Joy1 Axis 3/4` e `Joy1 Axis 8/9`, mas o mapeamento varia entre controles, drivers, Windows, macOS e iOS. O gatilho pode ser reportado em escala 0–1 ou -1–1; o script normaliza os dois formatos mais comuns. Isso aproxima o layout da memória muscular do FIFA/EA SPORTS FC, mas não é uma cópia integral dos comandos oficiais nem garante compatibilidade universal. O Input Manager legado ainda exige teste no aparelho e no modelo de controle reais; a interface por toque continua independente.
 
 
 ## Animação procedural dos atletas
