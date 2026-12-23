@@ -66,9 +66,8 @@ namespace Quadra
             EndSprint();
             if (!CanPlayBall()) return;
             Vector3 direction = motor.HasMoveInput ? motor.MoveDirection : transform.forward;
-            ball.Kick(motor, direction, false, shootingMultiplier);
-            PlayerVisualAnimator visualAnimator = GetComponent<PlayerVisualAnimator>();
-            if (visualAnimator) visualAnimator.PlayKick();
+            if (ball.Kick(motor, direction, false, shootingMultiplier))
+                PlayPassAnimation(0.35f, false);
         }
 
         public void PassAt(Vector3 target)
@@ -79,9 +78,8 @@ namespace Quadra
             if (!CanPlayBall()) return;
             Vector3 direction = target - transform.position;
             direction.y = 0f;
-            ball.Kick(motor, direction, false, shootingMultiplier);
-            PlayerVisualAnimator visualAnimator = GetComponent<PlayerVisualAnimator>();
-            if (visualAnimator) visualAnimator.PlayKick();
+            if (ball.Kick(motor, direction, false, shootingMultiplier))
+                PlayPassAnimation(0.35f, false);
         }
 
         public void Shoot(bool finesse = false)
@@ -113,8 +111,8 @@ namespace Quadra
             if (!CanPlayBall()) return;
             Vector3 direction = motor.HasMoveInput ? motor.MoveDirection : transform.forward;
             direction.y = 0.015f;
-            ball.Kick(motor, direction, false, 1.12f);
-            PlayPassAnimation();
+            if (ball.Kick(motor, direction, false, 1.12f))
+                PlayPassAnimation(0.68f, false);
         }
 
         public void LobPass()
@@ -124,14 +122,14 @@ namespace Quadra
             EndSprint();
             if (!CanPlayBall()) return;
             Vector3 direction = motor.HasMoveInput ? motor.MoveDirection : transform.forward;
-            ball.Kick(motor, direction, false, 1f, true);
-            PlayPassAnimation();
+            if (ball.Kick(motor, direction, false, 1f, true))
+                PlayPassAnimation(0.72f, true);
         }
 
-        private void PlayPassAnimation()
+        private void PlayPassAnimation(float strength, bool lofted)
         {
             PlayerVisualAnimator visualAnimator = GetComponent<PlayerVisualAnimator>();
-            if (visualAnimator) visualAnimator.PlayPass();
+            if (visualAnimator) visualAnimator.PlayPass(strength, lofted);
         }
 
         public void ShootAt(Vector3 target)
