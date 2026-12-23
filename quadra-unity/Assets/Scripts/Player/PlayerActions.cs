@@ -141,14 +141,20 @@ namespace Quadra
 
         public bool Feint()
         {
+            return Feint(nextFeintSide);
+        }
+
+        public bool Feint(float side)
+        {
             if (!ball || !motor || ball.Owner != motor || Time.time < nextFeintTime || IsShielding) return false;
             EndSprint();
-            if (!motor.PerformFeint(motor.MoveDirection, nextFeintSide)) return false;
+            float chosenSide = Mathf.Abs(side) < 0.1f ? nextFeintSide : Mathf.Sign(side);
+            if (!motor.PerformFeint(motor.MoveDirection, chosenSide)) return false;
             nextFeintTime = Time.time + feintCooldown;
-            nextFeintSide *= -1f;
+            nextFeintSide = -chosenSide;
             ball.RegisterFeint(motor);
             PlayerVisualAnimator visualAnimator = GetComponent<PlayerVisualAnimator>();
-            if (visualAnimator) visualAnimator.PlayFeint(-nextFeintSide);
+            if (visualAnimator) visualAnimator.PlayFeint(chosenSide);
             return true;
         }
 
