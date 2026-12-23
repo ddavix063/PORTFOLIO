@@ -360,3 +360,14 @@ A resistência da proteção de bola agora considera o ângulo de aproximação 
 O deslocamento por contato e o stagger usam uma resistência angular compartilhada: a postura de proteção reduz mais o impacto recebido pela frente e menos o impacto lateral/traseiro. O CharacterController continua resolvendo colisões com a geometria da arena.
 
 Na finalização após sprint, o estado de corrida é encerrado para a animação e para o consumo de stamina, mas o movimento conserva um pequeno impulso por uma janela curta. Isso suaviza a passagem entre condução acelerada e chute, sem manter o sprint ativo durante o gesto.
+
+
+## Lote de refinamento — condução, recepção e disputas (5 etapas)
+
+1. **Condução em velocidade:** o espaçamento da bola considera a velocidade real do atleta. Em curvas fechadas, o alvo se aproxima para reduzir a exposição; a velocidade de acompanhamento muda de forma adaptativa e é limitada por aceleração física.
+2. **Recepção de passes fortes:** o limite de velocidade controlável varia com o atributo de controle. A absorção do primeiro toque também considera a velocidade recebida, o alinhamento corporal e a técnica.
+3. **Bolas divididas:** a previsão de interceptação da equipe considera desaceleração horizontal aproximada, evitando projetar a bola como se mantivesse velocidade constante indefinidamente.
+4. **Passes após sprint:** passe curto, passe em profundidade e passe alto encerram o sprint, mas conservam uma pequena transição de movimento, igual à finalização.
+5. **Pressão defensiva:** o defensor que persegue um portador considera uma projeção curta da posição da bola baseada em sua velocidade atual, tentando interceptar a trajetória em vez de perseguir apenas o ponto presente.
+
+Esses comportamentos são heurísticas de gameplay e física simplificada. Precisam ser calibrados em Play Mode, especialmente em passes fortes, curvas rápidas, disputas simultâneas e colisões entre atletas.
