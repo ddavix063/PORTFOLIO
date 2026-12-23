@@ -21,9 +21,10 @@ namespace Quadra
 
             if (actionType == ActionType.Pass) playerActions.Pass();
             else if (actionType == ActionType.Shoot)
+            {
                 shotChargeStarted = playerActions.BeginShotCharge(false);
-            if (actionType == ActionType.Shoot && shotChargeStarted)
-                shotChargeStartedAt = Time.time;
+                if (shotChargeStarted) shotChargeStartedAt = Time.time;
+            }
             else if (actionType == ActionType.Tackle) playerActions.Tackle();
             else if (actionType == ActionType.Shield) playerActions.BeginShield();
             else if (actionType == ActionType.Sprint) playerActions.BeginSprint();
