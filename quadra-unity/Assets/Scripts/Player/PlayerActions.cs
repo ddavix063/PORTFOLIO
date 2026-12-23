@@ -46,6 +46,7 @@ namespace Quadra
         {
             if (!CanPlayBall()) return;
             Vector3 direction = target - transform.position;
+            direction.y = Mathf.Clamp(direction.y, 0f, 0.25f);
             ShootInDirection(direction);
         }
 
