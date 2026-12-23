@@ -317,14 +317,29 @@ namespace Quadra.EditorTools
             GameObject shootObject = CreateButton(canvas.transform, "ShootButton", "CHUTE", new Vector2(0.92f, 0.32f), new Vector2(0.14f, 0.14f));
             GameObject tackleObject = CreateButton(canvas.transform, "TackleButton", "DESARME", new Vector2(0.72f, 0.2f), new Vector2(0.13f, 0.12f));
             GameObject shieldObject = CreateButton(canvas.transform, "ShieldButton", "PROTEGER", new Vector2(0.82f, 0.38f), new Vector2(0.14f, 0.12f));
+            GameObject sprintObject = CreateButton(canvas.transform, "SprintButton", "CORRER", new Vector2(0.67f, 0.52f), new Vector2(0.14f, 0.12f));
             TouchActionButton pass = passObject.AddComponent<TouchActionButton>();
             TouchActionButton shoot = shootObject.AddComponent<TouchActionButton>();
             TouchActionButton tackle = tackleObject.AddComponent<TouchActionButton>();
             TouchActionButton shield = shieldObject.AddComponent<TouchActionButton>();
+            TouchActionButton sprint = sprintObject.AddComponent<TouchActionButton>();
             SetEnum(pass, "actionType", 0);
             SetEnum(shoot, "actionType", 1);
             SetEnum(tackle, "actionType", 2);
             SetEnum(shield, "actionType", 3);
+            SetEnum(sprint, "actionType", 4);
+
+            GameObject staminaBackground = CreatePanel(canvas.transform, "StaminaBackground",
+                new Vector2(0.5f, 0.84f), new Vector2(0.22f, 0.025f));
+            Image staminaFill = CreatePanel(staminaBackground.transform, "StaminaFill",
+                new Vector2(0.5f, 0.5f), new Vector2(1f, 1f)).GetComponent<Image>();
+            staminaFill.type = Image.Type.Filled;
+            staminaFill.fillMethod = Image.FillMethod.Horizontal;
+            staminaFill.fillOrigin = (int)Image.OriginHorizontal.Left;
+            staminaFill.fillAmount = 1f;
+            staminaFill.color = new Color(0.95f, 0.82f, 0.28f, 1f);
+            CreateText(canvas.transform, "StaminaLabel", "ENERGIA", new Vector2(0.5f, 0.875f),
+                new Vector2(0.12f, 0.025f), 16f);
 
             GameObject switchObject = CreateButton(canvas.transform, "SwitchPlayerButton", "TROCAR", new Vector2(0.7f, 0.38f), new Vector2(0.12f, 0.09f));
             PlayerSwitchButton switcher = switchObject.AddComponent<PlayerSwitchButton>();
@@ -338,6 +353,8 @@ namespace Quadra.EditorTools
             SetObject(teamController, "shootButton", shoot);
             SetObject(teamController, "tackleButton", tackle);
             SetObject(teamController, "shieldButton", shield);
+            SetObject(teamController, "sprintButton", sprint);
+            SetObject(teamController, "staminaFill", staminaFill);
             SetObject(teamController, "followCamera", follow);
             SetObject(teamController, "ball", ball);
             SetObject(switcher, "teamController", teamController);
