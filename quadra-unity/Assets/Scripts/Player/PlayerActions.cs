@@ -93,7 +93,7 @@ namespace Quadra
             Vector3 direction = motor.HasMoveInput ? motor.MoveDirection : transform.forward;
             direction.y = 0.015f;
             ball.Kick(motor, direction, false, 1.12f);
-            PlayKickAnimation();
+            PlayPassAnimation();
         }
 
         public void LobPass()
@@ -104,13 +104,13 @@ namespace Quadra
             if (!CanPlayBall()) return;
             Vector3 direction = motor.HasMoveInput ? motor.MoveDirection : transform.forward;
             ball.Kick(motor, direction, false, 1f, true);
-            PlayKickAnimation();
+            PlayPassAnimation();
         }
 
-        private void PlayKickAnimation()
+        private void PlayPassAnimation()
         {
             PlayerVisualAnimator visualAnimator = GetComponent<PlayerVisualAnimator>();
-            if (visualAnimator) visualAnimator.PlayKick();
+            if (visualAnimator) visualAnimator.PlayPass();
         }
 
         public void ShootAt(Vector3 target)
@@ -129,7 +129,8 @@ namespace Quadra
             direction.y += shotAimHeight;
             float curveSign = Vector3.Dot(Vector3.Cross(Vector3.up, direction.normalized), motor.transform.right) >= 0f ? 1f : -1f;
             ball.Kick(motor, direction, true, shootingMultiplier * chargeMultiplier, false, finesse, curveSign);
-            PlayKickAnimation();
+            PlayerVisualAnimator visualAnimator = GetComponent<PlayerVisualAnimator>();
+            if (visualAnimator) visualAnimator.PlayShot(finesse);
         }
 
         public void SetTeamSkills(int controlRating, int shootingRating)
