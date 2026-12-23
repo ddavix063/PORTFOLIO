@@ -223,6 +223,8 @@ namespace Quadra.EditorTools
             PlayerMotor[] awayPlayers = CreateTeam(awayRoot, "Away", awayMaterial, ball, false);
             AssignAITeammates(homePlayers);
             AssignAITeammates(awayPlayers);
+            AssignAIOpponents(homePlayers, awayPlayers);
+            AssignAIOpponents(awayPlayers, homePlayers);
 
             TeamStatsController homeStats = homeRoot.gameObject.AddComponent<TeamStatsController>();
             SetEnum(homeStats, "side", (int)TeamSide.Home);
@@ -363,6 +365,17 @@ namespace Quadra.EditorTools
                 if (!player) continue;
                 SimpleFootballAI ai = player.GetComponent<SimpleFootballAI>();
                 if (ai) SetArray(ai, "teammates", players);
+            }
+        }
+
+        private static void AssignAIOpponents(PlayerMotor[] players, PlayerMotor[] opponents)
+        {
+            if (players == null) return;
+            foreach (PlayerMotor player in players)
+            {
+                if (!player) continue;
+                SimpleFootballAI ai = player.GetComponent<SimpleFootballAI>();
+                if (ai) SetArray(ai, "opponents", opponents);
             }
         }
 
