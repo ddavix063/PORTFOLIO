@@ -136,6 +136,12 @@ namespace Quadra.EditorTools
                     CheckArray(playerAISo, "opponents", "Arena: IA sem lista de adversários para avaliar linhas de passe: " + player.name + ".", issues);
                     SerializedProperty separationRadius = playerAISo.FindProperty("teammateSeparationRadius");
                     SerializedProperty separationWeight = playerAISo.FindProperty("teammateSeparationWeight");
+                    SerializedProperty sprintStart = playerAISo.FindProperty("sprintStartDistance");
+                    SerializedProperty sprintStop = playerAISo.FindProperty("sprintStopDistance");
+                    if (sprintStart == null || sprintStart.floatValue <= 0f)
+                        issues.Add("Arena: distância de início do sprint da IA inválida: " + player.name + ".");
+                    if (sprintStop == null || sprintStop.floatValue <= 0f || (sprintStart != null && sprintStop.floatValue >= sprintStart.floatValue))
+                        issues.Add("Arena: distância de fim do sprint da IA inválida: " + player.name + ".");
                     if (separationRadius == null || separationRadius.floatValue <= 0f)
                         issues.Add("Arena: raio de separação entre companheiros inválido: " + player.name + ".");
                     if (separationWeight == null || separationWeight.floatValue < 0f)
