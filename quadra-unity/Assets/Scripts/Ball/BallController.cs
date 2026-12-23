@@ -197,12 +197,20 @@ namespace Quadra
 
             bool receivingMovingBall = body.velocity.sqrMagnitude > 0.25f;
             float receiveAlignment = 0f;
+            float receiveSide = 1f;
             PlayerActions receiverActions = player.GetComponent<PlayerActions>();
             float controlQuality = receiverActions ? receiverActions.ControlQuality : 1f;
+            Vector3 incomingDirection = receivingMovingBall
+                ? Vector3.ProjectOnPlane(body.velocity, Vector3.up).normalized : Vector3.zero;
+            if (receivingMovingBall && incomingDirection.sqrMagnitude > 0.01f)
+            {
+                // A stationary receiver turns toward the pass source before the first touch.
+                if (!player.HasMoveInput) player.FaceDirection(-incomingDirection, 0.3f);
+                receiveSide = Vector3.Dot(incomingDirection, player.transform.right) >= 0f ? 1f : -1f;
+            }
             owner = player;
             if (receivingMovingBall)
             {
-                Vector3 incomingDirection = Vector3.ProjectOnPlane(body.velocity, Vector3.up).normalized;
                 Vector3 intendedDirection = player.HasMoveInput
                     ? player.MoveDirection.normalized : player.transform.forward;
                 receiveAlignment = incomingDirection.sqrMagnitude > 0.01f
@@ -221,7 +229,7 @@ namespace Quadra
             }
             lastTouchTime = Time.time;
             PlayerVisualAnimator receiverAnimator = player.GetComponent<PlayerVisualAnimator>();
-            if (receiverAnimator) receiverAnimator.PlayReceive(receiveAlignment);
+            if (receiverAnimator) receiverAnimator.PlayReceive(receiveAlignment, receiveSide);
             return true;
         }
 
