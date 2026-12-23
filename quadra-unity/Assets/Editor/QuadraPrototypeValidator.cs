@@ -1,0 +1,131 @@
+#if UNITY_EDITOR
+using System.Collections.Generic;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.SceneManagement;
+using UnityEngine.UI;
+
+namespace Quadra.EditorTools
+{
+    /// <summary>Checks the generated scenes for required objects and Inspector references.</summary>
+    public static class QuadraPrototypeValidator
+    {
+        [MenuItem("Tools/QUADRA/Validate Prototype")]
+        public static void Validate()
+        {
+            var issues = new List<string>();
+            var previousSetup = EditorSceneManager.GetSceneManagerSetup();
+
+            ValidateArena(issues);
+            ValidateMenu(issues);
+
+            EditorSceneManager.RestoreSceneManagerSetup(previousSetup);
+
+            string report = issues.Count == 0
+                ? "Nenhum problema estrutural básico encontrado. Isso NÃO substitui testar a partida no Play Mode e em um iPhone."
+                : "Problemas encontrados (" + issues.Count + "):\n\n- " + string.Join("\n- ", issues.ToArray());
+
+            Debug.Log("QUADRA validation:\n" + report);
+            EditorUtility.DisplayDialog("QUADRA — validação estrutural", report, "OK");
+        }
+
+        private static void ValidateArena(List<string> issues)
+        {
+            const string path = "Assets/Scenes/Arena_01.unity";
+            if (!System.IO.File.Exists(path))
+            {
+                issues.Add("Cena ausente: " + path);
+                return;
+            }
+
+            EditorSceneManager.OpenScene(path, OpenSceneMode.Single);
+
+            MatchManager match = Object.FindObjectOfType<MatchManager>();
+            BallController ball = Object.FindObjectOfType<BallController>();
+            PlayerTeamController team = Object.FindObjectOfType<PlayerTeamController>();
+            FollowCamera follow = Object.FindObjectOfType<FollowCamera>();
+            GoalTrigger[] goals = Object.FindObjectsOfType<GoalTrigger>();
+            PlayerMotor[] players = Object.FindObjectsOfType<PlayerMotor>();
+            Canvas canvas = Object.FindObjectOfType<Canvas>();
+            EventSystem eventSystem = Object.FindObjectOfType<EventSystem>();
+
+            Require(match, "Arena: MatchManager ausente.", issues);
+            Require(ball, "Arena: BallController ausente.", issues);
+            Require(team, "Arena: PlayerTeamController ausente.", issues);
+            Require(follow, "Arena: FollowCamera ausente.", issues);
+            Require(canvas, "Arena: Canvas ausente.", issues);
+            Require(eventSystem, "Arena: EventSystem ausente.", issues);
+
+            if (players.Length < 6) issues.Add("Arena: esperados 6 PlayerMotor; encontrados " + players.Length + ".");
+            if (goals.Length < 2) issues.Add("Arena: esperados 2 GoalTrigger; encontrados " + goals.Length + ".");
+
+            if (ball && !ball.GetComponent<Rigidbody>())
+                issues.Add("Arena: a bola precisa de Rigidbody.");
+
+            if (match)
+            {
+                SerializedObject so = new SerializedObject(match);
+                CheckReference(so, "ball", "Arena: MatchManager sem referência à bola.", issues);
+                CheckArray(so, "homeSpawnPoints", "Arena: pontos de reposição da equipe da casa vazios.", issues);
+                CheckArray(so, "awaySpawnPoints", "Arena: pontos de reposição da equipe visitante vazios.", issues);
+                CheckReference(so, "homeScoreText", "Arena: texto do placar da casa não atribuído.", issues);
+                CheckReference(so, "awayScoreText", "Arena: texto do placar visitante não atribuído.", issues);
+                CheckReference(so, "clockText", "Arena: cronômetro não atribuído.", issues);
+            }
+
+            if (team)
+            {
+                SerializedObject so = new SerializedObject(team);
+                CheckArray(so, "players", "Arena: lista de jogadores controláveis vazia.", issues);
+                CheckReference(so, "movementStick", "Arena: joystick não atribuído ao controlador.", issues);
+                CheckReference(so, "ball", "Arena: bola não atribuída ao controlador.", issues);
+            }
+
+            if (follow)
+                CheckReference(new SerializedObject(follow), "target", "Arena: câmera sem alvo inicial.", issues);
+
+            int missingScripts = 0;
+            foreach (GameObject go in Object.FindObjectsOfType<GameObject>())
+                missingScripts += GameObjectUtility.GetMonoBehavioursWithMissingScriptCount(go);
+            if (missingScripts > 0) issues.Add("Arena: existem " + missingScripts + " componentes com script ausente.");
+        }
+
+        private static void ValidateMenu(List<string> issues)
+        {
+            const string path = "Assets/Scenes/MainMenu.unity";
+            if (!System.IO.File.Exists(path))
+            {
+                issues.Add("Cena ausente: " + path);
+                return;
+            }
+
+            EditorSceneManager.OpenScene(path, OpenSceneMode.Single);
+            GameFlowController flow = Object.FindObjectOfType<GameFlowController>();
+            if (!flow) issues.Add("Menu: GameFlowController ausente.");
+            if (Object.FindObjectsOfType<Button>().Length < 3)
+                issues.Add("Menu: esperados pelo menos 3 botões (jogar, configurações e sair).");
+            if (!Object.FindObjectOfType<EventSystem>())
+                issues.Add("Menu: EventSystem ausente.");
+        }
+
+        private static void Require(Object value, string message, List<string> issues)
+        {
+            if (!value) issues.Add(message);
+        }
+
+        private static void CheckReference(SerializedObject so, string field, string message, List<string> issues)
+        {
+            SerializedProperty property = so.FindProperty(field);
+            if (property == null || property.objectReferenceValue == null) issues.Add(message);
+        }
+
+        private static void CheckArray(SerializedObject so, string field, string message, List<string> issues)
+        {
+            SerializedProperty property = so.FindProperty(field);
+            if (property == null || property.arraySize == 0) issues.Add(message);
+        }
+    }
+}
+#endif
