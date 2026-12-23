@@ -54,7 +54,7 @@ Documentação:
 
 ## Tecnologia
 
-- Unity 2022.3 LTS ou LTS posterior compatível.
+- Unity Editor **2022.3.74f1** (versão fixada em `ProjectSettings/ProjectVersion.txt`).
 - C#.
 - Universal Render Pipeline (URP).
 - TextMeshPro para textos de interface.
