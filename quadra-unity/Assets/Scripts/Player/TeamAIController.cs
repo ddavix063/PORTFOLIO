@@ -33,6 +33,8 @@ namespace Quadra
         [SerializeField, Range(0.05f, 0.25f)] private float passReceptionSampleStep = 0.1f;
         [SerializeField, Range(0.5f, 2.5f)] private float passReceptionLaneRadius = 1.65f;
         [SerializeField, Range(0.1f, 1.5f)] private float passReceptionArrivalWeight = 0.75f;
+        [SerializeField, Range(0.1f, 1.2f)] private float passReceptionDeceleration = 0.48f;
+        [SerializeField, Range(0f, 2f)] private float passReceptionContestWeight = 0.85f;
         [Header("Pressure Support")]
         [SerializeField, Range(1f, 4f)] private float carrierPressureDistance = 2.35f;
         [SerializeField, Range(0.4f, 1.8f)] private float pressureOutletDepth = 1.05f;
@@ -410,7 +412,9 @@ namespace Quadra
                 for (int sample = 1; sample <= samples; sample++)
                 {
                     float ballTime = Mathf.Min(sample * passReceptionSampleStep, passReceptionHorizon);
-                    Vector3 point = origin + horizontalVelocity * ballTime;
+                    float travelFactor = (1f - Mathf.Exp(-passReceptionDeceleration * ballTime))
+                        / Mathf.Max(0.01f, passReceptionDeceleration);
+                    Vector3 point = origin + horizontalVelocity * travelFactor;
                     point.x = Mathf.Clamp(point.x, -courtHalfExtents.x, courtHalfExtents.x);
                     point.z = Mathf.Clamp(point.z, -courtHalfExtents.y, courtHalfExtents.y);
                     point.y = candidate.transform.position.y;
@@ -428,8 +432,23 @@ namespace Quadra
                     float lateralMiss = Vector3.Distance(candidate.transform.position, closestPathPoint);
                     if (lateralMiss > passReceptionLaneRadius + 1.25f) continue;
 
+                    float opponentArrival = float.MaxValue;
+                    if (opponents != null)
+                    {
+                        for (int opponentIndex = 0; opponentIndex < opponents.Length; opponentIndex++)
+                        {
+                            PlayerMotor opponent = opponents[opponentIndex];
+                            if (!opponent) continue;
+                            float opponentTime = Vector3.Distance(
+                                opponent.transform.position, point)
+                                / Mathf.Max(1f, interceptSpeedEstimate);
+                            opponentArrival = Mathf.Min(opponentArrival, opponentTime);
+                        }
+                    }
+                    float contestPenalty = opponentArrival < travelTime
+                        ? (travelTime - opponentArrival) * passReceptionContestWeight : 0f;
                     float score = ballTime + travelTime * passReceptionArrivalWeight
-                        + lateralMiss * 0.35f;
+                        + lateralMiss * 0.35f + contestPenalty;
                     if (score < bestScore)
                     {
                         bestScore = score;
