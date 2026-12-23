@@ -175,6 +175,18 @@ namespace Quadra.EditorTools
                 ValidateMotorArray(aiSo.FindProperty("opponents"), "adversários da IA", issues);
                 SerializedProperty supportWidth = aiSo.FindProperty("supportWidth");
                 SerializedProperty courtExtents = aiSo.FindProperty("courtHalfExtents");
+                SerializedProperty interceptHorizon = aiSo.FindProperty("interceptHorizon");
+                SerializedProperty interceptSampleStep = aiSo.FindProperty("interceptSampleStep");
+                SerializedProperty interceptSpeedEstimate = aiSo.FindProperty("interceptSpeedEstimate");
+                SerializedProperty looseBallSupportSpread = aiSo.FindProperty("looseBallSupportSpread");
+                if (interceptHorizon == null || interceptHorizon.floatValue < 0.1f || interceptHorizon.floatValue > 1.2f)
+                    issues.Add("Arena: horizonte de interceptação da bola livre inválido.");
+                if (interceptSampleStep == null || interceptSampleStep.floatValue < 0.05f || interceptSampleStep.floatValue > 0.3f)
+                    issues.Add("Arena: intervalo de amostragem da interceptação inválido.");
+                if (interceptSpeedEstimate == null || interceptSpeedEstimate.floatValue < 3f || interceptSpeedEstimate.floatValue > 8f)
+                    issues.Add("Arena: velocidade estimada de recuperação inválida.");
+                if (looseBallSupportSpread == null || looseBallSupportSpread.floatValue < 0f || looseBallSupportSpread.floatValue > 2f)
+                    issues.Add("Arena: dispersão de apoio à bola livre inválida.");
                 if (supportWidth == null || supportWidth.floatValue <= 0f)
                     issues.Add("Arena: largura de apoio ofensivo inválida na IA da equipe.");
                 if (courtExtents == null || courtExtents.vector2Value.x <= 0f || courtExtents.vector2Value.y <= 0f)
