@@ -17,9 +17,12 @@ namespace Quadra
         private Vector2 externalInput;
         private Vector3 externalWorldDirection;
         private bool useWorldDirection;
+        private bool shielding;
+        [SerializeField, Range(0.3f, 0.8f)] private float shieldMoveMultiplier = 0.58f;
 
         public Vector3 MoveDirection { get; private set; }
         public bool HasMoveInput => MoveDirection.sqrMagnitude > 0.02f;
+        public bool IsShielding => shielding;
 
         private void Awake()
         {
@@ -50,12 +53,19 @@ namespace Quadra
             if (desired.sqrMagnitude > 0.001f)
             {
                 Quaternion target = Quaternion.LookRotation(desired, Vector3.up);
-                transform.rotation = Quaternion.Slerp(transform.rotation, target, turnSpeed * Time.deltaTime);
+                float effectiveTurnSpeed = shielding ? turnSpeed * 0.72f : turnSpeed;
+                transform.rotation = Quaternion.Slerp(transform.rotation, target, effectiveTurnSpeed * Time.deltaTime);
             }
 
             if (controller.isGrounded && verticalVelocity.y < 0f) verticalVelocity.y = -2f;
             verticalVelocity.y += gravity * Time.deltaTime;
-            controller.Move((desired * moveSpeed * teamPaceMultiplier + verticalVelocity) * Time.deltaTime);
+            float movementMultiplier = shielding ? shieldMoveMultiplier : 1f;
+            controller.Move((desired * moveSpeed * teamPaceMultiplier * movementMultiplier + verticalVelocity) * Time.deltaTime);
+        }
+
+        public void SetShielding(bool value)
+        {
+            shielding = value;
         }
 
         public void SetTeamPace(int paceRating)
@@ -92,6 +102,7 @@ namespace Quadra
             transform.SetPositionAndRotation(position, rotation);
             controller.enabled = true;
             verticalVelocity = Vector3.zero;
+            shielding = false;
             externalInput = Vector2.zero;
             externalWorldDirection = Vector3.zero;
             useWorldDirection = false;
