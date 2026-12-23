@@ -206,10 +206,20 @@ namespace Quadra.EditorTools
             ballObject.transform.position = kickoff.transform.position;
             ballObject.transform.localScale = Vector3.one * 0.42f;
             ballObject.GetComponent<Renderer>().sharedMaterial = ballMaterial;
+            SphereCollider ballCollider = ballObject.GetComponent<SphereCollider>();
+            PhysicMaterial ballPhysics = new PhysicMaterial("QUADRA_Ball_Physics");
+            ballPhysics.dynamicFriction = 0.32f;
+            ballPhysics.staticFriction = 0.38f;
+            ballPhysics.bounciness = 0.16f;
+            ballPhysics.frictionCombine = PhysicMaterialCombine.Average;
+            ballPhysics.bounceCombine = PhysicMaterialCombine.Minimum;
+            ballCollider.material = ballPhysics;
+
             Rigidbody ballBody = ballObject.AddComponent<Rigidbody>();
             ballBody.mass = 0.45f;
             ballBody.drag = 0.18f;
             ballBody.angularDrag = 0.12f;
+            ballBody.maxAngularVelocity = 30f;
             BallController ball = ballObject.AddComponent<BallController>();
             SetObject(ball, "kickoffPoint", kickoff.transform);
 
