@@ -10,6 +10,7 @@ namespace Quadra
         [SerializeField] private PlayerActions playerActions;
 
         private int activePointerId = int.MinValue;
+        private bool shotChargeStarted;
 
         public void OnPointerDown(PointerEventData eventData)
         {
@@ -17,7 +18,8 @@ namespace Quadra
             activePointerId = eventData.pointerId;
 
             if (actionType == ActionType.Pass) playerActions.Pass();
-            else if (actionType == ActionType.Shoot) playerActions.Shoot();
+            else if (actionType == ActionType.Shoot)
+                shotChargeStarted = playerActions.BeginShotCharge(false);
             else if (actionType == ActionType.Tackle) playerActions.Tackle();
             else if (actionType == ActionType.Shield) playerActions.BeginShield();
             else if (actionType == ActionType.Sprint) playerActions.BeginSprint();
@@ -28,7 +30,7 @@ namespace Quadra
         public void OnPointerUp(PointerEventData eventData)
         {
             if (eventData.pointerId != activePointerId) return;
-            ReleaseActivePointer();
+            ReleaseActivePointer(true);
         }
 
         public void OnPointerExit(PointerEventData eventData)
@@ -36,35 +38,45 @@ namespace Quadra
             // Releasing outside the button prevents a held action from sticking
             // if the touch is dragged away or the pointer is cancelled by UI flow.
             if (eventData.pointerId != activePointerId) return;
-            ReleaseActivePointer();
+            ReleaseActivePointer(false);
         }
 
         private void OnDisable()
         {
-            ReleaseActivePointer();
+            ReleaseActivePointer(false);
         }
 
         private void OnApplicationFocus(bool hasFocus)
         {
-            if (!hasFocus) ReleaseActivePointer();
+            if (!hasFocus) ReleaseActivePointer(false);
         }
 
         private void OnApplicationPause(bool paused)
         {
-            if (paused) ReleaseActivePointer();
+            if (paused) ReleaseActivePointer(false);
         }
 
-        private void ReleaseActivePointer()
+        private void ReleaseActivePointer(bool releaseShot = false)
         {
             activePointerId = int.MinValue;
             if (!playerActions) return;
+            if (actionType == ActionType.Shoot && shotChargeStarted)
+            {
+                if (releaseShot && playerActions.HasPossession)
+                {
+                    float charge = 0.35f;
+                    playerActions.ShootCharged(charge, false);
+                }
+                else playerActions.CancelShotCharge();
+                shotChargeStarted = false;
+            }
             if (actionType == ActionType.Shield) playerActions.EndShield();
             else if (actionType == ActionType.Sprint) playerActions.EndSprint();
         }
 
         public void SetPlayer(PlayerActions actions)
         {
-            ReleaseActivePointer();
+            ReleaseActivePointer(false);
             playerActions = actions;
         }
     }
