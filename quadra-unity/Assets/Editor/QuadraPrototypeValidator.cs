@@ -240,6 +240,10 @@ namespace Quadra.EditorTools
                     issues.Add("Arena: animação procedural de carrinho ausente.");
                 if (!visualSource.Contains("PlayStagger(float side)") || !visualSource.Contains("actionType == 5"))
                     issues.Add("Arena: animação procedural de desequilíbrio ausente.");
+                if (!visualSource.Contains("Mathf.SmoothDamp(locomotionBlend") ||
+                    !visualSource.Contains("gaitPhase += gaitRate * deltaTime") ||
+                    !visualSource.Contains("Quaternion.Slerp(smoothedVisualRotation"))
+                    issues.Add("Arena: blend suave de locomoção e transição de pose ausentes.");
             }
             string teamAiSourcePath = "Assets/Scripts/Player/TeamAIController.cs";
             if (System.IO.File.Exists(teamAiSourcePath))
