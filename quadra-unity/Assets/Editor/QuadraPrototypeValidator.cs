@@ -270,6 +270,10 @@ namespace Quadra.EditorTools
                 ValidateActionButton(uiRoot, "BodyCheckButton", 6, issues);
                 ValidateActionButton(uiRoot, "SwitchPlayerButton", -1, issues);
                 ValidateActionButton(uiRoot, "PauseButton", -1, issues);
+                Vector2 referenceResolution = canvas.GetComponent<CanvasScaler>()
+                    ? canvas.GetComponent<CanvasScaler>().referenceResolution
+                    : new Vector2(1920f, 1080f);
+                ValidateTouchTargetLayout(uiRoot, referenceResolution, issues);
 
                 Transform stickTransform = uiRoot.Find("MovementStick");
                 if (!stickTransform)
@@ -438,6 +442,50 @@ namespace Quadra.EditorTools
             TMP_Text labelText = label ? label.GetComponent<TMP_Text>() : null;
             if (!labelText || string.IsNullOrWhiteSpace(labelText.text))
                 issues.Add("Arena: botão " + objectName + " sem texto legível.");
+        }
+
+        private static void ValidateTouchTargetLayout(Transform uiRoot, Vector2 referenceResolution, List<string> issues)
+        {
+            string[] names =
+            {
+                "PassButton", "ShootButton", "TackleButton", "ShieldButton",
+                "SprintButton", "FeintButton", "BodyCheckButton", "SwitchPlayerButton"
+            };
+
+            for (int i = 0; i < names.Length; i++)
+            {
+                RectTransform a = uiRoot.Find(names[i]) as RectTransform;
+                if (!a) continue;
+
+                Vector2 centerA = (a.anchorMin + a.anchorMax) * 0.5f
+                    + new Vector2(a.anchoredPosition.x / referenceResolution.x,
+                                  a.anchoredPosition.y / referenceResolution.y);
+                Vector2 halfA = new Vector2(
+                    a.sizeDelta.x / referenceResolution.x * 0.5f,
+                    a.sizeDelta.y / referenceResolution.y * 0.5f);
+
+                if (centerA.x - halfA.x < 0f || centerA.x + halfA.x > 1f
+                    || centerA.y - halfA.y < 0f || centerA.y + halfA.y > 1f)
+                    issues.Add("Arena: área de toque do botão " + names[i] + " ultrapassa os limites da interface segura.");
+
+                for (int j = i + 1; j < names.Length; j++)
+                {
+                    RectTransform b = uiRoot.Find(names[j]) as RectTransform;
+                    if (!b) continue;
+
+                    Vector2 centerB = (b.anchorMin + b.anchorMax) * 0.5f
+                        + new Vector2(b.anchoredPosition.x / referenceResolution.x,
+                                      b.anchoredPosition.y / referenceResolution.y);
+                    Vector2 halfB = new Vector2(
+                        b.sizeDelta.x / referenceResolution.x * 0.5f,
+                        b.sizeDelta.y / referenceResolution.y * 0.5f);
+
+                    bool overlapsX = Mathf.Abs(centerA.x - centerB.x) < halfA.x + halfB.x;
+                    bool overlapsY = Mathf.Abs(centerA.y - centerB.y) < halfA.y + halfB.y;
+                    if (overlapsX && overlapsY)
+                        issues.Add("Arena: áreas de toque dos botões " + names[i] + " e " + names[j] + " estão sobrepostas.");
+                }
+            }
         }
 
         private static void ValidateSpawnArray(SerializedProperty property, string teamName, List<string> issues)
