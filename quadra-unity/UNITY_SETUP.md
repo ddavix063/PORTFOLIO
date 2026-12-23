@@ -465,3 +465,7 @@ BallController agora guarda a referência de PlayerActions do atleta que está c
 ### Cache de goleiros entre partidas
 
 O cache compartilhado de goleiros só é aceito quando contém exatamente duas referências válidas. Se uma referência for destruída durante a troca de cena, o cache é reconstruído para a nova arena. O validador verifica essa condição estrutural; a troca de cenas ainda deve ser exercitada no Play Mode.
+
+### Integridade da seleção pré-partida
+
+Antes de carregar a arena, o menu valida se as equipes e formações existem, se os índices estão dentro dos arrays, se os assets não são nulos e se as equipes da casa e visitante são diferentes. Os índices também são limitados ao tamanho das listas na inicialização do menu.
