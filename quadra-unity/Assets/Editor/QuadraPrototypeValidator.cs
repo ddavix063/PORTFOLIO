@@ -352,7 +352,8 @@ namespace Quadra.EditorTools
                     issues.Add("Arena: limite de velocidade do rebote inválido.");
                 string ballSourcePath = "Assets/Scripts/Ball/BallController.cs";
                 if (System.IO.File.Exists(ballSourcePath)
-                    && !System.IO.File.ReadAllText(ballSourcePath).Contains("DeflectFromGoalkeeper"))
+                    && (!System.IO.File.ReadAllText(ballSourcePath).Contains("DeflectFromGoalkeeper")
+                        || !System.IO.File.ReadAllText(ballSourcePath).Contains("PhysicsPosition")))
                     issues.Add("Arena: método de rebote do goleiro ausente na bola.");
 
                 Rigidbody ballBody = ball.GetComponent<Rigidbody>();
