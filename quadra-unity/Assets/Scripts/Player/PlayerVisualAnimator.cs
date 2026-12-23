@@ -71,13 +71,19 @@ namespace Quadra
             if (!rightLeg) rightLeg = visualRoot.Find("Leg_Right");
         }
 
-        // Compatibility alias for any existing caller.
-        public void PlayKick() => PlayShot(false);
+        // Compatibility alias: a kick without the shot flag is a pass.
+        public void PlayKick() => PlayPass();
         public void PlayTackle() => StartAction(2, 0.52f, 1f);
         public void PlaySlideTackle() => StartAction(4, 0.62f, 1f);
         public void PlayStagger(float side) => StartAction(5, 0.38f, side);
         public void PlayFeint(float side) => StartAction(3, 0.32f, side);
-        public void PlayPass() => StartAction(7, 0.42f, 1f);
+        public void PlayPass() => PlayPass(0.35f, false);
+
+        public void PlayPass(float strength01, bool lofted)
+        {
+            float strength = Mathf.Lerp(0.85f, 1.2f, Mathf.Clamp01(strength01));
+            StartAction(lofted ? 10 : 7, lofted ? 0.58f : 0.48f, 1f, strength);
+        }
         public void PlayShot(bool finesse) => PlayShot(0.5f, finesse);
 
         // Called immediately after BallController accepts the kick. The charge pose
@@ -228,17 +234,38 @@ namespace Quadra
                     actionLean += pulse * 9f * actionStrength;
                     actionYaw = pulse * 3f * actionSide;
                 }
-                else if (actionType == 7) // Pass: compact preparation and controlled follow-through.
+                else if (actionType == 7) // Ground/through pass: compact swing and low follow-through.
                 {
-                    leftLegAngle -= anticipation * 9f + pulse * 27f;
-                    rightLegAngle += pulse * 12f;
-                    leftArmAngle -= pulse * 16f;
-                    rightArmAngle += pulse * 22f;
-                    leftArmSpread = -pulse * 8f;
-                    rightArmSpread = pulse * 8f;
-                    actionLean -= anticipation * 5f;
-                    actionLean += followThrough * 8f;
-                    actionBob -= pulse * 0.025f;
+                    float impact = 1f - Mathf.SmoothStep(0f, 0.3f, progress);
+                    float recovery = Mathf.SmoothStep(0.12f, 0.52f, progress)
+                        * (1f - Mathf.SmoothStep(0.82f, 1f, progress));
+                    leftLegAngle -= anticipation * 8f + impact * 30f * actionStrength;
+                    leftLegAngle += recovery * 13f * actionStrength;
+                    rightLegAngle += impact * 10f + recovery * 7f;
+                    leftArmAngle -= impact * 13f + recovery * 8f;
+                    rightArmAngle += impact * 20f + recovery * 10f;
+                    leftArmSpread = -impact * 7f - recovery * 4f;
+                    rightArmSpread = impact * 9f + recovery * 6f;
+                    actionLean -= anticipation * 4f;
+                    actionLean += recovery * 7f;
+                    actionBob -= impact * 0.022f;
+                }
+                else if (actionType == 10) // Lofted pass: more open balance and a higher leg follow-through.
+                {
+                    float impact = 1f - Mathf.SmoothStep(0f, 0.34f, progress);
+                    float recovery = Mathf.SmoothStep(0.1f, 0.56f, progress)
+                        * (1f - Mathf.SmoothStep(0.84f, 1f, progress));
+                    leftLegAngle -= anticipation * 13f + impact * 38f * actionStrength;
+                    leftLegAngle += recovery * 22f * actionStrength;
+                    rightLegAngle += impact * 17f + recovery * 11f;
+                    leftArmAngle -= impact * 25f + recovery * 10f;
+                    rightArmAngle += impact * 32f + recovery * 14f;
+                    leftArmSpread = -impact * 16f - recovery * 6f;
+                    rightArmSpread = impact * 19f + recovery * 8f;
+                    actionLean -= anticipation * 7f;
+                    actionLean += recovery * 12f;
+                    actionBob -= impact * 0.035f;
+                    actionRoll += recovery * 2.5f;
                 }
                 else if (actionType == 8) // Shot: impact begins on the same frame as the accepted ball kick.
                 {
