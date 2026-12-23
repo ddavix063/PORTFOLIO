@@ -9,7 +9,13 @@ Este guia transforma os scripts do repositório em uma primeira cena jogável. *
 - Instalar o pacote **TextMeshPro** pelo Package Manager (Window > Package Manager).
 - Para gerar um aplicativo iOS, é necessário o módulo **iOS Build Support** e um Mac com Xcode. O Unity Editor pode ser usado em outros sistemas para desenvolver e testar no computador.
 
-Crie um projeto chamado `QUADRA` usando o template **3D (URP)**. Copie as pastas `Assets/Scripts`, `Assets/Editor` e o arquivo `Packages/manifest.json` deste repositório para as pastas equivalentes do projeto. Deixe o Unity Package Manager resolver as dependências e aguarde a compilação inicial. O `.gitignore` incluído evita versionar pastas geradas pelo Editor.\n\n### Gerar a primeira versão automaticamente\n\nDepois que os scripts compilarem, abra **Tools > QUADRA > Generate Prototype** e confirme. A ferramenta cria materiais provisórios, a cena `MainMenu`, a arena `Arena_01`, seis jogadores cápsula, bola, gols, câmera, HUD, joystick, botões, troca de jogador e referências básicas. As duas cenas são adicionadas a Build Settings. Abra `Assets/Scenes/MainMenu.unity` e pressione Play.\n\nEssa ferramenta gera uma *graybox* funcional para acelerar a montagem — não modelos finais, animações, arte profissional ou uma build validada. Se houver erro no Console, corrija-o antes de avançar. Os passos abaixo explicam a estrutura e permitem revisar/ajustar a cena gerada; não é necessário recriar manualmente os objetos que o gerador já criou.
+Crie um projeto chamado `QUADRA` usando o template **3D (URP)**. Copie as pastas `Assets/Scripts`, `Assets/Editor` e o arquivo `Packages/manifest.json` deste repositório para as pastas equivalentes do projeto. Deixe o Unity Package Manager resolver as dependências e aguarde a compilação inicial. O `.gitignore` incluído evita versionar pastas geradas pelo Editor.
+
+### Gerar a primeira versão automaticamente
+
+Depois que os scripts compilarem, abra **Tools > QUADRA > Generate Prototype** e confirme. A ferramenta cria materiais provisórios, a cena `MainMenu`, a arena `Arena_01`, seis jogadores cápsula, bola, gols, câmera, HUD, joystick, botões, troca de jogador e referências básicas. As duas cenas são adicionadas a Build Settings. Abra `Assets/Scenes/MainMenu.unity` e pressione Play.
+
+Essa ferramenta gera uma *graybox* funcional para acelerar a montagem — não modelos finais, animações, arte profissional ou uma build validada. Se houver erro no Console, corrija-o antes de avançar. Os passos abaixo explicam a estrutura e permitem revisar/ajustar a cena gerada; não é necessário recriar manualmente os objetos que o gerador já criou.
 
 ## 2. Cena inicial
 
@@ -116,7 +122,16 @@ O Canvas deve usar Canvas Scaler em `Scale With Screen Size`.
 
 O Input Manager legado é usado apenas como fallback no Editor/Standalone quando não há joystick atribuído. O controle por toque deve ser validado em um aparelho real.
 
-## 8. Controle da equipe e troca de jogador\n\n1. Crie um objeto `HomeController` dentro de `Teams/Home` e adicione `PlayerTeamController`.\n2. No array `Players`, arraste os três componentes `PlayerMotor` da equipe que será controlada pelo usuário.\n3. Arraste o `TouchStick`, o `TouchActionButton` do passe, o botão do chute, a `FollowCamera` e a `BallController` para os campos correspondentes.\n4. Adicione `SimpleFootballAI` aos jogadores que não começam controlados e atribua a bola e seus pontos de posição (`HomePosition`).\n5. No botão de troca, atribua o `PlayerTeamController`. Ative `Select Nearest To Ball` para selecionar o atleta mais próximo da bola; desative para alternar em sequência.\n6. Repita a configuração de IA para os três jogadores visitantes. A IA ainda é básica e serve para validar o fluxo, não para simular tática avançada.\n\n## 9. HUD e resultado
+## 8. Controle da equipe e troca de jogador
+
+1. Crie um objeto `HomeController` dentro de `Teams/Home` e adicione `PlayerTeamController`.
+2. No array `Players`, arraste os três componentes `PlayerMotor` da equipe que será controlada pelo usuário.
+3. Arraste o `TouchStick`, o `TouchActionButton` do passe, o botão do chute, a `FollowCamera` e a `BallController` para os campos correspondentes.
+4. Adicione `SimpleFootballAI` aos jogadores que não começam controlados e atribua a bola e seus pontos de posição (`HomePosition`).
+5. No botão de troca, atribua o `PlayerTeamController`. Ative `Select Nearest To Ball` para selecionar o atleta mais próximo da bola; desative para alternar em sequência.
+6. Repita a configuração de IA para os três jogadores visitantes. A IA ainda é básica e serve para validar o fluxo, não para simular tática avançada.
+
+## 9. HUD e resultado
 
 1. Crie textos TextMeshPro para placar da casa, placar visitante e cronômetro.
 2. Arraste cada texto para os campos do MatchManager.
@@ -128,7 +143,11 @@ O Input Manager legado é usado apenas como fallback no Editor/Standalone quando
 
 Adicione `FollowCamera` à câmera principal e arraste o Transform do atleta controlado para o campo `Target`. Ajuste distância, altura e suavização no Inspector. Confira a câmera em orientação paisagem e retrato antes de definir a orientação final do jogo.
 
-## 11. Menu e pausa\n\nCrie uma cena `MainMenu` com um Canvas e os painéis de menu, pausa e configurações. Adicione `GameFlowController` a um objeto `GameFlow`, atribua os painéis e defina `Arena_01` em `Arena Scene Name`. Configure os botões para chamar `StartMatch`, `TogglePause`, `Resume`, `OpenSettings`, `BackToMainMenu` e `QuitGame`. Inclua `MainMenu` e `Arena_01` em **File > Build Settings > Scenes In Build**. Na cena da arena, não use o `GameFlowController` do menu: a pausa pode ser ligada a um controlador separado depois de validar o fluxo inicial.\n\n## 12. Teste obrigatório antes de chamar de jogável
+## 11. Menu e pausa
+
+Crie uma cena `MainMenu` com um Canvas e os painéis de menu, pausa e configurações. Adicione `GameFlowController` a um objeto `GameFlow`, atribua os painéis e defina `Arena_01` em `Arena Scene Name`. Configure os botões para chamar `StartMatch`, `TogglePause`, `Resume`, `OpenSettings`, `BackToMainMenu` e `QuitGame`. Inclua `MainMenu` e `Arena_01` em **File > Build Settings > Scenes In Build**. Na cena da arena, não use o `GameFlowController` do menu: a pausa pode ser ligada a um controlador separado depois de validar o fluxo inicial.
+
+## 12. Teste obrigatório antes de chamar de jogável
 
 Faça os testes nesta ordem:
 
