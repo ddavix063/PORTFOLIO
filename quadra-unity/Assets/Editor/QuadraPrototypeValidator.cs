@@ -183,6 +183,15 @@ namespace Quadra.EditorTools
                 if (!visualSource.Contains("PlayStagger(float side)") || !visualSource.Contains("actionType == 5"))
                     issues.Add("Arena: animação procedural de desequilíbrio ausente.");
             }
+            string teamAiSourcePath = "Assets/Scripts/Player/TeamAIController.cs";
+            if (System.IO.File.Exists(teamAiSourcePath))
+            {
+                string teamAiSource = System.IO.File.ReadAllText(teamAiSourcePath);
+                if (!teamAiSource.Contains("GetBestPressureOutlet") ||
+                    !teamAiSource.Contains("GetPassLaneRisk") ||
+                    !teamAiSource.Contains("carrierUnderPressure"))
+                    issues.Add("Arena: desmarque automático sob pressão e avaliação da linha de passe ausentes.");
+            }
             string ballSourcePath = "Assets/Scripts/Ball/BallController.cs";
             if (System.IO.File.Exists(ballSourcePath))
             {
