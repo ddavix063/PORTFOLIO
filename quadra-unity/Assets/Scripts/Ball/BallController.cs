@@ -25,8 +25,12 @@ namespace Quadra
         private PlayerMotor owner;
         private float lastTouchTime;
         private float dribblePhase;
+        private float lastFeintAt = -10f;
+        private PlayerMotor lastFeintOwner;
 
         public PlayerMotor Owner => owner;
+        public PlayerMotor LastFeintOwner => lastFeintOwner;
+        public float LastFeintAt => lastFeintAt;
         public float LastTouchTime => lastTouchTime;
         public Vector3 Velocity => body ? body.velocity : Vector3.zero;
         public bool IsOwned => owner != null;
@@ -64,6 +68,13 @@ namespace Quadra
             body.velocity = Vector3.ClampMagnitude(delta * dribbleFollowSpeed * followMultiplier,
                 shielding ? maxFollowVelocity * 0.72f : maxFollowVelocity);
             body.angularVelocity *= 0.92f;
+        }
+
+        public void RegisterFeint(PlayerMotor player)
+        {
+            if (!player || owner != player) return;
+            lastFeintOwner = player;
+            lastFeintAt = Time.time;
         }
 
         public void Kick(PlayerMotor kicker, Vector3 direction, bool shot, float powerMultiplier = 1f)
@@ -130,6 +141,8 @@ namespace Quadra
             transform.position = kickoffPoint ? kickoffPoint.position : Vector3.up * 0.25f;
             transform.rotation = Quaternion.identity;
             dribblePhase = 0f;
+            lastFeintOwner = null;
+            lastFeintAt = -10f;
         }
     }
 }
