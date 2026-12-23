@@ -185,7 +185,7 @@ Mapeamento contextual de gamepad inspirado no esquema clássico de futebol/EA SP
 - B (Circle): chute normal com a posse; desarme em pé sem a posse.
 - X (Square): passe alto/cruzamento com a posse; carrinho sem a posse.
 - Y (Triangle): passe em profundidade com a posse; alternar atleta controlado sem a posse.
-- LB (L1): selecionar o defensor mais próximo da bola.
+- LB (L1): mandar um companheiro fazer uma corrida de ataque com a posse; selecionar o defensor mais próximo da bola sem a posse.
 - LT (L2): proteger a bola com a posse; postura compacta de contenção sem a posse.
 - RT (R2): correr enquanto pressionado; consome stamina.
 - RB (R1): modificador de chute colocado quando pressionado junto com B; ao defender, inicia a pressão de segundo jogador enquanto mantido (com tentativa inicial de disputa corporal).
