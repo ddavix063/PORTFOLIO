@@ -402,9 +402,9 @@ A validação é estática. Desconexão física de controles Bluetooth, pausa em
 
 O MatchManager agora interrompe a partida quando a bola ultrapassa os limites de segurança configurados da arena ou cai abaixo do piso. Após uma breve pausa, a bola retorna ao ponto central e os atletas voltam aos pontos de formação; o cronômetro continua preservado. O bloqueio de estado durante a reposição impede que várias verificações iniciem reinícios simultâneos. Como a arena atual possui paredes físicas, essa rotina funciona como proteção para bolas que escapem por cima ou por falhas de colisão; ainda não implementa regras completas de lateral, escanteio ou tiro de meta.
 
-O joystick touchscreen mantém o identificador do dedo que iniciou o controle. Toques simultâneos nos botões de ação não deslocam nem soltam o analógico virtual, e a liberação de outro dedo não interrompe o movimento. O componente também ignora retângulos sem área útil e limpa o estado ao ser desativado.
+O joystick touchscreen mantém o identificador do dedo que iniciou o controle. Toques simultâneos nos botões de ação não deslocam nem soltam o analógico virtual, e a liberação de outro dedo não interrompe o movimento. O componente também ignora retângulos sem área útil e limpa o estado ao ser desativado, quando o aplicativo perde foco ou entra em suspensão.
 
-O validador estrutural confere a detecção/reinício de bola fora e o isolamento do ponteiro do joystick. Ainda é necessário testar multitoque real em iPhone e escapadas de bola no Play Mode.
+O validador estrutural confere a detecção/reinício de bola fora, o isolamento do ponteiro do joystick e a recuperação do analógico após perda de foco/suspensão. No aparelho real, confirme que o movimento para imediatamente ao alternar de aplicativo, bloquear a tela e retornar; também teste multitoque e escapadas de bola no Play Mode.
 
 
 ## Recuperação segura do goleiro
