@@ -25,7 +25,7 @@ Inicial → Jogar → Selecionar equipe → Formação → Arena → Partida →
 ## Requisitos da primeira versão jogável
 - Movimento analógico em oito direções.
 - Troca de jogador controlado.
-- Bola com colisão e resposta previsível.
+- Bola com colisão e resposta previsível, incluindo breve bloqueio de retomada pelo próprio chutador após passe/finalização para permitir que a bola se afaste.
 - Passe direcionado a um companheiro.
 - Chute com direção e força.
 - Posse e disputa de bola.
