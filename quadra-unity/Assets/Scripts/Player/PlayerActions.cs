@@ -23,6 +23,27 @@ namespace Quadra
         public bool IsSprinting => motor && motor.IsSprinting;
         public bool HasPossession => ball && motor && ball.Owner == motor;
         public float ControlQuality => controlMultiplier;
+
+        public bool BeginShotCharge(bool finesse)
+        {
+            if (!CanPlayBall()) return false;
+            PlayerVisualAnimator animator = GetComponent<PlayerVisualAnimator>();
+            if (animator) animator.BeginShotCharge(finesse);
+            return true;
+        }
+
+        public void UpdateShotCharge(float charge01)
+        {
+            PlayerVisualAnimator animator = GetComponent<PlayerVisualAnimator>();
+            if (animator && HasPossession) animator.SetShotCharge(charge01);
+            else CancelShotCharge();
+        }
+
+        public void CancelShotCharge()
+        {
+            PlayerVisualAnimator animator = GetComponent<PlayerVisualAnimator>();
+            if (animator) animator.CancelShotCharge();
+        }
         private float nextSlideTackleTime;
 
         private void Awake()
@@ -78,7 +99,7 @@ namespace Quadra
             EndContain();
             EndShield();
             EndSprint();
-            if (!CanPlayBall()) return;
+            if (!CanPlayBall()) { CancelShotCharge(); return; }
             Vector3 direction = motor.HasMoveInput ? motor.MoveDirection : transform.forward;
             float chargeMultiplier = Mathf.Lerp(0.78f, 1.2f, Mathf.Clamp01(charge01));
             ShootInDirection(direction, finesse, chargeMultiplier);
