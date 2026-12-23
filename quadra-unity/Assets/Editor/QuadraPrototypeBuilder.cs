@@ -280,6 +280,8 @@ namespace Quadra.EditorTools
 
             CreateGoal(match.transform, "Goal_AwayEnd", new Vector3(0f, 0.9f, 8.15f), TeamSide.Home, matchManager);
             CreateGoal(match.transform, "Goal_HomeEnd", new Vector3(0f, 0.9f, -8.15f), TeamSide.Away, matchManager);
+            CreateGoalkeeper(teams.transform, "Home", homeMaterial, ball, true, -7.35f);
+            CreateGoalkeeper(teams.transform, "Away", awayMaterial, ball, false, 7.35f);
 
             GameObject cameraObject = new GameObject("Main Camera", typeof(Camera), typeof(AudioListener));
             cameraObject.tag = "MainCamera";
@@ -508,6 +510,29 @@ namespace Quadra.EditorTools
             Transform[] result = new Transform[root.childCount];
             for (int i = 0; i < root.childCount; i++) result[i] = root.GetChild(i);
             return result;
+        }
+
+        private static void CreateGoalkeeper(Transform parent, string teamPrefix, Material teamMaterial,
+            BallController ball, bool protectsNegativeZ, float goalLineZ)
+        {
+            GameObject keeper = new GameObject(teamPrefix + "_Goalkeeper");
+            keeper.transform.SetParent(parent);
+            keeper.transform.position = new Vector3(0f, 0f, goalLineZ);
+
+            CapsuleCollider capsule = keeper.AddComponent<CapsuleCollider>();
+            capsule.height = 1.8f;
+            capsule.radius = 0.4f;
+            capsule.center = new Vector3(0f, 0.9f, 0f);
+
+            Rigidbody body = keeper.AddComponent<Rigidbody>();
+            body.isKinematic = true;
+            body.useGravity = false;
+            body.constraints = RigidbodyConstraints.FreezeRotation;
+            body.interpolation = RigidbodyInterpolation.Interpolate;
+
+            CreatePlayerVisual(keeper.transform, teamMaterial, teamPrefix, 0);
+            GoalkeeperAI goalkeeperAI = keeper.AddComponent<GoalkeeperAI>();
+            goalkeeperAI.Initialize(ball, protectsNegativeZ, goalLineZ);
         }
 
         private static void CreateGoal(Transform parent, string name, Vector3 position, TeamSide scoringSide, MatchManager manager)
