@@ -75,12 +75,27 @@ namespace Quadra.EditorTools
                 SerializedProperty predictionLimit = goalkeeperSo.FindProperty("predictionLimit");
                 SerializedProperty movementSpeed = goalkeeperSo.FindProperty("movementSpeed");
                 SerializedProperty lateralRange = goalkeeperSo.FindProperty("maxLateralRange");
+                SerializedProperty diveDuration = goalkeeperSo.FindProperty("diveDuration");
+                SerializedProperty diveCooldown = goalkeeperSo.FindProperty("diveCooldown");
+                SerializedProperty diveTriggerOffset = goalkeeperSo.FindProperty("diveTriggerOffset");
+                SerializedProperty diveSpeedMultiplier = goalkeeperSo.FindProperty("diveSpeedMultiplier");
+                SerializedProperty diveLeanAngle = goalkeeperSo.FindProperty("diveLeanAngle");
                 if (predictionLimit == null || predictionLimit.floatValue < 0.1f || predictionLimit.floatValue > 2f)
                     issues.Add("Arena: horizonte de previsão do goleiro inválido.");
                 if (movementSpeed == null || movementSpeed.floatValue < 0.5f || movementSpeed.floatValue > 10f)
                     issues.Add("Arena: velocidade de deslocamento do goleiro inválida.");
                 if (lateralRange == null || lateralRange.floatValue < 0.5f || lateralRange.floatValue > 4f)
                     issues.Add("Arena: alcance lateral do goleiro inválido.");
+                if (diveDuration == null || diveDuration.floatValue < 0.1f || diveDuration.floatValue > 1.5f)
+                    issues.Add("Arena: duração do mergulho do goleiro inválida.");
+                if (diveCooldown == null || diveCooldown.floatValue < 0.1f || diveCooldown.floatValue > 3f)
+                    issues.Add("Arena: recarga do mergulho do goleiro inválida.");
+                if (diveTriggerOffset == null || diveTriggerOffset.floatValue < 0f || diveTriggerOffset.floatValue > 3f)
+                    issues.Add("Arena: distância de disparo do mergulho inválida.");
+                if (diveSpeedMultiplier == null || diveSpeedMultiplier.floatValue < 1f || diveSpeedMultiplier.floatValue > 3f)
+                    issues.Add("Arena: multiplicador de velocidade do mergulho inválido.");
+                if (diveLeanAngle == null || diveLeanAngle.floatValue < 10f || diveLeanAngle.floatValue > 80f)
+                    issues.Add("Arena: inclinação visual do mergulho inválida.");
             }
             Canvas canvas = Object.FindObjectOfType<Canvas>();
             EventSystem eventSystem = Object.FindObjectOfType<EventSystem>();
