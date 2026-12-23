@@ -31,7 +31,7 @@ O repositório já contém:
 - controlador visual que aplica a cor primária à camisa e a secundária ao shorts/pernas, preservando materiais de pele e calçado;
 - três formações táticas iniciais (1-1-1, 2-1 e 1-2), com posicionamento ancorado no lado correto da quadra;
 - controlador para aplicar as escolhas da pré-partida e as formações aos pontos de posicionamento;
-- botões táteis de passe, chute, desarme, proteção de bola e sprint por pressão contínua, troca de jogador e pausa;
+- botões táteis de passe, chute, desarme, proteção de bola, sprint por pressão contínua, finta e disputa física (CORPO), troca de jogador e pausa;
 - sistema de fôlego: sprint aumenta a velocidade enquanto há movimento, consome energia gradualmente, recupera automaticamente quando não está em sprint e bloqueia temporariamente a corrida ao esgotar; barra de energia no HUD;
 - botão de finta com corte lateral curto, alternância de lado, animação procedural e breve hesitação da IA defensora próxima; a finta exige posse da bola e tem tempo de recarga;
 - menu inicial, configurações básicas e fluxo entre cenas;
