@@ -1117,6 +1117,22 @@ namespace Quadra.EditorTools
             if (follow)
                 CheckReference(new SerializedObject(follow), "target", "Arena: câmera sem alvo inicial.", issues);
 
+            GameObject resultPanel = GameObject.Find("ResultPanel");
+            Button rematchButton = GameObject.Find("RematchButton")
+                ? GameObject.Find("RematchButton").GetComponent<Button>() : null;
+            Button resultMenuButton = GameObject.Find("ResultMenuButton")
+                ? GameObject.Find("ResultMenuButton").GetComponent<Button>() : null;
+            GameFlowController arenaFlow = Object.FindObjectOfType<GameFlowController>();
+            if (!resultPanel || resultPanel.activeSelf)
+                issues.Add("Arena: painel de resultado deve existir e iniciar oculto.");
+            if (!rematchButton || rematchButton.onClick.GetPersistentEventCount() == 0
+                || rematchButton.onClick.GetPersistentMethodName(0) != "RestartMatch")
+                issues.Add("Arena: botão de revanche sem vínculo com RestartMatch.");
+            if (!resultMenuButton || resultMenuButton.onClick.GetPersistentEventCount() == 0
+                || resultMenuButton.onClick.GetPersistentMethodName(0) != "ReturnToMainMenu"
+                || !arenaFlow)
+                issues.Add("Arena: resultado sem botão funcional para voltar ao menu principal.");
+
             int missingScripts = 0;
             foreach (GameObject go in Object.FindObjectsOfType<GameObject>())
                 missingScripts += GameObjectUtility.GetMonoBehavioursWithMissingScriptCount(go);
