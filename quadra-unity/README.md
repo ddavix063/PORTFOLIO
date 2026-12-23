@@ -32,11 +32,12 @@ O repositório já contém:
 - controlador para aplicar as escolhas da pré-partida e as formações aos pontos de posicionamento;
 - botões táteis de passe, chute, desarme, proteção de bola e sprint por pressão contínua, troca de jogador e pausa;
 - sistema de fôlego: sprint aumenta a velocidade enquanto há movimento, consome energia gradualmente, recupera automaticamente quando não está em sprint e bloqueia temporariamente a corrida ao esgotar; barra de energia no HUD;
+- botão de finta com corte lateral curto, alternância de lado, animação procedural e breve hesitação da IA defensora próxima; a finta exige posse da bola e tem tempo de recarga;
 - menu inicial, configurações básicas e fluxo entre cenas;
 - ferramenta do Editor que gera uma arena 3 contra 3 com goleiros (quatro atletas por lado), além das cenas de menu/partida;
 - validador estrutural das cenas geradas.
 
-O gerador cria duas equipes fictícias e três formações iniciais. O botão CORRER funciona enquanto pressionado; a energia só é consumida durante a corrida em movimento, recupera automaticamente fora do sprint e exige recuperação mínima após esgotar. A tela pré-partida permite alternar a equipe da casa, a visitante e a formação de cada lado. As escolhas são transportadas para a arena; velocidade altera a movimentação, controle altera a distância de domínio e chute altera a força de passe/finalização. A seleção e a aplicação da paleta visual já estão implementadas no código e no gerador, mas ainda precisam ser executadas e validadas dentro do Unity Editor.
+O gerador cria duas equipes fictícias e três formações iniciais. O botão CORRER funciona enquanto pressionado; a energia só é consumida durante a corrida em movimento, recupera automaticamente fora do sprint e exige recuperação mínima após esgotar. O botão FINTA executa um corte lateral curto com a bola dominada, alterna automaticamente o lado da finta e tem recarga para impedir repetição contínua. A tela pré-partida permite alternar a equipe da casa, a visitante e a formação de cada lado. As escolhas são transportadas para a arena; velocidade altera a movimentação, controle altera a distância de domínio e chute altera a força de passe/finalização. A seleção e a aplicação da paleta visual já estão implementadas no código e no gerador, mas ainda precisam ser executadas e validadas dentro do Unity Editor.
 
 Documentação:
 - [Documento de visão e design](GAME_DESIGN.md)
