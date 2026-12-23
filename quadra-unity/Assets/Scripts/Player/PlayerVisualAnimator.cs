@@ -24,7 +24,7 @@ namespace Quadra
         private float phaseOffset;
         private float actionStartedAt = -10f;
         private float actionDuration;
-        private int actionType; // 1 = kick, 2 = tackle, 3 = feint, 4 = slide tackle
+        private int actionType; // 1 = kick, 2 = tackle, 3 = feint, 4 = slide tackle, 5 = stagger
         private float feintSide = 1f;
 
         private void Awake()
@@ -67,6 +67,14 @@ namespace Quadra
             actionType = 4;
             actionStartedAt = Time.time;
             actionDuration = 0.62f;
+        }
+
+        public void PlayStagger(float side)
+        {
+            actionType = 5;
+            feintSide = Mathf.Abs(side) < 0.1f ? 1f : Mathf.Sign(side);
+            actionStartedAt = Time.time;
+            actionDuration = 0.38f;
         }
 
         public void PlayFeint(float side)
@@ -146,6 +154,16 @@ namespace Quadra
                     actionLean += pulse * 48f;
                     actionYaw = pulse * 5f;
                 }
+                else if (actionType == 5)
+                {
+                    leftLegAngle -= pulse * 13f;
+                    rightLegAngle += pulse * 10f;
+                    leftArmAngle += pulse * 32f * feintSide;
+                    rightArmAngle -= pulse * 32f * feintSide;
+                    actionBob -= pulse * 0.045f;
+                    actionLean += pulse * 13f;
+                    actionYaw = pulse * 8f * feintSide;
+                }
             }
             else
             {
@@ -162,7 +180,9 @@ namespace Quadra
                 : Mathf.Sin(Time.time * 2.1f + phaseOffset) * idleBreathAmount;
             visualRoot.localPosition = visualBasePosition + Vector3.up * (bob + actionBob);
             float runningLean = -movement * (motor.IsSprinting ? 8f : 4.5f);
-            visualRoot.localRotation = visualBaseRotation * Quaternion.Euler(runningLean + actionLean, actionYaw, 0f);
+            float staggerLean = motor.IsStaggered ? 5f : 0f;
+            visualRoot.localRotation = visualBaseRotation * Quaternion.Euler(
+                runningLean + actionLean + staggerLean, actionYaw, 0f);
         }
     }
 }
