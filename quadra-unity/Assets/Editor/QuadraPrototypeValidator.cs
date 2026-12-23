@@ -1187,6 +1187,19 @@ namespace Quadra.EditorTools
             }
             if (Object.FindObjectsOfType<Button>().Length < 13)
                 issues.Add("Menu: faltam botões da seleção pré-partida.");
+
+            AudioSettingsController audioSettings = Object.FindObjectOfType<AudioSettingsController>();
+            Require(audioSettings, "Menu: AudioSettingsController ausente.", issues);
+            if (audioSettings)
+            {
+                SerializedObject audioSo = new SerializedObject(audioSettings);
+                CheckReference(audioSo, "masterVolumeSlider", "Menu: slider de volume não atribuído.", issues);
+                CheckReference(audioSo, "masterVolumeLabel", "Menu: rótulo de volume não atribuído.", issues);
+                Slider volumeSlider = audioSo.FindProperty("masterVolumeSlider")?.objectReferenceValue as Slider;
+                if (volumeSlider && (volumeSlider.minValue != 0f || volumeSlider.maxValue != 1f
+                    || volumeSlider.handleRect == null || volumeSlider.fillRect == null))
+                    issues.Add("Menu: slider de volume precisa de faixa 0–1, preenchimento e alça.");
+            }
         }
 
         private static void ValidateActionButton(Transform canvas, string objectName, int expectedAction, List<string> issues)
