@@ -11,6 +11,8 @@ namespace Quadra
         [SerializeField] private float decisionRadius = 8f;
         [SerializeField] private float kickDistance = 1.35f;
         [SerializeField] private PlayerActions actions;
+        [SerializeField] private float actionCooldown = 1.1f;
+        private float nextActionTime;
 
         private void Awake()
         {
@@ -28,9 +30,9 @@ namespace Quadra
             delta.y = 0f;
             motor.SetInput(delta.sqrMagnitude > 0.1f ? new Vector2(Vector3.Dot(delta.normalized, transform.right), Vector3.Dot(delta.normalized, transform.forward)) : Vector2.zero);
 
-            if (distance <= kickDistance && actions)
+            if (distance <= kickDistance && actions && Time.time >= nextActionTime)
             {
-                Vector3 towardGoal = ball.transform.forward;
+                nextActionTime = Time.time + actionCooldown;
                 actions.Pass();
             }
         }
