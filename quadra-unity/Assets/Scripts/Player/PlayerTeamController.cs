@@ -98,14 +98,13 @@ namespace Quadra
             {
                 if (!player) continue;
                 bool isActive = player == active;
-                if (!isActive)
+                // Clear AI-held actions on every reassignment, including the player
+                // becoming human-controlled, so shield/sprint cannot remain latched.
+                PlayerActions playerActions = player.GetComponent<PlayerActions>();
+                if (playerActions)
                 {
-                    PlayerActions previousActions = player.GetComponent<PlayerActions>();
-                    if (previousActions)
-                    {
-                        previousActions.EndShield();
-                        previousActions.EndSprint();
-                    }
+                    playerActions.EndShield();
+                    playerActions.EndSprint();
                 }
                 player.SetMovementStick(isActive ? movementStick : null);
 
