@@ -402,3 +402,8 @@ O MatchManager agora interrompe a partida quando a bola ultrapassa os limites de
 O joystick touchscreen mantém o identificador do dedo que iniciou o controle. Toques simultâneos nos botões de ação não deslocam nem soltam o analógico virtual, e a liberação de outro dedo não interrompe o movimento. O componente também ignora retângulos sem área útil e limpa o estado ao ser desativado.
 
 O validador estrutural confere a detecção/reinício de bola fora e o isolamento do ponteiro do joystick. Ainda é necessário testar multitoque real em iPhone e escapadas de bola no Play Mode.
+
+
+## Recuperação segura do goleiro
+
+Se o objeto do goleiro for desativado durante um mergulho, o componente agora restaura o raio e o centro originais do CapsuleCollider e retorna a pose visual à rotação neutra. Isso evita que a área de colisão ampliada ou a inclinação de defesa permaneçam aplicadas ao reativar o atleta. A detecção de bola fora também cobre a queda abaixo do piso, além de escapadas laterais, longitudinais ou acima da altura limite.
