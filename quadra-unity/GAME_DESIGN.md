@@ -11,7 +11,7 @@ Entrar numa quadra de rua, montar um time, escolher como jogar e disputar partid
 5. **Escopo honesto:** priorizar uma partida completa e estável antes de adicionar dezenas de telas e modos vazios.
 
 ## Formato inicial da partida
-- Modalidade: 3 contra 3.
+- Modalidade: 3 contra 3 na linha + goleiro para cada equipe (4 atletas por lado).
 - Câmera: terceira pessoa elevada, acompanhando a ação e ajustando o enquadramento.
 - Controles: joystick virtual; passe; chute; botão contextual de pressão/roubo.
 - Equipes: duas equipes fictícias no primeiro protótipo.
@@ -30,7 +30,8 @@ Inicial → Jogar → Selecionar equipe → Formação → Arena → Partida →
 - Chute com direção e força.
 - Posse e disputa de bola.
 - Proteção de bola com botão pressionado: reduz a velocidade do portador, limita os toques de condução e ajuda a manter o corpo entre o adversário e a bola.
-- Adversários que pressionam e tentam recuperar a bola; quando a bola está solta, a IA antecipa uma posição provável de interceptação; defensores sem a função de pressionar acompanham adversários distintos e protegem o lado do próprio gol.
+- Goleiros que acompanham a largura da bola na linha de gol e antecipam a trajetória lateral de finalizações.
+- Adversários de linha que pressionam e tentam recuperar a bola; quando a bola está solta, a IA antecipa uma posição provável de interceptação; defensores sem a função de pressionar acompanham adversários distintos e protegem o lado do próprio gol.
 - Companheiros que abrem linha de passe.
 - Finalização inicial da IA direcionada ao gol adversário quando o atleta está em alcance de chute.
 - Passe da IA direcionado a um companheiro elegível em posição avançada, avaliando defensores na linha do passe e a pressão sobre o receptor; avanço do portador em direção ao gol.
