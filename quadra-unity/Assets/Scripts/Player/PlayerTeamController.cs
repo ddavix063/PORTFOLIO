@@ -16,6 +16,7 @@ namespace Quadra
         [SerializeField] private TouchActionButton tackleButton;
         [SerializeField] private TouchActionButton shieldButton;
         [SerializeField] private TouchActionButton sprintButton;
+        [SerializeField] private TouchActionButton feintButton;
         [SerializeField] private Image staminaFill;
         [SerializeField] private FollowCamera followCamera;
         [SerializeField] private BallController ball;
@@ -117,6 +118,7 @@ namespace Quadra
             if (tackleButton) tackleButton.SetPlayer(actions);
             if (shieldButton) shieldButton.SetPlayer(actions);
             if (sprintButton) sprintButton.SetPlayer(actions);
+            if (feintButton) feintButton.SetPlayer(actions);
             if (followCamera) followCamera.SetTarget(active.transform);
         }
     }
