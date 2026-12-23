@@ -5,6 +5,7 @@ namespace Quadra
     /// <summary>Applies the selected team's ratings to every player in its lineup.</summary>
     public class TeamStatsController : MonoBehaviour
     {
+        [SerializeField] private TeamSide side = TeamSide.Home;
         [SerializeField] private TeamDefinition team;
         [SerializeField] private PlayerMotor[] players;
 
@@ -12,6 +13,8 @@ namespace Quadra
 
         private void Awake()
         {
+            TeamDefinition selected = MatchSetupSelection.GetTeam(side);
+            if (selected) team = selected;
             ApplyTeam();
         }
 
@@ -19,6 +22,7 @@ namespace Quadra
         {
             if (!definition) return false;
             team = definition;
+            MatchSetupSelection.SetTeam(side, definition);
             return ApplyTeam();
         }
 
