@@ -472,3 +472,16 @@ O cache compartilhado de goleiros só é aceito quando contém exatamente duas r
 ### Integridade da seleção pré-partida
 
 Antes de carregar a arena, o menu valida se as equipes e formações existem, se os índices estão dentro dos arrays, se os assets não são nulos e se as equipes da casa e visitante são diferentes. Os índices também são limitados ao tamanho das listas na inicialização do menu.
+
+## Verificação automatizada no GitHub Actions
+
+O repositório inclui o workflow manual `.github/workflows/quadra-unity-ci.yml`. Ele usa o Unity Editor 2022.3.74f1 para gerar as cenas, executar o validador estrutural e compilar um player Linux de verificação. Esse player serve como smoke test de compilação; não é a build iOS final nem substitui o teste de gameplay em aparelho.
+
+Antes de executar o workflow, configure estes três segredos em GitHub → Settings → Secrets and variables → Actions:
+- `UNITY_LICENSE`: conteúdo do arquivo de licença Unity Personal `.ulf`.
+- `UNITY_EMAIL`: e-mail da conta Unity associada à licença.
+- `UNITY_PASSWORD`: senha da conta Unity.
+
+Depois, abra Actions → QUADRA Unity CI → Run workflow. O artefato `QUADRA-Linux-Prototype` só será publicado se geração, validação e compilação terminarem com sucesso. Não coloque a licença, e-mail ou senha em arquivos do repositório.
+
+A configuração dos segredos é uma ação da conta do proprietário; o assistente não tem acesso a esses valores e não deve recebê-los no chat.
