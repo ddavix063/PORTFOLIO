@@ -61,7 +61,9 @@ namespace Quadra
                 if (hasBall) actions.Pass();
                 else actions.BeginContain();
             }
-            if (Input.GetKeyUp(KeyCode.JoystickButton0)) actions.EndContain();
+            if (Input.GetKeyUp(KeyCode.JoystickButton0)
+                || (hasBall && Input.GetKey(KeyCode.JoystickButton0)))
+                actions.EndContain();
 
             // B: normal shot with possession, standing tackle without it.
             if (Input.GetKeyDown(KeyCode.JoystickButton1))
@@ -151,14 +153,11 @@ namespace Quadra
 
             if (actions)
             {
-                if (pad.buttonSouth.wasPressedThisFrame)
-                {
-                    if (hasBall) actions.Pass();
-                    else actions.BeginContain();
-                }
-                if (pad.buttonSouth.isPressed && !hasBall) actions.BeginContain();
-                if (!pad.buttonSouth.isPressed && aButtonHeld) actions.EndContain();
-                aButtonHeld = pad.buttonSouth.isPressed && !hasBall;
+                if (pad.buttonSouth.wasPressedThisFrame && hasBall) actions.Pass();
+                bool aPressed = pad.buttonSouth.isPressed;
+                if (aPressed && !hasBall) actions.BeginContain();
+                if (aButtonHeld && (hasBall || !aPressed)) actions.EndContain();
+                aButtonHeld = aPressed && !hasBall;
 
                 if (pad.buttonEast.wasPressedThisFrame)
                 {
