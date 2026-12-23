@@ -8,7 +8,7 @@ Partidas rápidas de futebol de rua com equipes fictícias, arenas compactas, co
 
 ## Estado atual
 
-**Base de protótipo Unity com gerador de cenas — ainda não é uma build testada ou instalável.**
+**Base de protótipo Unity com gerador de cenas e workflow de compilação automatizada configurado — ainda não é uma build iOS testada ou instalável.**
 
 O repositório já contém:
 - movimentação do atleta, joystick virtual e troca do jogador controlado;
@@ -90,3 +90,7 @@ O protótipo oferece controles por toque e uma camada de gamepad. O joystick vir
 ## Desempenho mobile
 
 O gerador configura um alvo inicial de 60 FPS para iOS/Android e desativa VSync nessas plataformas. O alvo é uma solicitação ao runtime, não uma garantia de desempenho; a taxa real precisa ser medida em dispositivo físico.
+
+## Verificação automatizada
+
+Foi adicionado o workflow manual `.github/workflows/quadra-unity-ci.yml` para gerar cenas, executar o validador estrutural e compilar um player Linux de verificação no Unity 2022.3.74f1. Para executá-lo, configure os segredos `UNITY_LICENSE`, `UNITY_EMAIL` e `UNITY_PASSWORD` em Settings → Secrets and variables → Actions e rode **Actions → QUADRA Unity CI → Run workflow**. A compilação Linux verifica a compilação dos scripts e a geração das cenas; não equivale a uma build iOS nem a um teste de partida em aparelho.
