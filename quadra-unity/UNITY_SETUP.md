@@ -219,6 +219,12 @@ Quando a bola fica sem dono — inclusive após uma defesa do goleiro — a IA d
 
 Os parâmetros `interceptHorizon`, `interceptSampleStep`, `interceptSpeedEstimate` e `looseBallSupportSpread` são verificados pelo validador. A velocidade do atleta é uma estimativa, não uma simulação de pathfinding; quique, colisões e mudanças bruscas de direção podem alterar o ponto real. Ajustar no Play Mode com rebotes laterais, bolas lentas e bolas rápidas.
 
+## Disputas defensivas e retomada de pressão
+
+A IA defensiva agora diferencia o intervalo após uma disputa corporal vencida e uma tentativa frustrada. Ao vencer, respeita uma recuperação maior antes de iniciar outra ação; se falhar, pode tentar novamente mais cedo, desde que os requisitos reais de distância e posse ainda sejam atendidos por `PlayerActions.BodyChallenge`. Isso evita que uma tentativa fora de tempo deixe o defensor passivo durante todo o intervalo padrão de ações.
+
+Os campos `failedChallengeRetryDelay` e `successfulChallengeRecovery` são validados. O ajuste não garante roubo de bola: alcance, proteção do adversário e cooldown interno continuam limitando a ação. Avaliar no Play Mode para evitar disputas repetidas com aparência de spam.
+
 A IA de equipe distribui os jogadores de apoio entre faixas preferenciais (esquerda, central e direita), ponderadas pela distância, pressão adversária e ocupação por companheiros. O campo `supportLanePreferenceWeight` controla o quanto cada atleta tende a preservar sua faixa. Na recomposição defensiva, os marcadores recebem índices distintos dos adversários quando um jogador está destacado para pressionar a bola. Validar no Play Mode se a distribuição permanece natural em diferentes formações.
 
 
