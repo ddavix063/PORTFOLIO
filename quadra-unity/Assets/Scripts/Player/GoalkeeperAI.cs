@@ -66,7 +66,7 @@ namespace Quadra
         {
             if (!ball || !body) return;
 
-            Vector3 ballPosition = ball.transform.position;
+            Vector3 ballPosition = ball.PhysicsPosition;
             float targetX = 0f;
             float predictedCrossingX = 0f;
             bool hasPredictedShot = false;
