@@ -30,6 +30,7 @@ Inicial → Jogar → Selecionar equipe → Formação → Arena → Partida →
 - Chute com direção e força.
 - Posse e disputa de bola.
 - Proteção de bola com botão pressionado: reduz a velocidade do portador, limita os toques de condução e ajuda a manter o corpo entre o adversário e a bola.
+- Disputa física contextual: o botão CORPO tenta ganhar posição e deslocar o portador adversário em curta distância; o sprint aumenta moderadamente o impacto e a proteção reduz a eficácia do contato.
 - Sprint com botão pressionado: acelera o atleta enquanto há movimento, consome uma reserva de energia e exige recuperação após o esgotamento; a barra de energia deve permanecer legível no HUD.
 - Finta contextual: com a posse, o botão FINTA executa um corte lateral breve, alternando o lado a cada uso; a ação desloca o atleta sem soltar a bola, possui recarga e provoca uma pequena hesitação em um marcador de IA próximo.
 - Goleiros que acompanham a largura da bola na linha de gol e antecipam a trajetória lateral de finalizações.
