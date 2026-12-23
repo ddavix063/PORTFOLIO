@@ -68,6 +68,13 @@ namespace Quadra.EditorTools
             if (!actions.Contains("BeginShotCharge") || !actions.Contains("ShootCharged")
                 || !actions.Contains("kickAccepted") || !actions.Contains("PlayShot(chargeMultiplierTo01"))
                 issues.Add("Projeto: PlayerActions sem confirmação física antes da animação de chute.");
+            int cancelStart = actions.IndexOf("public void CancelShotCharge()");
+            int cancelEnd = cancelStart >= 0 ? actions.IndexOf("\n        }", cancelStart) : -1;
+            string cancelMethod = cancelStart >= 0 && cancelEnd > cancelStart
+                ? actions.Substring(cancelStart, cancelEnd - cancelStart)
+                : string.Empty;
+            if (!cancelMethod.Contains("animator.CancelShotCharge()"))
+                issues.Add("Projeto: cancelamento do chute não limpa a preparação visual do atleta.");
             if (!animator.Contains("SetShotCharge") || !animator.Contains("shotChargeActive")
                 || !animator.Contains("float impact = 1f - Mathf.SmoothStep")
                 || !animator.Contains("float recovery = Mathf.SmoothStep(0.08f, 0.48f, progress)")
