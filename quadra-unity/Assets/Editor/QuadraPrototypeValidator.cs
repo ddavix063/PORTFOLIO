@@ -77,8 +77,15 @@ namespace Quadra.EditorTools
                     continue;
                 }
                 if (!visual.Find("Jersey") || !visual.Find("Head") || !visual.Find("Shorts")
+                    || !visual.Find("Arm_Left") || !visual.Find("Arm_Right")
                     || !visual.Find("Leg_Left") || !visual.Find("Leg_Right"))
-                    issues.Add("Arena: modelo visual incompleto: " + player.name + ".");
+                    issues.Add("Arena: modelo visual incompleto ou sem pivôs de membros: " + player.name + ".");
+                else
+                {
+                    if (visual.Find("Arm_Left").childCount == 0 || visual.Find("Arm_Right").childCount == 0
+                        || visual.Find("Leg_Left").childCount == 0 || visual.Find("Leg_Right").childCount == 0)
+                        issues.Add("Arena: pivôs de braços/pernas sem malha filha: " + player.name + ".");
+                }
                 PlayerVisualAnimator visualAnimator = player.GetComponent<PlayerVisualAnimator>();
                 if (!visualAnimator)
                     issues.Add("Arena: animação procedural ausente: " + player.name + ".");
