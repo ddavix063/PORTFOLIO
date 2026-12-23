@@ -180,10 +180,12 @@ namespace Quadra.EditorTools
             PlayerMotor[] awayPlayers = CreateTeam(awayRoot, "Away", awayMaterial, ball, false);
 
             TeamStatsController homeStats = homeRoot.gameObject.AddComponent<TeamStatsController>();
+            SetEnum(homeStats, "side", (int)TeamSide.Home);
             SetObject(homeStats, "team", homeTeamDefinition);
             SetArray(homeStats, "players", homePlayers);
 
             TeamStatsController awayStats = awayRoot.gameObject.AddComponent<TeamStatsController>();
+            SetEnum(awayStats, "side", (int)TeamSide.Away);
             SetObject(awayStats, "team", awayTeamDefinition);
             SetArray(awayStats, "players", awayPlayers);
 
@@ -201,10 +203,12 @@ namespace Quadra.EditorTools
             Transform[] awaySpawns = GetSpawnPoints(awayRoot);
 
             TeamFormationController homeFormation = homeRoot.gameObject.AddComponent<TeamFormationController>();
+            SetEnum(homeFormation, "side", (int)TeamSide.Home);
             SetArray(homeFormation, "spawnPoints", homeSpawns);
             SetObject(homeFormation, "formation", defaultFormation);
 
             TeamFormationController awayFormation = awayRoot.gameObject.AddComponent<TeamFormationController>();
+            SetEnum(awayFormation, "side", (int)TeamSide.Away);
             SetArray(awayFormation, "spawnPoints", awaySpawns);
             SetObject(awayFormation, "formation", defaultFormation);
             SetBool(awayFormation, "mirrorForwardAxis", true);
