@@ -286,6 +286,9 @@ namespace Quadra.EditorTools
                 SerializedProperty markingDepth = aiSo.FindProperty("markingDepth");
                 SerializedProperty centralCoverDepth = aiSo.FindProperty("centralCoverDepth");
                 SerializedProperty coverLaneSpacing = aiSo.FindProperty("coverLaneSpacing");
+                SerializedProperty transitionRecoveryDuration = aiSo.FindProperty("transitionRecoveryDuration");
+                SerializedProperty transitionRetreatDepth = aiSo.FindProperty("transitionRetreatDepth");
+                SerializedProperty transitionCompactSpacing = aiSo.FindProperty("transitionCompactSpacing");
                 SerializedProperty courtExtents = aiSo.FindProperty("courtHalfExtents");
                 SerializedProperty interceptHorizon = aiSo.FindProperty("interceptHorizon");
                 SerializedProperty interceptSampleStep = aiSo.FindProperty("interceptSampleStep");
@@ -307,6 +310,12 @@ namespace Quadra.EditorTools
                     issues.Add("Arena: profundidade da cobertura central inválida.");
                 if (coverLaneSpacing == null || coverLaneSpacing.floatValue < 0.5f || coverLaneSpacing.floatValue > 2.5f)
                     issues.Add("Arena: espaçamento das linhas de cobertura inválido.");
+                if (transitionRecoveryDuration == null || transitionRecoveryDuration.floatValue < 0.3f || transitionRecoveryDuration.floatValue > 2f)
+                    issues.Add("Arena: duração da recomposição após perda da posse inválida.");
+                if (transitionRetreatDepth == null || transitionRetreatDepth.floatValue < 0.8f || transitionRetreatDepth.floatValue > 4f)
+                    issues.Add("Arena: profundidade de recuo na transição defensiva inválida.");
+                if (transitionCompactSpacing == null || transitionCompactSpacing.floatValue < 0.4f || transitionCompactSpacing.floatValue > 1.5f)
+                    issues.Add("Arena: espaçamento compacto da transição defensiva inválido.");
 
                 const string teamAiSourcePath = "Assets/Scripts/Player/TeamAIController.cs";
                 if (!System.IO.File.Exists(teamAiSourcePath))
@@ -315,8 +324,10 @@ namespace Quadra.EditorTools
                 {
                     string teamAiSource = System.IO.File.ReadAllText(teamAiSourcePath);
                     if (!teamAiSource.Contains("GetDefensiveMark")
-                        || !teamAiSource.Contains("assigned[bestOpponentIndex] = true;"))
-                        issues.Add("Projeto: atribuição dinâmica e sem duplicação preferencial de marcadores ausente.");
+                        || !teamAiSource.Contains("assigned[bestOpponentIndex] = true;")
+                        || !teamAiSource.Contains("defensiveTransitionUntil")
+                        || !teamAiSource.Contains("recoveryAnchor"))
+                        issues.Add("Projeto: marcação dinâmica ou recomposição compacta após perda da posse ausente.");
                 }
 
                 if (courtExtents == null || courtExtents.vector2Value.x <= 0f || courtExtents.vector2Value.y <= 0f)
