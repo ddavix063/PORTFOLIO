@@ -219,3 +219,10 @@ A IA de equipe distribui os jogadores de apoio entre faixas preferenciais (esque
 ## Goleiros — previsão de trajetória
 
 A previsão lateral do goleiro só é aplicada quando a bola está se deslocando em direção à linha protegida e o cruzamento previsto ocorre dentro de `predictionLimit`. Não se deve limitar artificialmente tempos de chegada longos ao horizonte máximo, pois isso faz o goleiro reagir a uma posição de interceptação prematura. O validador verifica o horizonte de previsão, a velocidade de deslocamento e o alcance lateral. Testar chutes cruzados e rasteiros no Play Mode; mergulhos e animações de defesa ainda não fazem parte deste protótipo.
+
+
+## Goleiros — reação lateral procedural
+
+Quando a bola viaja em direção ao gol, a previsão calcula o ponto de cruzamento. Se a bola estiver próxima da linha e o ponto previsto exigir deslocamento lateral significativo, o goleiro inicia uma reação curta: aumenta temporariamente a velocidade lateral e inclina o modelo visual na direção da defesa. A recarga impede que a animação seja reiniciada a cada passo de física. Os parâmetros de duração, recarga, distância de disparo, velocidade e inclinação são validados pelo menu **Tools > QUADRA > Validate Prototype**.
+
+Esta é uma reação procedural simples, não uma defesa física completa: o collider continua vertical, não há animação de corpo inteiro, captura da bola ou garantia de bloqueio do chute. Ajustar e testar chutes centrais, cruzados e rasteiros no Play Mode.
