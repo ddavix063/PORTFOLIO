@@ -78,7 +78,7 @@ namespace Quadra
             if (resultText)
             {
                 string outcome = homeScore == awayScore ? "EMPATE" : homeScore > awayScore ? "VITÓRIA DA CASA" : "VITÓRIA VISITANTE";
-                resultText.text = outcome + "\\n" + homeScore + "  —  " + awayScore;
+                resultText.text = outcome + "\n" + homeScore + "  —  " + awayScore;
             }
         }
 
