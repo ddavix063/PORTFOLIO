@@ -181,6 +181,25 @@ namespace Quadra.EditorTools
                     issues.Add("Arena: limiar dos gatilhos do controle inválido.");
                 if (skillThreshold == null || skillThreshold.floatValue < 0.2f || skillThreshold.floatValue > 0.95f)
                     issues.Add("Arena: limiar de gesto do analógico direito inválido.");
+                string gamepadSourcePath = "Assets/Scripts/Player/GamepadInputController.cs";
+                if (System.IO.File.Exists(gamepadSourcePath))
+                {
+                    string gamepadSource = System.IO.File.ReadAllText(gamepadSourcePath);
+                    if (!gamepadSource.Contains("actions.ThroughPass()")
+                        || !gamepadSource.Contains("actions.LobPass()")
+                        || !gamepadSource.Contains("actions.Shoot(finesseHeld)")
+                        || !gamepadSource.Contains("actions.SlideTackle()"))
+                        issues.Add("Arena: comandos contextuais de ataque/defesa do gamepad estão incompletos.");
+                }
+                string ballSourcePath = "Assets/Scripts/Ball/BallController.cs";
+                if (System.IO.File.Exists(ballSourcePath))
+                {
+                    string ballSource = System.IO.File.ReadAllText(ballSourcePath);
+                    if (!ballSource.Contains("finesseCurveAcceleration")
+                        || !ballSource.Contains("lobPassLift")
+                        || !ballSource.Contains("finesseCurveUntil"))
+                        issues.Add("Arena: perfis físicos de passe alto/chute colocado ausentes.");
+                }
             }
             if (formations.Length < 2) issues.Add("Arena: esperados 2 TeamFormationController; encontrados " + formations.Length + ".");
             if (teamAIs.Length < 2) issues.Add("Arena: esperados 2 TeamAIController; encontrados " + teamAIs.Length + ".");
