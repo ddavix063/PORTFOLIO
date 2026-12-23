@@ -35,12 +35,14 @@ namespace Quadra
             Vector2 move = ReadStick(horizontalAxis, verticalAxis);
             teamController.SetGamepadMovement(move);
 
-            if (Input.GetKeyDown(KeyCode.JoystickButton4))
-                teamController.SelectNearestToBall(); // LB: player switch to nearest defender
-
             PlayerActions actions = teamController.ActiveActions;
+            bool hasBall = actions && actions.HasPossession;
+            if (Input.GetKeyDown(KeyCode.JoystickButton4))
+            {
+                if (hasBall) teamController.TriggerAttackingRun(); // LB: send a teammate on an attacking run
+                else teamController.SelectNearestToBall(); // LB: switch to nearest defender
+            }
             if (!actions) return;
-            bool hasBall = actions.HasPossession;
 
             // A: short pass in possession; hold to contain/jockey when defending.
             if (Input.GetKeyDown(KeyCode.JoystickButton0))
