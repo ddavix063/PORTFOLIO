@@ -127,6 +127,7 @@ namespace Quadra
             return point;
         }
 
+        // Adds local steering away from nearby teammates to reduce bunching during support runs.
         private Vector3 GetTeammateSeparation()
         {
             if (teammates == null || teammateSeparationWeight <= 0f) return Vector3.zero;
