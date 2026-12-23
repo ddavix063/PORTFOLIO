@@ -3,20 +3,22 @@ using UnityEngine.SceneManagement;
 
 namespace Quadra
 {
-    /// <summary>Small scene-level controller for the initial menu, pause and match panels.</summary>
+    /// <summary>Scene-level controller for the main menu, pause and scene flow.</summary>
     public class GameFlowController : MonoBehaviour
     {
         [SerializeField] private GameObject mainMenuPanel;
         [SerializeField] private GameObject pausePanel;
         [SerializeField] private GameObject settingsPanel;
         [SerializeField] private string arenaSceneName = "Arena_01";
+        [SerializeField] private string mainMenuSceneName = "MainMenu";
+        [SerializeField] private bool showMainMenuOnStart = true;
 
         private bool isPaused;
 
         private void Start()
         {
             Time.timeScale = 1f;
-            SetActive(mainMenuPanel, true);
+            if (showMainMenuOnStart) SetActive(mainMenuPanel, true);
             SetActive(pausePanel, false);
             SetActive(settingsPanel, false);
         }
@@ -46,6 +48,14 @@ namespace Quadra
             SetActive(pausePanel, false);
         }
 
+        public void ReturnToMainMenu()
+        {
+            Time.timeScale = 1f;
+            isPaused = false;
+            if (!string.IsNullOrWhiteSpace(mainMenuSceneName))
+                SceneManager.LoadScene(mainMenuSceneName);
+        }
+
         public void OpenSettings()
         {
             SetActive(mainMenuPanel, false);
@@ -54,18 +64,8 @@ namespace Quadra
 
         public void BackToMainMenu()
         {
-            isPaused = false;
-            Time.timeScale = 1f;
             SetActive(settingsPanel, false);
-            SetActive(pausePanel, false);
             SetActive(mainMenuPanel, true);
-        }
-
-        public void LoadMainMenu(string sceneName)
-        {
-            Time.timeScale = 1f;
-            if (!string.IsNullOrWhiteSpace(sceneName))
-                SceneManager.LoadScene(sceneName);
         }
 
         public void QuitGame()
