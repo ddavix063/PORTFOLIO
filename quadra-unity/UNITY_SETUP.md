@@ -226,3 +226,10 @@ A previsão lateral do goleiro só é aplicada quando a bola está se deslocando
 Quando a bola viaja em direção ao gol, a previsão calcula o ponto de cruzamento. Se a bola estiver próxima da linha e o ponto previsto exigir deslocamento lateral significativo, o goleiro inicia uma reação curta: aumenta temporariamente a velocidade lateral e inclina o modelo visual na direção da defesa. A recarga impede que a animação seja reiniciada a cada passo de física. Os parâmetros de duração, recarga, distância de disparo, velocidade e inclinação são validados pelo menu **Tools > QUADRA > Validate Prototype**.
 
 Esta é uma reação procedural simples, não uma defesa física completa: o collider continua vertical, não há animação de corpo inteiro, captura da bola ou garantia de bloqueio do chute. Ajustar e testar chutes centrais, cruzados e rasteiros no Play Mode.
+
+
+## Goleiros — alcance físico durante a defesa
+
+Além da inclinação visual e do deslocamento acelerado, o CapsuleCollider do goleiro aumenta temporariamente seu raio durante o mergulho e desloca levemente seu centro na direção da defesa. Isso amplia a área física de bloqueio por um intervalo curto; a bola continua usando a colisão física normal do Rigidbody e pode desviar conforme os materiais físicos configurados. Ao terminar o mergulho, raio e centro originais são restaurados.
+
+O validador verifica o intervalo do multiplicador de raio, alcance lateral adicional e presença/tamanho do CapsuleCollider. Isso ainda não representa animação de queda, agarrão ou defesa garantida: a resposta do rebote depende da simulação física e precisa ser ajustada no Play Mode.
