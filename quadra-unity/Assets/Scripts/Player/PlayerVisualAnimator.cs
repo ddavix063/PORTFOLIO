@@ -72,6 +72,17 @@ namespace Quadra
 
         private void LateUpdate()
         {
+            // Resolve dependencies lazily: generated objects may attach this
+            // component before PlayerMotor, so Awake alone is not sufficient.
+            if (!motor) motor = GetComponent<PlayerMotor>();
+            if (!visualRoot) visualRoot = transform.Find("Visual");
+            if (visualRoot)
+            {
+                if (!leftArm) leftArm = visualRoot.Find("Arm_Left");
+                if (!rightArm) rightArm = visualRoot.Find("Arm_Right");
+                if (!leftLeg) leftLeg = visualRoot.Find("Leg_Left");
+                if (!rightLeg) rightLeg = visualRoot.Find("Leg_Right");
+            }
             if (!visualRoot || !motor) return;
 
             float movement = Mathf.Clamp01(motor.MoveDirection.magnitude);
