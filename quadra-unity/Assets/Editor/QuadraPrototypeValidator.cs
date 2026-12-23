@@ -1120,6 +1120,10 @@ namespace Quadra.EditorTools
                 SerializedObject statsSo = new SerializedObject(stats);
                 CheckReference(statsSo, "team", "Arena: equipe sem asset de atributos.", issues);
                 CheckArray(statsSo, "players", "Arena: atributos sem jogadores associados.", issues);
+                SerializedProperty statsPlayers = statsSo.FindProperty("players");
+                if (statsPlayers != null && statsPlayers.arraySize != 3)
+                    issues.Add("Arena: cada equipe deve aplicar atributos aos três jogadores de linha.");
+                ValidateMotorArray(statsPlayers, "atributos da equipe", issues);
             }
 
             foreach (TeamAppearanceController appearance in appearances)
@@ -1127,6 +1131,12 @@ namespace Quadra.EditorTools
                 SerializedObject appearanceSo = new SerializedObject(appearance);
                 CheckReference(appearanceSo, "team", "Arena: paleta visual sem equipe atribuída.", issues);
                 CheckArray(appearanceSo, "players", "Arena: paleta visual sem jogadores associados.", issues);
+                SerializedProperty appearancePlayers = appearanceSo.FindProperty("players");
+                if (appearancePlayers != null && appearancePlayers.arraySize != 3)
+                    issues.Add("Arena: a paleta visual deve cobrir os três jogadores de linha.");
+                ValidateMotorArray(appearancePlayers, "visual da equipe", issues);
+                CheckArray(appearanceSo, "additionalVisualRoots",
+                    "Arena: goleiro sem raiz visual vinculada à paleta da equipe.", issues);
             }
 
             foreach (TeamAIController teamAI in teamAIs)
@@ -1151,8 +1161,8 @@ namespace Quadra.EditorTools
                 SerializedProperty formationAsset = formationSo.FindProperty("formation");
                 FormationDefinition definition = formationAsset != null
                     ? formationAsset.objectReferenceValue as FormationDefinition : null;
-                if (definition && (definition.PlayerOffsets == null || definition.PlayerOffsets.Length < 3))
-                    issues.Add("Arena: asset de formação precisa conter pelo menos três posições.");
+                if (definition && (definition.PlayerOffsets == null || definition.PlayerOffsets.Length != 3))
+                    issues.Add("Arena: asset de formação deve conter exatamente três posições para os atletas de linha.");
             }
 
             if (follow)
