@@ -106,7 +106,7 @@ namespace Quadra
         {
             if (sprintLocked && stamina >= sprintUnlockThreshold) sprintLocked = false;
 
-            bool activelySprinting = sprintRequested && !shielding && !sprintLocked
+            bool activelySprinting = sprintRequested && !shielding && !containMode && !sprintLocked
                 && stamina > sprintMinimumThreshold && hasMovementInput;
             IsSprinting = activelySprinting;
 
@@ -144,7 +144,7 @@ namespace Quadra
                 IsSprinting = false;
                 staminaRecoveryAt = Time.time + staminaRecoveryDelay;
             }
-            else if (shielding || sprintLocked || stamina <= sprintMinimumThreshold)
+            else if (shielding || containMode || sprintLocked || stamina <= sprintMinimumThreshold)
             {
                 sprintRequested = false;
             }
