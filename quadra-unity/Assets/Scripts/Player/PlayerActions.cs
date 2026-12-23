@@ -23,7 +23,7 @@ namespace Quadra
         {
             if (!ball || !motor) return;
             if (Vector3.Distance(transform.position, ball.transform.position) <= controlDistance * controlMultiplier)
-                ball.TryClaim(motor, controlDistance);
+                ball.TryClaim(motor, controlDistance * controlMultiplier);
         }
 
         public void Pass()
