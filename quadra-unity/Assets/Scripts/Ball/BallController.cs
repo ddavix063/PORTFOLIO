@@ -53,11 +53,14 @@ namespace Quadra
         private float kickerClaimBlockedUntil;
         private float lastFeintAt = -10f;
         private PlayerMotor lastFeintOwner;
+        private float lastFeintSide = 1f;
+        private Vector3 lastControlDirection;
 
         public PlayerMotor Owner => owner;
         public PlayerMotor LastKicker => lastKicker;
         public PlayerMotor LastFeintOwner => lastFeintOwner;
         public float LastFeintAt => lastFeintAt;
+        public float LastFeintSide => lastFeintSide;
         public float LastTouchTime => lastTouchTime;
         public Vector3 Velocity => body ? body.velocity : Vector3.zero;
         public Vector3 PhysicsPosition => body ? body.position : transform.position;
@@ -96,12 +99,24 @@ namespace Quadra
             }
             Vector3 controlDirection = movement > 0.08f
                 ? owner.MoveDirection.normalized : owner.transform.forward;
+            float turnIntensity = 0f;
+            if (movement > 0.08f && lastControlDirection.sqrMagnitude > 0.01f)
+            {
+                float turnDot = Vector3.Dot(lastControlDirection, controlDirection);
+                turnIntensity = Mathf.InverseLerp(0.8f, -0.25f, turnDot);
+            }
+            if (movement > 0.08f) lastControlDirection = controlDirection;
             dribblePhase += Time.fixedDeltaTime * touchFrequency * Mathf.Lerp(0.45f, 1f, movement);
 
-            // Pequenos toques alternados dão vida à condução sem prender a bola ao atleta.
+            // A ball is nudged toward the outside of a turn instead of cutting through the player's feet.
             float side = !shielding && movement > 0.08f
                 ? Mathf.Sin(dribblePhase) * sideTouchAmount * movement
+                    + turnIntensity * 0.12f * Mathf.Sign(Vector3.Dot(
+                        Vector3.Cross(lastControlDirection, controlDirection), Vector3.up) + 0.001f)
                 : 0f;
+            if (!shielding && movement > 0.08f && lastFeintOwner == owner
+                && Time.time - lastFeintAt < 0.24f)
+                side += lastFeintSide * 0.2f * (1f - (Time.time - lastFeintAt) / 0.24f);
 
             Vector3 target = owner.transform.position
                 + controlDirection * distance
@@ -115,11 +130,12 @@ namespace Quadra
             body.angularVelocity *= 0.92f;
         }
 
-        public void RegisterFeint(PlayerMotor player)
+        public void RegisterFeint(PlayerMotor player, float side)
         {
             if (!player || owner != player) return;
             lastFeintOwner = player;
             lastFeintAt = Time.time;
+            lastFeintSide = Mathf.Abs(side) < 0.1f ? 1f : Mathf.Sign(side);
         }
 
         public bool Kick(PlayerMotor kicker, Vector3 direction, bool shot, float powerMultiplier = 1f,
