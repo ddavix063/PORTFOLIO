@@ -165,7 +165,7 @@ namespace Quadra
                 }
                 else if (ball.Owner != null)
                 {
-                    actions.Tackle();
+                    actions.BodyChallenge();
                 }
             }
         }
