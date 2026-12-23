@@ -264,10 +264,12 @@ namespace Quadra.EditorTools
             const string flowPath = "Assets/Scripts/Core/GameFlowController.cs";
             const string keeperPath = "Assets/Scripts/Player/GoalkeeperAI.cs";
             const string matchPath = "Assets/Scripts/Core/MatchManager.cs";
+            const string actionsPath = "Assets/Scripts/Player/PlayerActions.cs";
             const string stickPath = "Assets/Scripts/Player/TouchStick.cs";
             if (!System.IO.File.Exists(gamepadPath) || !System.IO.File.Exists(motorPath)
                 || !System.IO.File.Exists(flowPath) || !System.IO.File.Exists(keeperPath)
-                || !System.IO.File.Exists(matchPath) || !System.IO.File.Exists(stickPath))
+                || !System.IO.File.Exists(matchPath) || !System.IO.File.Exists(actionsPath)
+                || !System.IO.File.Exists(stickPath))
             {
                 issues.Add("Projeto: scripts de recuperação de controles, reset ou goleiro ausentes.");
                 return;
@@ -278,6 +280,7 @@ namespace Quadra.EditorTools
             string flow = System.IO.File.ReadAllText(flowPath);
             string keeper = System.IO.File.ReadAllText(keeperPath);
             string match = System.IO.File.ReadAllText(matchPath);
+            string actions = System.IO.File.ReadAllText(actionsPath);
             string stick = System.IO.File.ReadAllText(stickPath);
             if (!gamepad.Contains("usingInputSystemPad")
                 || !gamepad.Contains("ReleaseHeldControls();")
@@ -286,6 +289,13 @@ namespace Quadra.EditorTools
             if (!motor.Contains("facingOverrideUntil = 0f;")
                 || !motor.Contains("actionCarryUntil = 0f;"))
                 issues.Add("Atletas: ResetTo não limpa todos os estados temporários.");
+            if (!actions.Contains("public void ResetForKickoff()")
+                || !actions.Contains("nextTackleTime = Time.time;")
+                || !actions.Contains("nextBodyChallengeTime = Time.time;")
+                || !actions.Contains("nextFeintTime = Time.time;")
+                || !actions.Contains("nextSlideTackleTime = Time.time;")
+                || !match.Contains("actions.ResetForKickoff();"))
+                issues.Add("Atletas: reinício não limpa estados e recargas das ações individuais.");
             if (!flow.Contains("private void OnDisable()")
                 || !flow.Contains("Time.timeScale = 1f;"))
                 issues.Add("Fluxo: encerramento/troca de cena não restaura a escala de tempo.");
