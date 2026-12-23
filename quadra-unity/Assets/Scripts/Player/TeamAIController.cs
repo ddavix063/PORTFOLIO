@@ -16,6 +16,11 @@ namespace Quadra
         [SerializeField] private float supportDepth = 2.2f;
         [SerializeField] private float supportWidth = 3f;
         [SerializeField, Range(0f, 3f)] private float supportLanePreferenceWeight = 1.35f;
+        [Header("Off-Ball Receiving Movement")]
+        [SerializeField, Range(0.5f, 3.5f)] private float receivingLeadDistance = 1.6f;
+        [SerializeField, Range(1.5f, 4.5f)] private float receiverMinimumSeparation = 2.4f;
+        [SerializeField, Range(0.2f, 2f)] private float receivingSpaceWeight = 1.1f;
+        [SerializeField, Range(0f, 1.5f)] private float receivingLaneRiskWeight = 0.85f;
         [SerializeField] private Vector2 courtHalfExtents = new Vector2(8.5f, 7.2f);
         [Header("Loose Ball Recovery")]
         [SerializeField, Range(0.1f, 1.2f)] private float interceptHorizon = 0.8f;
@@ -83,48 +88,72 @@ namespace Quadra
             float bestScore = float.MaxValue;
             float preferredLane = SupportLanes[playerIndex % SupportLanes.Length];
 
-            for (int laneIndex = 0; laneIndex < SupportLanes.Length; laneIndex++)
+            // Lead the receiver into the space the moving carrier is approaching.
+            Vector3 carrierMovement = ball.Owner ? ball.Owner.MoveDirection : Vector3.zero;
+            carrierMovement.y = 0f;
+            if (carrierMovement.sqrMagnitude > 0.01f)
+                carrierMovement.Normalize();
+            else
+                carrierMovement = attackDirection;
+
+            Vector3 leadOffset = carrierMovement * receivingLeadDistance;
+            leadOffset = Vector3.ProjectOnPlane(leadOffset, attackDirection) * 0.35f
+                + attackDirection * Mathf.Max(0f, Vector3.Dot(leadOffset, attackDirection));
+
+            // Three depths by three lanes: each AI receiver can select a distinct
+            // reachable pocket instead of converging on one fixed support point.
+            for (int depthStep = 0; depthStep < 3; depthStep++)
             {
-                Vector3 candidate = carrierPosition + attackDirection * depth
-                    + right * (SupportLanes[laneIndex] * supportWidth);
-                candidate.x = Mathf.Clamp(candidate.x, -courtHalfExtents.x, courtHalfExtents.x);
-                candidate.z = Mathf.Clamp(candidate.z, -courtHalfExtents.y, courtHalfExtents.y);
-
-                float nearestOpponent = 5f;
-                if (opponents != null)
+                float depthOffset = (depthStep - 1) * 1.15f;
+                for (int laneIndex = 0; laneIndex < SupportLanes.Length; laneIndex++)
                 {
-                    for (int j = 0; j < opponents.Length; j++)
+                    Vector3 candidate = carrierPosition + attackDirection * (depth + depthOffset)
+                        + right * (SupportLanes[laneIndex] * supportWidth) + leadOffset;
+                    candidate.x = Mathf.Clamp(candidate.x, -courtHalfExtents.x, courtHalfExtents.x);
+                    candidate.z = Mathf.Clamp(candidate.z, -courtHalfExtents.y, courtHalfExtents.y);
+
+                    float nearestOpponent = 6f;
+                    if (opponents != null)
                     {
-                        PlayerMotor opponent = opponents[j];
-                        if (!opponent) continue;
-                        float distance = Vector3.Distance(candidate, opponent.transform.position);
-                        if (distance < nearestOpponent) nearestOpponent = distance;
+                        for (int j = 0; j < opponents.Length; j++)
+                        {
+                            PlayerMotor opponent = opponents[j];
+                            if (!opponent) continue;
+                            nearestOpponent = Mathf.Min(nearestOpponent,
+                                Vector3.Distance(candidate, opponent.transform.position));
+                        }
                     }
-                }
 
-                float teammateCrowding = 0f;
-                if (players != null)
-                {
-                    for (int j = 0; j < players.Length; j++)
+                    float teammateCrowding = 0f;
+                    if (players != null)
                     {
-                        PlayerMotor teammate = players[j];
-                        if (!teammate || teammate == player) continue;
-                        float spacing = Vector3.Distance(candidate, teammate.transform.position);
-                        if (spacing < 2.2f) teammateCrowding += (2.2f - spacing) * 1.8f;
+                        for (int j = 0; j < players.Length; j++)
+                        {
+                            PlayerMotor teammate = players[j];
+                            if (!teammate || teammate == player || teammate == ball.Owner) continue;
+                            float spacing = Vector3.Distance(candidate, teammate.transform.position);
+                            if (spacing < receiverMinimumSeparation)
+                                teammateCrowding += (receiverMinimumSeparation - spacing) * 1.9f;
+                        }
                     }
-                }
 
-                // Prefer reachable lanes that are not already occupied by a defender
-                // or another teammate, while keeping the run connected to the carrier.
-                float lanePreferencePenalty = Mathf.Abs(SupportLanes[laneIndex] - preferredLane)
-                    * supportLanePreferenceWeight;
-                float score = Vector3.Distance(player.transform.position, candidate) * 0.18f
-                    - Mathf.Min(nearestOpponent, 5f) * 0.9f + teammateCrowding
-                    + lanePreferencePenalty;
-                if (score < bestScore)
-                {
-                    bestScore = score;
-                    bestPoint = candidate;
+                    float carrierDistance = Vector3.Distance(candidate, carrierPosition);
+                    float connectionPenalty = carrierDistance < 1.8f
+                        ? (1.8f - carrierDistance) * 2.2f
+                        : carrierDistance > 7.2f ? (carrierDistance - 7.2f) * 0.9f : 0f;
+                    float laneRisk = GetPassLaneRisk(carrierPosition, candidate);
+                    float lanePreferencePenalty = Mathf.Abs(SupportLanes[laneIndex] - preferredLane)
+                        * supportLanePreferenceWeight;
+                    float reachCost = Vector3.Distance(player.transform.position, candidate) * 0.16f;
+                    float spaceReward = Mathf.Min(nearestOpponent, 5f) * receivingSpaceWeight;
+                    float score = reachCost + teammateCrowding + connectionPenalty
+                        + laneRisk * receivingLaneRiskWeight + lanePreferencePenalty - spaceReward;
+
+                    if (score < bestScore)
+                    {
+                        bestScore = score;
+                        bestPoint = candidate;
+                    }
                 }
             }
 
