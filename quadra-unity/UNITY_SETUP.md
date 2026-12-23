@@ -274,3 +274,10 @@ Os parâmetros de alcance, profundidade, altura, recarga e meia-largura útil do
 Além da inclinação visual e do deslocamento acelerado, o CapsuleCollider do goleiro aumenta temporariamente seu raio durante o mergulho e desloca levemente seu centro na direção da defesa. Isso amplia a área física de contato por um intervalo curto. A defesa ativa também calcula o cruzamento previsto e aplica um rebote controlado quando a bola está dentro do alcance configurado. Ao terminar o mergulho, raio e centro originais são restaurados.
 
 O validador verifica o intervalo do multiplicador de raio, alcance lateral adicional e presença/tamanho do CapsuleCollider. Isso ainda não representa animação de queda, agarrão ou defesa garantida: a resposta do rebote depende da simulação física e precisa ser ajustada no Play Mode.
+
+
+## Movimentação sem bola e pontos de recepção
+
+Na fase ofensiva, cada atleta controlado pela IA avalia nove pontos possíveis (três profundidades e três corredores) para oferecer uma linha de passe. A escolha considera distância de deslocamento, espaço em relação aos defensores, congestionamento por companheiros, conexão com o portador e risco geométrico da linha de passe. O ponto recebe uma antecipação curta na direção do movimento do portador, para que o recebedor ataque o espaço à frente em vez de permanecer parado esperando a bola.
+
+Os parâmetros `receivingLeadDistance`, `receiverMinimumSeparation`, `receivingSpaceWeight` e `receivingLaneRiskWeight` regulam a antecipação, o espaçamento e a avaliação do espaço livre; o validador confere seus limites e a presença da lógica no código. A escolha é atualizada no intervalo de decisão da equipe e continua subordinada às ordens existentes de pressão, contra-ataque e corrida ofensiva. É uma heurística de posicionamento, não previsão de trajetória ou pathfinding: testar no Play Mode passes em movimento, trocas rápidas de posse e situações em que dois recebedores disputem o mesmo corredor.
