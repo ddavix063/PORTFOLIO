@@ -80,6 +80,16 @@ namespace Quadra.EditorTools
                 SerializedProperty diveTriggerOffset = goalkeeperSo.FindProperty("diveTriggerOffset");
                 SerializedProperty diveSpeedMultiplier = goalkeeperSo.FindProperty("diveSpeedMultiplier");
                 SerializedProperty diveLeanAngle = goalkeeperSo.FindProperty("diveLeanAngle");
+                SerializedProperty colliderRadiusMultiplier = goalkeeperSo.FindProperty("diveColliderRadiusMultiplier");
+                SerializedProperty colliderReach = goalkeeperSo.FindProperty("diveColliderReach");
+                CapsuleCollider keeperCollider = goalkeeper.GetComponent<CapsuleCollider>();
+                if (colliderRadiusMultiplier == null || colliderRadiusMultiplier.floatValue < 1f
+                    || colliderRadiusMultiplier.floatValue > 1.8f)
+                    issues.Add("Arena: expansão do colisor de defesa inválida.");
+                if (colliderReach == null || colliderReach.floatValue < 0f || colliderReach.floatValue > 0.5f)
+                    issues.Add("Arena: alcance físico do mergulho inválido.");
+                if (!keeperCollider || keeperCollider.radius < 0.2f || keeperCollider.radius > 0.8f)
+                    issues.Add("Arena: colisor físico do goleiro ausente ou fora do intervalo.");
                 if (predictionLimit == null || predictionLimit.floatValue < 0.1f || predictionLimit.floatValue > 2f)
                     issues.Add("Arena: horizonte de previsão do goleiro inválido.");
                 if (movementSpeed == null || movementSpeed.floatValue < 0.5f || movementSpeed.floatValue > 10f)
