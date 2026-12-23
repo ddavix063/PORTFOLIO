@@ -371,3 +371,14 @@ Na finalização após sprint, o estado de corrida é encerrado para a animaçã
 5. **Pressão defensiva:** o defensor que persegue um portador considera uma projeção curta da posição da bola baseada em sua velocidade atual, tentando interceptar a trajetória em vez de perseguir apenas o ponto presente.
 
 Esses comportamentos são heurísticas de gameplay e física simplificada. Precisam ser calibrados em Play Mode, especialmente em passes fortes, curvas rápidas, disputas simultâneas e colisões entre atletas.
+
+
+## Lote de inteligência e finalização — 5 etapas
+
+1. **Interceptação de passes:** a trajetória horizontal prevista considera desaceleração aproximada; a seleção do recebedor também avalia se um adversário consegue chegar antes ao ponto de encontro.
+2. **Apoio sem bola:** profundidade e largura dos corredores de apoio aumentam moderadamente conforme a velocidade real do portador, preservando a separação entre companheiros e a avaliação de espaço.
+3. **Variedade de finalizações:** a IA compara os corredores de chute e penaliza alvos cobertos pela posição atual do goleiro, favorecendo a escolha do lado menos protegido quando existe espaço.
+4. **Bolas aéreas e rebotes:** o contato com o piso aplica retenção horizontal leve e limita o excesso de velocidade vertical após o quique; a bola continua sob controle do Rigidbody.
+5. **Goleiro no um contra um:** quando um atacante controlando a bola se aproxima da área defensiva, o goleiro avança gradualmente e ajusta a cobertura lateral. Ao identificar chute com trajetória prevista, volta a priorizar a linha de defesa.
+
+As previsões de chegada e as respostas da IA são aproximações. A eficácia real, o equilíbrio entre goleiro e atacante e o comportamento dos quiques exigem compilação e testes no Unity Play Mode.
