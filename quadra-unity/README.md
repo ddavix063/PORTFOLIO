@@ -18,7 +18,8 @@ O repositório já contém:
 - câmera de acompanhamento;
 - dados de equipes e formações reutilizáveis, com atributos de velocidade, controle e chute aplicados aos atletas;
 - tela pré-partida no gerador, com seleção independente das equipes da casa/visitante e das formações;
-- controlador visual que aplica a cor principal da equipe aos atletas e atualiza a aparência conforme a equipe selecionada;
+- modelos provisórios estilizados para os atletas, montados com peças 3D separadas (camisa, cabeça, braços, shorts, pernas e chuteiras);
+- controlador visual que aplica a cor primária à camisa e a secundária ao shorts/pernas, preservando materiais de pele e calçado;
 - três formações táticas iniciais (1-1-1, 2-1 e 1-2), com posicionamento ancorado no lado correto da quadra;
 - controlador para aplicar as escolhas da pré-partida e as formações aos pontos de posicionamento;
 - botões táteis de passe, chute, desarme, troca de jogador e pausa;
