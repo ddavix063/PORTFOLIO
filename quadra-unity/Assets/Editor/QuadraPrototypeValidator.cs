@@ -161,6 +161,9 @@ namespace Quadra.EditorTools
                 SerializedProperty shotLaneClearance = aiSo.FindProperty("shotLaneClearance");
                 SerializedProperty maxShotLaneRisk = aiSo.FindProperty("maxShotLaneRisk");
                 SerializedProperty shotTargetOffset = aiSo.FindProperty("shotTargetOffset");
+                SerializedProperty passLeadDistance = aiSo.FindProperty("passLeadDistance");
+                if (passLeadDistance == null || passLeadDistance.floatValue < 0f || passLeadDistance.floatValue > 2.5f)
+                    issues.Add("Arena: distância de antecipação do passe inválida.");
                 if (shotLaneClearance == null || shotLaneClearance.floatValue < 0.5f || shotLaneClearance.floatValue > 2f)
                     issues.Add("Arena: distância de segurança da linha de chute inválida.");
                 if (maxShotLaneRisk == null || maxShotLaneRisk.floatValue < 0f || maxShotLaneRisk.floatValue > 5f)
@@ -183,7 +186,8 @@ namespace Quadra.EditorTools
                 if (!simpleAiSource.Contains("GetShotLaneRisk")
                     || !simpleAiSource.Contains("GetBestShotTarget")
                     || !simpleAiSource.Contains("TryGetBestPassTarget")
-                    || !simpleAiSource.Contains("shotRisk <= maxShotLaneRisk"))
+                    || !simpleAiSource.Contains("shotRisk <= maxShotLaneRisk")
+                    || !simpleAiSource.Contains("candidate.MoveDirection * passLeadDistance"))
                     issues.Add("Projeto: avaliação de corredor de chute ou alternativa de passe ausente.");
             }
             string actionsSourcePath = "Assets/Scripts/Player/PlayerActions.cs";
