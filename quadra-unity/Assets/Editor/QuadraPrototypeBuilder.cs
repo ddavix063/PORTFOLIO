@@ -1,5 +1,6 @@
 #if UNITY_EDITOR
 using TMPro;
+using Quadra;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEditor.Events;
@@ -292,14 +293,15 @@ namespace Quadra.EditorTools
             cameraObject.transform.position = new Vector3(0f, 9f, -8f);
 
             Canvas canvas = CreateCanvas();
-            TMP_Text homeScore = CreateText(canvas.transform, "HomeScore", "0", new Vector2(0.38f, 0.92f), new Vector2(0.08f, 0.08f), 34);
-            TMP_Text awayScore = CreateText(canvas.transform, "AwayScore", "0", new Vector2(0.54f, 0.92f), new Vector2(0.08f, 0.08f), 34);
-            TMP_Text clock = CreateText(canvas.transform, "Clock", "03:00", new Vector2(0.5f, 0.98f), new Vector2(0.08f, 0.07f), 25);
+            Transform uiRoot = uiRoot.Find("SafeAreaRoot");
+            TMP_Text homeScore = CreateText(uiRoot, "HomeScore", "0", new Vector2(0.38f, 0.92f), new Vector2(0.08f, 0.08f), 34);
+            TMP_Text awayScore = CreateText(uiRoot, "AwayScore", "0", new Vector2(0.54f, 0.92f), new Vector2(0.08f, 0.08f), 34);
+            TMP_Text clock = CreateText(uiRoot, "Clock", "03:00", new Vector2(0.5f, 0.98f), new Vector2(0.08f, 0.07f), 25);
             SetObject(matchManager, "homeScoreText", homeScore);
             SetObject(matchManager, "awayScoreText", awayScore);
             SetObject(matchManager, "clockText", clock);
 
-            GameObject resultPanel = CreatePanel(canvas.transform, "ResultPanel", new Vector2(0.5f, 0.5f), new Vector2(0.42f, 0.25f));
+            GameObject resultPanel = CreatePanel(uiRoot, "ResultPanel", new Vector2(0.5f, 0.5f), new Vector2(0.42f, 0.25f));
             TMP_Text resultText = CreateText(resultPanel.transform, "ResultText", "FIM DE JOGO", new Vector2(0.5f, 0.65f), new Vector2(0.9f, 0.4f), 32);
             GameObject restart = CreateButton(resultPanel.transform, "RematchButton", "JOGAR NOVAMENTE", new Vector2(0.5f, 0.25f), new Vector2(0.55f, 0.25f));
             UnityEventTools.AddPersistentListener(restart.GetComponent<Button>().onClick, matchManager.RestartMatch);
@@ -307,19 +309,20 @@ namespace Quadra.EditorTools
             SetObject(matchManager, "resultPanel", resultPanel);
             SetObject(matchManager, "resultText", resultText);
 
-            GameObject stickBase = CreatePanel(canvas.transform, "MovementStick", new Vector2(0.14f, 0.19f), new Vector2(0.2f, 0.28f));
+            GameObject stickBase = CreatePanel(uiRoot, "MovementStick", new Vector2(0.14f, 0.19f), new Vector2(0.2f, 0.28f));
             GameObject stickKnob = CreatePanel(stickBase.transform, "Knob", new Vector2(0.5f, 0.5f), new Vector2(0.42f, 0.42f));
             TouchStick stick = stickBase.AddComponent<TouchStick>();
             SetObject(stick, "baseRect", stickBase.GetComponent<RectTransform>());
             SetObject(stick, "knob", stickKnob.GetComponent<RectTransform>());
 
-            GameObject passObject = CreateButton(canvas.transform, "PassButton", "PASSE", new Vector2(0.82f, 0.2f), new Vector2(0.13f, 0.12f));
-            GameObject shootObject = CreateButton(canvas.transform, "ShootButton", "CHUTE", new Vector2(0.92f, 0.32f), new Vector2(0.14f, 0.14f));
-            GameObject tackleObject = CreateButton(canvas.transform, "TackleButton", "DESARME", new Vector2(0.72f, 0.2f), new Vector2(0.13f, 0.12f));
-            GameObject shieldObject = CreateButton(canvas.transform, "ShieldButton", "PROTEGER", new Vector2(0.82f, 0.38f), new Vector2(0.14f, 0.12f));
-            GameObject sprintObject = CreateButton(canvas.transform, "SprintButton", "CORRER", new Vector2(0.67f, 0.52f), new Vector2(0.14f, 0.12f));
-            GameObject feintObject = CreateButton(canvas.transform, "FeintButton", "FINTA", new Vector2(0.55f, 0.28f), new Vector2(0.12f, 0.1f));
-            GameObject bodyCheckObject = CreateButton(canvas.transform, "BodyCheckButton", "CORPO", new Vector2(0.82f, 0.52f), new Vector2(0.14f, 0.12f));
+            // Compact three-column control cluster; spacing is sized to avoid overlapping touch targets.
+            GameObject tackleObject = CreateButton(uiRoot, "TackleButton", "DESARME", new Vector2(0.69f, 0.16f), new Vector2(0.105f, 0.105f));
+            GameObject passObject = CreateButton(uiRoot, "PassButton", "PASSE", new Vector2(0.81f, 0.16f), new Vector2(0.105f, 0.105f));
+            GameObject shootObject = CreateButton(uiRoot, "ShootButton", "CHUTE", new Vector2(0.93f, 0.16f), new Vector2(0.115f, 0.13f));
+            GameObject sprintObject = CreateButton(uiRoot, "SprintButton", "CORRER", new Vector2(0.69f, 0.30f), new Vector2(0.105f, 0.105f));
+            GameObject shieldObject = CreateButton(uiRoot, "ShieldButton", "PROTEGER", new Vector2(0.81f, 0.30f), new Vector2(0.105f, 0.105f));
+            GameObject bodyCheckObject = CreateButton(uiRoot, "BodyCheckButton", "CORPO", new Vector2(0.93f, 0.30f), new Vector2(0.105f, 0.105f));
+            GameObject feintObject = CreateButton(uiRoot, "FeintButton", "FINTA", new Vector2(0.81f, 0.44f), new Vector2(0.105f, 0.105f));
             TouchActionButton pass = passObject.AddComponent<TouchActionButton>();
             TouchActionButton shoot = shootObject.AddComponent<TouchActionButton>();
             TouchActionButton tackle = tackleObject.AddComponent<TouchActionButton>();
@@ -335,7 +338,7 @@ namespace Quadra.EditorTools
             SetEnum(feint, "actionType", 5);
             SetEnum(bodyCheck, "actionType", 6);
 
-            GameObject staminaBackground = CreatePanel(canvas.transform, "StaminaBackground",
+            GameObject staminaBackground = CreatePanel(uiRoot, "StaminaBackground",
                 new Vector2(0.5f, 0.84f), new Vector2(0.22f, 0.025f));
             Image staminaFill = CreatePanel(staminaBackground.transform, "StaminaFill",
                 new Vector2(0.5f, 0.5f), new Vector2(1f, 1f)).GetComponent<Image>();
@@ -344,10 +347,10 @@ namespace Quadra.EditorTools
             staminaFill.fillOrigin = (int)Image.OriginHorizontal.Left;
             staminaFill.fillAmount = 1f;
             staminaFill.color = new Color(0.95f, 0.82f, 0.28f, 1f);
-            CreateText(canvas.transform, "StaminaLabel", "ENERGIA", new Vector2(0.5f, 0.875f),
+            CreateText(uiRoot, "StaminaLabel", "ENERGIA", new Vector2(0.5f, 0.875f),
                 new Vector2(0.12f, 0.025f), 16f);
 
-            GameObject switchObject = CreateButton(canvas.transform, "SwitchPlayerButton", "TROCAR", new Vector2(0.7f, 0.38f), new Vector2(0.12f, 0.09f));
+            GameObject switchObject = CreateButton(uiRoot, "SwitchPlayerButton", "TROCAR", new Vector2(0.93f, 0.44f), new Vector2(0.105f, 0.09f));
             PlayerSwitchButton switcher = switchObject.AddComponent<PlayerSwitchButton>();
 
             GameObject homeControllerObject = new GameObject("HomeController");
@@ -368,12 +371,12 @@ namespace Quadra.EditorTools
             SetObject(switcher, "teamController", teamController);
             SetBool(switcher, "selectNearestToBall", false);
 
-            GameObject pausePanel = CreatePanel(canvas.transform, "PausePanel", new Vector2(0.5f, 0.5f), new Vector2(0.38f, 0.34f));
+            GameObject pausePanel = CreatePanel(uiRoot, "PausePanel", new Vector2(0.5f, 0.5f), new Vector2(0.38f, 0.34f));
             CreateText(pausePanel.transform, "PauseTitle", "JOGO PAUSADO", new Vector2(0.5f, 0.75f), new Vector2(0.9f, 0.2f), 34f);
             GameObject resume = CreateButton(pausePanel.transform, "ResumeButton", "CONTINUAR", new Vector2(0.5f, 0.45f), new Vector2(0.58f, 0.2f));
             GameObject returnMenu = CreateButton(pausePanel.transform, "ReturnMenuButton", "MENU PRINCIPAL", new Vector2(0.5f, 0.18f), new Vector2(0.58f, 0.2f));
             pausePanel.SetActive(false);
-            GameObject pauseButton = CreateButton(canvas.transform, "PauseButton", "II", new Vector2(0.94f, 0.92f), new Vector2(0.07f, 0.08f));
+            GameObject pauseButton = CreateButton(uiRoot, "PauseButton", "II", new Vector2(0.94f, 0.92f), new Vector2(0.07f, 0.08f));
 
             GameObject flowObject = new GameObject("ArenaGameFlow");
             GameFlowController flow = flowObject.AddComponent<GameFlowController>();
@@ -602,6 +605,14 @@ namespace Quadra.EditorTools
             scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
             scaler.referenceResolution = new Vector2(1920f, 1080f);
             scaler.matchWidthOrHeight = 0.5f;
+
+            GameObject safeAreaObject = new GameObject("SafeAreaRoot", typeof(RectTransform), typeof(SafeAreaFitter));
+            safeAreaObject.transform.SetParent(canvasObject.transform, false);
+            RectTransform safeAreaRect = safeAreaObject.GetComponent<RectTransform>();
+            safeAreaRect.anchorMin = Vector2.zero;
+            safeAreaRect.anchorMax = Vector2.one;
+            safeAreaRect.offsetMin = Vector2.zero;
+            safeAreaRect.offsetMax = Vector2.zero;
             return canvas;
         }
 
@@ -667,11 +678,12 @@ namespace Quadra.EditorTools
             Scene scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
             CreateLight();
             Canvas canvas = CreateCanvas();
-            CreateText(canvas.transform, "Title", "QUADRA", new Vector2(0.5f, 0.72f), new Vector2(0.4f, 0.12f), 76f);
-            CreateText(canvas.transform, "Subtitle", "FUTEBOL DE RUA", new Vector2(0.5f, 0.63f), new Vector2(0.3f, 0.08f), 28f);
+            Transform uiRoot = uiRoot.Find("SafeAreaRoot");
+            CreateText(uiRoot, "Title", "QUADRA", new Vector2(0.5f, 0.72f), new Vector2(0.4f, 0.12f), 76f);
+            CreateText(uiRoot, "Subtitle", "FUTEBOL DE RUA", new Vector2(0.5f, 0.63f), new Vector2(0.3f, 0.08f), 28f);
 
-            GameObject mainPanel = CreatePanel(canvas.transform, "MainMenuPanel", new Vector2(0.5f, 0.42f), new Vector2(0.35f, 0.32f));
-            GameObject preMatchPanel = CreatePanel(canvas.transform, "PreMatchPanel", new Vector2(0.5f, 0.42f), new Vector2(0.66f, 0.58f));
+            GameObject mainPanel = CreatePanel(uiRoot, "MainMenuPanel", new Vector2(0.5f, 0.42f), new Vector2(0.35f, 0.32f));
+            GameObject preMatchPanel = CreatePanel(uiRoot, "PreMatchPanel", new Vector2(0.5f, 0.42f), new Vector2(0.66f, 0.58f));
             CreateText(preMatchPanel.transform, "PreMatchTitle", "PREPARAR PARTIDA", new Vector2(0.5f, 0.9f), new Vector2(0.9f, 0.14f), 34f);
             TMP_Text homeTeamLabel = CreateText(preMatchPanel.transform, "HomeTeamLabel", "CASA", new Vector2(0.5f, 0.73f), new Vector2(0.62f, 0.12f), 25f);
             TMP_Text awayTeamLabel = CreateText(preMatchPanel.transform, "AwayTeamLabel", "VISITANTE", new Vector2(0.5f, 0.54f), new Vector2(0.62f, 0.12f), 25f);
@@ -687,7 +699,7 @@ namespace Quadra.EditorTools
             GameObject awayFormationNext = CreateButton(preMatchPanel.transform, "AwayFormationNext", ">", new Vector2(0.88f, 0.17f), new Vector2(0.12f, 0.12f));
             GameObject preMatchBack = CreateButton(preMatchPanel.transform, "PreMatchBack", "VOLTAR", new Vector2(0.28f, 0.02f), new Vector2(0.28f, 0.12f));
             GameObject preMatchStart = CreateButton(preMatchPanel.transform, "PreMatchStart", "COMEÇAR", new Vector2(0.72f, 0.02f), new Vector2(0.32f, 0.12f));
-            GameObject settingsPanel = CreatePanel(canvas.transform, "SettingsPanel", new Vector2(0.5f, 0.42f), new Vector2(0.35f, 0.32f));
+            GameObject settingsPanel = CreatePanel(uiRoot, "SettingsPanel", new Vector2(0.5f, 0.42f), new Vector2(0.35f, 0.32f));
             CreateText(settingsPanel.transform, "SettingsTitle", "CONFIGURAÇÕES", new Vector2(0.5f, 0.7f), new Vector2(0.9f, 0.2f), 30f);
             GameObject back = CreateButton(settingsPanel.transform, "BackButton", "VOLTAR", new Vector2(0.5f, 0.3f), new Vector2(0.5f, 0.2f));
             GameObject start = CreateButton(mainPanel.transform, "StartButton", "JOGAR", new Vector2(0.5f, 0.68f), new Vector2(0.58f, 0.22f));
@@ -732,6 +744,12 @@ namespace Quadra.EditorTools
 
         private static void ConfigureBuildScenes()
         {
+            PlayerSettings.defaultInterfaceOrientation = UIOrientation.LandscapeLeft;
+            PlayerSettings.allowedAutorotateToPortrait = false;
+            PlayerSettings.allowedAutorotateToPortraitUpsideDown = false;
+            PlayerSettings.allowedAutorotateToLandscapeLeft = true;
+            PlayerSettings.allowedAutorotateToLandscapeRight = true;
+
             EditorBuildSettings.scenes = new[]
             {
                 new EditorBuildSettingsScene("Assets/Scenes/MainMenu.unity", true),
