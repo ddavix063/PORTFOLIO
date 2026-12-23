@@ -36,6 +36,9 @@ namespace Quadra
         private Vector3 smoothedVisualPosition;
         private Quaternion smoothedVisualRotation;
         private bool wasStaggered;
+        private PlayerActions actions;
+        private float shieldPose;
+        private float shieldPoseVelocity;
         private bool shotChargeActive;
         private bool shotChargeFinesse;
         private float shotCharge01;
@@ -63,6 +66,7 @@ namespace Quadra
         private void ResolveReferences()
         {
             if (!motor) motor = GetComponent<PlayerMotor>();
+            if (!actions) actions = GetComponent<PlayerActions>();
             if (!visualRoot) visualRoot = transform.Find("Visual");
             if (!visualRoot) return;
             if (!leftArm) leftArm = visualRoot.Find("Arm_Left");
@@ -144,6 +148,9 @@ namespace Quadra
             wasStaggered = staggered;
 
             float deltaTime = Mathf.Max(Time.deltaTime, 0.0001f);
+            bool shielding = actions && actions.IsShielding && actions.HasPossession;
+            shieldPose = Mathf.SmoothDamp(shieldPose, shielding ? 1f : 0f,
+                ref shieldPoseVelocity, 0.1f, Mathf.Infinity, deltaTime);
             Vector3 move = motor.MoveDirection;
             // Use the measured CharacterController velocity so blocked movement
             // fades the gait instead of leaving the player running in place.
@@ -297,6 +304,19 @@ namespace Quadra
             else
             {
                 actionType = 0;
+            }
+
+            if (shieldPose > 0.001f)
+            {
+                // Braced stance protects the ball without freezing the player's feet.
+                leftLegAngle -= shieldPose * 8f;
+                rightLegAngle -= shieldPose * 8f;
+                leftArmAngle -= shieldPose * 27f;
+                rightArmAngle -= shieldPose * 27f;
+                leftArmSpread += shieldPose * 13f;
+                rightArmSpread -= shieldPose * 13f;
+                actionLean -= shieldPose * 4f;
+                actionBob -= shieldPose * 0.012f;
             }
 
             if (shotChargeActive)
