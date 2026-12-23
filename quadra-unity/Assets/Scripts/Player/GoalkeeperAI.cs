@@ -68,6 +68,17 @@ namespace Quadra
             goalLineZ = lineZ;
         }
 
+        private void OnDisable()
+        {
+            diveTimer = 0f;
+            if (hitCollider)
+            {
+                hitCollider.radius = baseColliderRadius;
+                hitCollider.center = baseColliderCenter;
+            }
+            if (visualRoot) visualRoot.localRotation = Quaternion.identity;
+        }
+
         private void FixedUpdate()
         {
             if (!ball || !body) return;
