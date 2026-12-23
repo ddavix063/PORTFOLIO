@@ -25,8 +25,13 @@ namespace Quadra
 
         private void Update()
         {
-            if (staminaFill)
-                staminaFill.fillAmount = ActivePlayer ? ActivePlayer.StaminaNormalized : 0f;
+            if (!staminaFill) return;
+            float stamina = ActivePlayer ? ActivePlayer.StaminaNormalized : 0f;
+            staminaFill.fillAmount = stamina;
+            staminaFill.color = Color.Lerp(
+                new Color(0.88f, 0.2f, 0.16f, 1f),
+                new Color(0.95f, 0.82f, 0.28f, 1f),
+                stamina);
         }
 
         public PlayerMotor ActivePlayer =>
