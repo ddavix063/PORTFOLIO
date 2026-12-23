@@ -192,6 +192,9 @@ namespace Quadra.EditorTools
                 }
                 SerializedProperty triggerThreshold = gamepadSo.FindProperty("triggerThreshold");
                 SerializedProperty skillThreshold = gamepadSo.FindProperty("skillMoveThreshold");
+                SerializedProperty shotChargeDuration = gamepadSo.FindProperty("shotChargeDuration");
+                if (shotChargeDuration == null || shotChargeDuration.floatValue < 0.3f || shotChargeDuration.floatValue > 1.5f)
+                    issues.Add("Arena: duração de carregamento do chute no gamepad inválida.");
                 if (triggerThreshold == null || triggerThreshold.floatValue < 0.1f || triggerThreshold.floatValue > 0.9f)
                     issues.Add("Arena: limiar dos gatilhos do controle inválido.");
                 if (skillThreshold == null || skillThreshold.floatValue < 0.2f || skillThreshold.floatValue > 0.95f)
@@ -202,7 +205,7 @@ namespace Quadra.EditorTools
                     string gamepadSource = System.IO.File.ReadAllText(gamepadSourcePath);
                     if (!gamepadSource.Contains("actions.ThroughPass()")
                         || !gamepadSource.Contains("actions.LobPass()")
-                        || !gamepadSource.Contains("actions.Shoot(finesseHeld)")
+                        || !gamepadSource.Contains("actions.ShootCharged(charge, shotChargeFinesse")
                         || !gamepadSource.Contains("actions.SlideTackle()")
                         || !gamepadSource.Contains("SetSecondManPress(true)")
                         || !gamepadSource.Contains("TriggerAttackingRun()")
