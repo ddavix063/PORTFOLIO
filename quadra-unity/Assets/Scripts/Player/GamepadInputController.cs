@@ -3,8 +3,8 @@ using UnityEngine;
 namespace Quadra
 {
     /// <summary>
-    /// FIFA-style gamepad layout using Unity's legacy Input Manager.
-    /// Axis names are configurable because trigger/right-stick mappings vary by device.
+    /// Context-sensitive football gamepad layout inspired by EA SPORTS FC.
+    /// Xbox button indices are the common XInput layout; axis names are configurable.
     /// </summary>
     public class GamepadInputController : MonoBehaviour
     {
@@ -24,6 +24,8 @@ namespace Quadra
 
         private bool sprintHeld;
         private bool shieldHeld;
+        private bool containHeld;
+        private bool finesseHeld;
         private bool skillWasActive;
 
         private void Update()
@@ -33,39 +35,76 @@ namespace Quadra
             Vector2 move = ReadStick(horizontalAxis, verticalAxis);
             teamController.SetGamepadMovement(move);
 
-            // LB is the classic player-switch modifier; Y remains a quick switch.
-            if (Input.GetKeyDown(KeyCode.JoystickButton4)) teamController.SelectNearestToBall();
-            if (Input.GetKeyDown(KeyCode.JoystickButton3)) teamController.CyclePlayer();
+            if (Input.GetKeyDown(KeyCode.JoystickButton4))
+                teamController.SelectNearestToBall(); // LB: player switch to nearest defender
 
             PlayerActions actions = teamController.ActiveActions;
             if (!actions) return;
+            bool hasBall = actions.HasPossession;
 
-            // Face buttons: A pass, B tackle, X shot, Y quick player switch.
-            if (Input.GetKeyDown(KeyCode.JoystickButton0)) actions.Pass();
-            if (Input.GetKeyDown(KeyCode.JoystickButton1)) actions.Tackle();
-            if (Input.GetKeyDown(KeyCode.JoystickButton2)) actions.Shoot();
-            if (Input.GetKeyDown(KeyCode.JoystickButton5)) actions.BodyChallenge(); // RB
+            // A: short pass in possession; hold to contain/jockey when defending.
+            if (Input.GetKeyDown(KeyCode.JoystickButton0))
+            {
+                if (hasBall) actions.Pass();
+                else actions.BeginContain();
+            }
+            if (Input.GetKeyUp(KeyCode.JoystickButton0)) actions.EndContain();
 
-            // LT protects the ball; RT is the sustained sprint trigger.
+            // B: normal shot with possession, standing tackle without it.
+            if (Input.GetKeyDown(KeyCode.JoystickButton1))
+            {
+                if (hasBall) actions.Shoot(finesseHeld);
+                else actions.Tackle();
+            }
+
+            // X: lob pass/cross in attack; sliding tackle in defence.
+            if (Input.GetKeyDown(KeyCode.JoystickButton2))
+            {
+                if (hasBall) actions.LobPass();
+                else actions.SlideTackle();
+            }
+
+            // Y: through ball in attack; cycle controlled defender when defending.
+            if (Input.GetKeyDown(KeyCode.JoystickButton3))
+            {
+                if (hasBall) actions.ThroughPass();
+                else teamController.CyclePlayer();
+            }
+
+            // RB is a finesse modifier in attack and a physical challenge in defence.
+            if (Input.GetKeyDown(KeyCode.JoystickButton5))
+            {
+                finesseHeld = hasBall;
+                if (!hasBall) actions.BodyChallenge();
+            }
+            if (Input.GetKeyUp(KeyCode.JoystickButton5)) finesseHeld = false;
+
+            // LT protects possession; while defending it activates a compact jockey stance.
             bool nextShield = ReadTrigger(leftTriggerAxis) >= triggerThreshold;
-            if (nextShield) actions.BeginShield();
-            else if (shieldHeld) actions.EndShield();
-            shieldHeld = nextShield;
+            if (nextShield && hasBall) actions.BeginShield();
+            else if (nextShield) actions.BeginContain();
+            else
+            {
+                if (shieldHeld) actions.EndShield();
+                if (containHeld) actions.EndContain();
+            }
+            shieldHeld = nextShield && hasBall;
+            containHeld = nextShield && !hasBall;
 
             bool nextSprint = ReadTrigger(rightTriggerAxis) >= triggerThreshold;
             if (nextSprint) actions.BeginSprint();
             else if (sprintHeld) actions.EndSprint();
             sprintHeld = nextSprint;
 
-            // A deliberate right-stick flick requests a skill move. Horizontal
-            // direction selects the cut side; vertical flicks use the last side.
+            // Right-stick flick: directional skill move while in possession.
             Vector2 skill = ReadStick(rightHorizontalAxis, rightVerticalAxis);
             bool skillActive = skill.magnitude >= skillMoveThreshold;
-            if (skillActive && !skillWasActive)
+            if (hasBall && skillActive && !skillWasActive)
                 actions.Feint(Mathf.Abs(skill.x) > 0.2f ? Mathf.Sign(skill.x) : 0f);
             skillWasActive = skillActive;
 
-            if (Input.GetKeyDown(KeyCode.JoystickButton6)) actions.Feint(); // Back/Select fallback
+            if (Input.GetKeyDown(KeyCode.JoystickButton6) && hasBall)
+                actions.Feint(); // Back/Select fallback
             if (Input.GetKeyDown(KeyCode.JoystickButton7) && gameFlow)
                 gameFlow.TogglePause(); // Start/Options
         }
@@ -80,7 +119,6 @@ namespace Quadra
         private float ReadTrigger(string axis)
         {
             float value = SafeGetAxis(axis);
-            // Drivers expose triggers either as 0..1 or -1..1.
             return Mathf.Clamp01(value < 0f ? (value + 1f) * 0.5f : value);
         }
 
@@ -99,9 +137,12 @@ namespace Quadra
             {
                 actions.EndSprint();
                 actions.EndShield();
+                actions.EndContain();
             }
             sprintHeld = false;
             shieldHeld = false;
+            containHeld = false;
+            finesseHeld = false;
             skillWasActive = false;
         }
     }
