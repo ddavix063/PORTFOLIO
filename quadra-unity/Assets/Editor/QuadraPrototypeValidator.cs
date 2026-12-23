@@ -585,9 +585,15 @@ namespace Quadra.EditorTools
             if (System.IO.File.Exists(gamepadSourcePath))
             {
                 string gamepadSource = System.IO.File.ReadAllText(gamepadSourcePath);
-                if (!gamepadSource.Contains("actions = teamController.ActiveActions;")
-                    || !gamepadSource.Contains("hasBall = actions && actions.HasPossession;"))
-                    issues.Add("Controles: gamepad não atualiza o atleta e o estado de posse após uma troca.");
+                int activeActionRefreshes = gamepadSource.Split(
+                    new[] { "actions = teamController.ActiveActions;" }, System.StringSplitOptions.None).Length - 1;
+                int possessionRefreshes = gamepadSource.Split(
+                    new[] { "hasBall = actions && actions.HasPossession;" }, System.StringSplitOptions.None).Length - 1;
+                if (activeActionRefreshes < 4 || possessionRefreshes < 4
+                    || !gamepadSource.Contains("pad.buttonNorth.wasPressedThisFrame")
+                    || !gamepadSource.Contains("Input.GetKeyDown(KeyCode.JoystickButton3)")
+                    || !gamepadSource.Contains("Input.GetKeyDown(KeyCode.JoystickButton4)"))
+                    issues.Add("Controles: gamepad não atualiza o atleta e o estado de posse em todas as rotas de troca.");
             }
             string matchResetSourcePath = "Assets/Scripts/Core/MatchManager.cs";
             if (System.IO.File.Exists(matchResetSourcePath))
