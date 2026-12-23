@@ -183,7 +183,7 @@ A arena gerada inclui `GamepadInputController` junto ao `PlayerTeamController`. 
 Mapeamento contextual de gamepad inspirado no esquema clássico de futebol/EA SPORTS FC (layout Xbox; equivalentes PlayStation entre parênteses):
 - Analógico esquerdo: movimentação.
 - A (Cross): passe curto com a posse; contenção/jockey enquanto pressionado sem a posse.
-- B (Circle): chute normal com a posse; desarme em pé sem a posse.
+- B (Circle): carregar a força do chute enquanto pressionado e finalizar ao soltar; desarme em pé sem a posse.
 - X (Square): passe alto/cruzamento com a posse; carrinho sem a posse.
 - Y (Triangle): passe em profundidade com a posse; alternar atleta controlado sem a posse.
 - LB (L1): mandar um companheiro fazer uma corrida de ataque com a posse; selecionar o defensor mais próximo da bola sem a posse.
@@ -194,7 +194,7 @@ Mapeamento contextual de gamepad inspirado no esquema clássico de futebol/EA SP
 - Back/Select: finta alternativa.
 - Start/Options: pausar.
 
-Os comandos são contextuais: o mesmo botão executa ações diferentes conforme a equipe controlada tenha ou não a posse. O carrinho usa uma arrancada curta e janela de roubo maior que o desarme em pé, com recarga própria; o passe alto recebe perfil de lançamento distinto; o chute colocado aplica curva lateral física temporária. São aproximações originais, não reprodução exata dos sistemas proprietários do EA SPORTS FC.
+Os comandos são contextuais: o mesmo botão executa ações diferentes conforme a equipe controlada tenha ou não a posse. O chute carrega progressivamente enquanto B fica pressionado e é executado ao soltar; RB pode ser mantido junto para aplicar o perfil de chute colocado. O carrinho usa uma arrancada curta e janela de roubo maior que o desarme em pé, com recarga própria; o passe alto recebe perfil de lançamento distinto; o chute colocado aplica curva lateral física temporária. São aproximações originais, não reprodução exata dos sistemas proprietários do EA SPORTS FC.
 
 O componente prioriza `Gamepad.current` pelo Input System quando um controle compatível está conectado; se nenhum estiver disponível, usa o Input Manager legado. A leitura moderna usa os controles padronizados do dispositivo (sticks, botões, gatilhos e Start/Select), reduzindo a dependência de números de eixos específicos. O fallback legado mantém eixos configuráveis porque drivers e controles podem variar. Em iPhone, a compatibilidade depende do suporte do iOS ao controle Bluetooth e do modelo específico; valide pareamento, mapeamento e latência em aparelho real. A interface por toque continua independente.
 
