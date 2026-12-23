@@ -302,6 +302,18 @@ namespace Quadra.EditorTools
                 ValidateMotorArray(aiSo.FindProperty("players"), "equipe da IA", issues);
                 ValidateMotorArray(aiSo.FindProperty("opponents"), "adversários da IA", issues);
                 SerializedProperty supportWidth = aiSo.FindProperty("supportWidth");
+                SerializedProperty receivingLeadDistance = aiSo.FindProperty("receivingLeadDistance");
+                SerializedProperty receiverMinimumSeparation = aiSo.FindProperty("receiverMinimumSeparation");
+                SerializedProperty receivingSpaceWeight = aiSo.FindProperty("receivingSpaceWeight");
+                SerializedProperty receivingLaneRiskWeight = aiSo.FindProperty("receivingLaneRiskWeight");
+                if (receivingLeadDistance == null || receivingLeadDistance.floatValue < 0.5f || receivingLeadDistance.floatValue > 3.5f)
+                    issues.Add("Arena: antecipação do ponto de recepção inválida.");
+                if (receiverMinimumSeparation == null || receiverMinimumSeparation.floatValue < 1.5f || receiverMinimumSeparation.floatValue > 4.5f)
+                    issues.Add("Arena: separação mínima entre recebedores inválida.");
+                if (receivingSpaceWeight == null || receivingSpaceWeight.floatValue < 0.2f || receivingSpaceWeight.floatValue > 2f)
+                    issues.Add("Arena: peso de espaço livre para recepção inválido.");
+                if (receivingLaneRiskWeight == null || receivingLaneRiskWeight.floatValue < 0f || receivingLaneRiskWeight.floatValue > 1.5f)
+                    issues.Add("Arena: peso de risco da linha de passe para recepção inválido.");
                 SerializedProperty markingDepth = aiSo.FindProperty("markingDepth");
                 SerializedProperty centralCoverDepth = aiSo.FindProperty("centralCoverDepth");
                 SerializedProperty coverLaneSpacing = aiSo.FindProperty("coverLaneSpacing");
@@ -351,6 +363,11 @@ namespace Quadra.EditorTools
                 else
                 {
                     string teamAiSource = System.IO.File.ReadAllText(teamAiSourcePath);
+                    if (!teamAiSource.Contains("receivingLeadDistance")
+                        || !teamAiSource.Contains("receiverMinimumSeparation")
+                        || !teamAiSource.Contains("GetPassLaneRisk(carrierPosition, candidate)")
+                        || !teamAiSource.Contains("receivingSpaceWeight"))
+                        issues.Add("Projeto: movimentação de recepção e antecipação de espaços ausente.");
                     if (!teamAiSource.Contains("GetDefensiveMark")
                         || !teamAiSource.Contains("assigned[bestOpponentIndex] = true;")
                         || !teamAiSource.Contains("defensiveTransitionUntil")
