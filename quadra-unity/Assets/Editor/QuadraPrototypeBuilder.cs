@@ -711,6 +711,60 @@ namespace Quadra.EditorTools
             return go;
         }
 
+        private static Slider CreateVolumeSlider(Transform parent)
+        {
+            GameObject root = new GameObject("MasterVolumeSlider", typeof(RectTransform), typeof(Image), typeof(Slider));
+            root.transform.SetParent(parent, false);
+            RectTransform rootRect = root.GetComponent<RectTransform>();
+            rootRect.anchorMin = rootRect.anchorMax = new Vector2(0.5f, 0.39f);
+            rootRect.sizeDelta = new Vector2(420f, 28f);
+            root.GetComponent<Image>().color = new Color(0.12f, 0.13f, 0.15f, 1f);
+
+            GameObject fillArea = new GameObject("Fill Area", typeof(RectTransform));
+            fillArea.transform.SetParent(root.transform, false);
+            RectTransform fillAreaRect = fillArea.GetComponent<RectTransform>();
+            fillAreaRect.anchorMin = Vector2.zero;
+            fillAreaRect.anchorMax = Vector2.one;
+            fillAreaRect.offsetMin = new Vector2(8f, 7f);
+            fillAreaRect.offsetMax = new Vector2(-8f, -7f);
+
+            GameObject fill = new GameObject("Fill", typeof(RectTransform), typeof(Image));
+            fill.transform.SetParent(fillArea.transform, false);
+            RectTransform fillRect = fill.GetComponent<RectTransform>();
+            fillRect.anchorMin = Vector2.zero;
+            fillRect.anchorMax = Vector2.one;
+            fillRect.offsetMin = Vector2.zero;
+            fillRect.offsetMax = Vector2.zero;
+            Image fillImage = fill.GetComponent<Image>();
+            fillImage.color = new Color(0.95f, 0.82f, 0.28f, 1f);
+
+            GameObject handleArea = new GameObject("Handle Slide Area", typeof(RectTransform));
+            handleArea.transform.SetParent(root.transform, false);
+            RectTransform handleAreaRect = handleArea.GetComponent<RectTransform>();
+            handleAreaRect.anchorMin = Vector2.zero;
+            handleAreaRect.anchorMax = Vector2.one;
+            handleAreaRect.offsetMin = new Vector2(8f, 0f);
+            handleAreaRect.offsetMax = new Vector2(-8f, 0f);
+
+            GameObject handle = new GameObject("Handle", typeof(RectTransform), typeof(Image));
+            handle.transform.SetParent(handleArea.transform, false);
+            RectTransform handleRect = handle.GetComponent<RectTransform>();
+            handleRect.sizeDelta = new Vector2(28f, 28f);
+            Image handleImage = handle.GetComponent<Image>();
+            handleImage.color = new Color(0.95f, 0.96f, 0.94f, 1f);
+
+            Slider slider = root.GetComponent<Slider>();
+            slider.minValue = 0f;
+            slider.maxValue = 1f;
+            slider.wholeNumbers = false;
+            slider.direction = Slider.Direction.LeftToRight;
+            slider.fillRect = fillRect;
+            slider.handleRect = handleRect;
+            slider.targetGraphic = handleImage;
+            slider.value = Mathf.Clamp01(AudioListener.volume);
+            return slider;
+        }
+
         private static GameObject CreateButton(Transform parent, string name, string label, Vector2 anchor, Vector2 size)
         {
             GameObject go = CreatePanel(parent, name, anchor, size);
@@ -757,8 +811,10 @@ namespace Quadra.EditorTools
             GameObject preMatchBack = CreateButton(preMatchPanel.transform, "PreMatchBack", "VOLTAR", new Vector2(0.28f, 0.02f), new Vector2(0.28f, 0.12f));
             GameObject preMatchStart = CreateButton(preMatchPanel.transform, "PreMatchStart", "COMEÇAR", new Vector2(0.72f, 0.02f), new Vector2(0.32f, 0.12f));
             GameObject settingsPanel = CreatePanel(uiRoot, "SettingsPanel", new Vector2(0.5f, 0.42f), new Vector2(0.35f, 0.32f));
-            CreateText(settingsPanel.transform, "SettingsTitle", "CONFIGURAÇÕES", new Vector2(0.5f, 0.7f), new Vector2(0.9f, 0.2f), 30f);
-            GameObject back = CreateButton(settingsPanel.transform, "BackButton", "VOLTAR", new Vector2(0.5f, 0.3f), new Vector2(0.5f, 0.2f));
+            CreateText(settingsPanel.transform, "SettingsTitle", "CONFIGURAÇÕES", new Vector2(0.5f, 0.78f), new Vector2(0.9f, 0.2f), 30f);
+            TMP_Text volumeLabel = CreateText(settingsPanel.transform, "VolumeLabel", "VOLUME  100%", new Vector2(0.5f, 0.56f), new Vector2(0.82f, 0.16f), 22f);
+            Slider volumeSlider = CreateVolumeSlider(settingsPanel.transform);
+            GameObject back = CreateButton(settingsPanel.transform, "BackButton", "VOLTAR", new Vector2(0.5f, 0.20f), new Vector2(0.5f, 0.2f));
             GameObject start = CreateButton(mainPanel.transform, "StartButton", "JOGAR", new Vector2(0.5f, 0.68f), new Vector2(0.58f, 0.22f));
             GameObject settings = CreateButton(mainPanel.transform, "SettingsButton", "CONFIGURAÇÕES", new Vector2(0.5f, 0.36f), new Vector2(0.58f, 0.22f));
             GameObject quit = CreateButton(mainPanel.transform, "QuitButton", "SAIR", new Vector2(0.5f, 0.08f), new Vector2(0.58f, 0.18f));
@@ -767,6 +823,9 @@ namespace Quadra.EditorTools
             GameFlowController flow = flowObject.AddComponent<GameFlowController>();
             SetObject(flow, "mainMenuPanel", mainPanel);
             SetObject(flow, "settingsPanel", settingsPanel);
+            AudioSettingsController audioSettings = flowObject.AddComponent<AudioSettingsController>();
+            SetObject(audioSettings, "masterVolumeSlider", volumeSlider);
+            SetObject(audioSettings, "masterVolumeLabel", volumeLabel);
             SetString(flow, "arenaSceneName", "Arena_01");
             PreMatchSelectionController selection = flowObject.AddComponent<PreMatchSelectionController>();
             SetObject(selection, "mainMenuPanel", mainPanel);
