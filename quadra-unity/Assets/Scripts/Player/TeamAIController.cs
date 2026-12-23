@@ -9,6 +9,7 @@ namespace Quadra
     public class TeamAIController : MonoBehaviour
     {
         [SerializeField] private PlayerMotor[] players;
+        [SerializeField] private PlayerMotor[] opponents;
         [SerializeField] private BallController ball;
         [SerializeField] private bool attackPositiveZ = true;
         [SerializeField] private float decisionInterval = 0.2f;
@@ -76,9 +77,21 @@ namespace Quadra
                 bool isChaser = i == chaserIndex;
                 float lane = (i - (players.Length - 1) * 0.5f) * supportWidth;
                 Vector3 supportDirection = teamHasPossession ? attackDirection : -attackDirection;
-                Vector3 supportPoint = ball.transform.position
-                    + supportDirection * supportDepth
-                    + Vector3.right * lane;
+                Vector3 supportPoint;
+                if (!teamHasPossession && !isChaser && opponents != null && opponents.Length > 0)
+                {
+                    // Each covering defender tracks a different opposing player,
+                    // staying goal-side rather than collapsing onto the ball.
+                    PlayerMotor markedOpponent = opponents[i % opponents.Length];
+                    Vector3 markPosition = markedOpponent ? markedOpponent.transform.position : ball.transform.position;
+                    supportPoint = markPosition - attackDirection * 1.05f + Vector3.right * lane * 0.18f;
+                }
+                else
+                {
+                    supportPoint = ball.transform.position
+                        + supportDirection * supportDepth
+                        + Vector3.right * lane;
+                }
 
                 supportPoint.x = Mathf.Clamp(supportPoint.x, -courtHalfExtents.x, courtHalfExtents.x);
                 supportPoint.z = Mathf.Clamp(supportPoint.z, -courtHalfExtents.y, courtHalfExtents.y);
