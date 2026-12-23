@@ -78,6 +78,26 @@ namespace Quadra.EditorTools
             if (teamStats.Length < 2) issues.Add("Arena: esperados 2 TeamStatsController; encontrados " + teamStats.Length + ".");
             if (appearances.Length < 2) issues.Add("Arena: esperados 2 TeamAppearanceController; encontrados " + appearances.Length + ".");
             Require(follow, "Arena: FollowCamera ausente.", issues);
+            if (follow)
+            {
+                SerializedObject cameraFollowSo = new SerializedObject(follow);
+                CheckReference(cameraFollowSo, "target", "Arena: câmera sem atleta-alvo inicial.", issues);
+                SerializedProperty cameraOffset = cameraFollowSo.FindProperty("offset");
+                SerializedProperty followSharpness = cameraFollowSo.FindProperty("followSharpness");
+                SerializedProperty lookHeight = cameraFollowSo.FindProperty("lookHeight");
+                if (cameraOffset == null || cameraOffset.vector3Value.y <= 0f)
+                    issues.Add("Arena: câmera precisa de deslocamento vertical positivo.");
+                if (followSharpness == null || followSharpness.floatValue <= 0f)
+                    issues.Add("Arena: suavização de acompanhamento da câmera inválida.");
+                if (lookHeight == null || lookHeight.floatValue < 0f)
+                    issues.Add("Arena: altura do ponto de foco da câmera inválida.");
+
+                Camera sceneCamera = follow.GetComponent<Camera>();
+                if (!sceneCamera)
+                    issues.Add("Arena: FollowCamera precisa estar no mesmo objeto de uma Camera.");
+                else if (sceneCamera.fieldOfView < 35f || sceneCamera.fieldOfView > 85f)
+                    issues.Add("Arena: campo de visão da câmera fora da faixa recomendada para o protótipo.");
+            }
             Require(canvas, "Arena: Canvas ausente.", issues);
             Require(eventSystem, "Arena: EventSystem ausente.", issues);
 
