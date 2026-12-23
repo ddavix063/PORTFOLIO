@@ -27,6 +27,11 @@ namespace Quadra
         [SerializeField, Range(0.05f, 0.3f)] private float interceptSampleStep = 0.1f;
         [SerializeField, Range(3f, 8f)] private float interceptSpeedEstimate = 5.2f;
         [SerializeField, Range(0f, 2f)] private float looseBallSupportSpread = 1.15f;
+        [Header("Pass Reception")]
+        [SerializeField, Range(0.4f, 1.8f)] private float passReceptionHorizon = 1.25f;
+        [SerializeField, Range(0.05f, 0.25f)] private float passReceptionSampleStep = 0.1f;
+        [SerializeField, Range(0.5f, 2.5f)] private float passReceptionLaneRadius = 1.65f;
+        [SerializeField, Range(0.1f, 1.5f)] private float passReceptionArrivalWeight = 0.75f;
         [Header("Pressure Support")]
         [SerializeField, Range(1f, 4f)] private float carrierPressureDistance = 2.35f;
         [SerializeField, Range(0.4f, 1.8f)] private float pressureOutletDepth = 1.05f;
@@ -371,6 +376,65 @@ namespace Quadra
             return bestIndex;
         }
 
+        private bool IsOwnPlayer(PlayerMotor player)
+        {
+            if (!player || players == null) return false;
+            for (int i = 0; i < players.Length; i++)
+                if (players[i] == player) return true;
+            return false;
+        }
+
+        private bool TryGetPassReceiver(out int receiverIndex, out Vector3 receivePoint)
+        {
+            receiverIndex = -1;
+            receivePoint = ball ? ball.PhysicsPosition : Vector3.zero;
+            if (!ball || players == null || !ball.LastKicker) return false;
+
+            Vector3 origin = ball.PhysicsPosition;
+            Vector3 horizontalVelocity = ball.Velocity;
+            horizontalVelocity.y = 0f;
+            float speed = horizontalVelocity.magnitude;
+            if (speed < 1.25f) return false;
+
+            float bestScore = float.MaxValue;
+            int samples = Mathf.Max(1,
+                Mathf.CeilToInt(passReceptionHorizon / passReceptionSampleStep));
+            for (int i = 0; i < players.Length; i++)
+            {
+                PlayerMotor candidate = players[i];
+                SimpleFootballAI candidateAI = candidate ? candidate.GetComponent<SimpleFootballAI>() : null;
+                if (!candidate || candidate == ball.LastKicker
+                    || !candidateAI || !candidateAI.isActiveAndEnabled) continue;
+
+                for (int sample = 1; sample <= samples; sample++)
+                {
+                    float ballTime = Mathf.Min(sample * passReceptionSampleStep, passReceptionHorizon);
+                    Vector3 point = origin + horizontalVelocity * ballTime;
+                    point.x = Mathf.Clamp(point.x, -courtHalfExtents.x, courtHalfExtents.x);
+                    point.z = Mathf.Clamp(point.z, -courtHalfExtents.y, courtHalfExtents.y);
+                    point.y = candidate.transform.position.y;
+
+                    Vector3 toPoint = point - candidate.transform.position;
+                    toPoint.y = 0f;
+                    float travelTime = toPoint.magnitude / Mathf.Max(1f, interceptSpeedEstimate);
+                    if (travelTime > ballTime + 0.18f) continue;
+
+                    float lateralMiss = Vector3.Distance(point, origin + horizontalVelocity.normalized
+                        * Mathf.Min(Vector3.Distance(origin, point), speed * ballTime));
+                    float score = ballTime + travelTime * passReceptionArrivalWeight
+                        + lateralMiss * 0.35f;
+                    if (score < bestScore)
+                    {
+                        bestScore = score;
+                        receiverIndex = i;
+                        receivePoint = point;
+                    }
+                }
+            }
+
+            return receiverIndex >= 0;
+        }
+
         private Vector3 GetLooseBallInterceptPoint(PlayerMotor player, out float arrivalScore)
         {
             Vector3 ballPosition = ball.PhysicsPosition;
@@ -476,6 +540,21 @@ namespace Quadra
                         chaserIndex = i;
                         looseBallInterceptPoint = candidatePoint;
                     }
+                }
+            }
+
+            // If this team played the ball, assign one receiver to its moving path
+            // instead of making all teammates attack the loose ball independently.
+            if (!teamHasPossession && ball.Owner == null
+                && ball.LastKicker && Time.time - ball.LastTouchTime <= passReceptionHorizon
+                && IsOwnPlayer(ball.LastKicker))
+            {
+                int receiverIndex;
+                Vector3 receivePoint;
+                if (TryGetPassReceiver(out receiverIndex, out receivePoint))
+                {
+                    chaserIndex = receiverIndex;
+                    looseBallInterceptPoint = receivePoint;
                 }
             }
 
