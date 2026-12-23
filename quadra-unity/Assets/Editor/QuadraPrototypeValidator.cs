@@ -21,6 +21,7 @@ namespace Quadra.EditorTools
             var previousSetup = EditorSceneManager.GetSceneManagerSetup();
 
             ValidateMobilePlayerSettings(issues);
+            ValidateShotChargeSource(issues);
             ValidateInputSystemPackage(issues);
             ValidateArena(issues);
             ValidateMenu(issues);
@@ -35,6 +36,37 @@ namespace Quadra.EditorTools
             EditorUtility.DisplayDialog("QUADRA — validação estrutural", report, "OK");
         }
 
+
+
+        private static void ValidateShotChargeSource(List<string> issues)
+        {
+            string actionsPath = "Assets/Scripts/Player/PlayerActions.cs";
+            string animatorPath = "Assets/Scripts/Player/PlayerVisualAnimator.cs";
+            string gamepadPath = "Assets/Scripts/Player/GamepadInputController.cs";
+            string touchPath = "Assets/Scripts/UI/TouchActionButton.cs";
+            string[] paths = { actionsPath, animatorPath, gamepadPath, touchPath };
+            for (int i = 0; i < paths.Length; i++)
+            {
+                if (!System.IO.File.Exists(paths[i]))
+                {
+                    issues.Add("Projeto: script de carregamento de chute ausente: " + paths[i]);
+                    return;
+                }
+            }
+
+            string actions = System.IO.File.ReadAllText(actionsPath);
+            string animator = System.IO.File.ReadAllText(animatorPath);
+            string gamepad = System.IO.File.ReadAllText(gamepadPath);
+            string touch = System.IO.File.ReadAllText(touchPath);
+            if (!actions.Contains("BeginShotCharge") || !actions.Contains("ShootCharged"))
+                issues.Add("Projeto: PlayerActions sem início/finalização do carregamento de chute.");
+            if (!animator.Contains("SetShotCharge") || !animator.Contains("shotChargeActive"))
+                issues.Add("Projeto: PlayerVisualAnimator sem pose progressiva de carregamento.");
+            if (!gamepad.Contains("actions.UpdateShotCharge(heldCharge)") || !gamepad.Contains("pad.buttonEast.wasReleasedThisFrame"))
+                issues.Add("Projeto: controle físico sem atualização ou liberação do carregamento de chute.");
+            if (!touch.Contains("shotChargeStartedAt") || !touch.Contains("Time.time - shotChargeStartedAt"))
+                issues.Add("Projeto: botão de toque sem duração real do carregamento de chute.");
+        }
 
         private static void ValidateInputSystemPackage(List<string> issues)
         {
