@@ -65,7 +65,7 @@ namespace Quadra
             Vector3 position = ball.PhysicsPosition;
             return Mathf.Abs(position.x) > ballOutHalfExtents.x
                 || Mathf.Abs(position.z) > ballOutHalfExtents.y
-                || position.y > ballOutMaximumHeight;
+                || position.y > ballOutMaximumHeight || position.y < -1f;
         }
 
         private void RegisterBallOut()
