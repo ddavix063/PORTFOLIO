@@ -232,6 +232,16 @@ namespace Quadra.EditorTools
             SetObject(awayStats, "team", awayTeamDefinition);
             SetArray(awayStats, "players", awayPlayers);
 
+            TeamAppearanceController homeAppearance = homeRoot.gameObject.AddComponent<TeamAppearanceController>();
+            SetEnum(homeAppearance, "side", (int)TeamSide.Home);
+            SetObject(homeAppearance, "team", homeTeamDefinition);
+            SetArray(homeAppearance, "players", homePlayers);
+
+            TeamAppearanceController awayAppearance = awayRoot.gameObject.AddComponent<TeamAppearanceController>();
+            SetEnum(awayAppearance, "side", (int)TeamSide.Away);
+            SetObject(awayAppearance, "team", awayTeamDefinition);
+            SetArray(awayAppearance, "players", awayPlayers);
+
             TeamAIController homeAI = homeRoot.gameObject.AddComponent<TeamAIController>();
             SetArray(homeAI, "players", homePlayers);
             SetObject(homeAI, "ball", ball);
