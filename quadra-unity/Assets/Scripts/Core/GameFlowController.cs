@@ -78,6 +78,13 @@ namespace Quadra
 #endif
         }
 
+        private void OnDisable()
+        {
+            // Scene changes or controller shutdown must never leave global time paused.
+            Time.timeScale = 1f;
+            isPaused = false;
+        }
+
         private static void SetActive(GameObject target, bool value)
         {
             if (target) target.SetActive(value);
