@@ -205,6 +205,7 @@ namespace Quadra
                         shotChargeStartedAt = Time.time;
                         shotChargeFinesse = pad.rightShoulder.isPressed;
                         shotChargePlayer = actions;
+                        actions.BeginShotCharge(shotChargeFinesse);
                     }
                     else actions.Tackle();
                 }
