@@ -48,6 +48,7 @@ namespace Quadra.EditorTools
             TeamFormationController[] formations = Object.FindObjectsOfType<TeamFormationController>();
             TeamAIController[] teamAIs = Object.FindObjectsOfType<TeamAIController>();
             TeamStatsController[] teamStats = Object.FindObjectsOfType<TeamStatsController>();
+            TeamAppearanceController[] appearances = Object.FindObjectsOfType<TeamAppearanceController>();
             FollowCamera follow = Object.FindObjectOfType<FollowCamera>();
             GoalTrigger[] goals = Object.FindObjectsOfType<GoalTrigger>();
             PlayerMotor[] players = Object.FindObjectsOfType<PlayerMotor>();
@@ -60,6 +61,7 @@ namespace Quadra.EditorTools
             if (formations.Length < 2) issues.Add("Arena: esperados 2 TeamFormationController; encontrados " + formations.Length + ".");
             if (teamAIs.Length < 2) issues.Add("Arena: esperados 2 TeamAIController; encontrados " + teamAIs.Length + ".");
             if (teamStats.Length < 2) issues.Add("Arena: esperados 2 TeamStatsController; encontrados " + teamStats.Length + ".");
+            if (appearances.Length < 2) issues.Add("Arena: esperados 2 TeamAppearanceController; encontrados " + appearances.Length + ".");
             Require(follow, "Arena: FollowCamera ausente.", issues);
             Require(canvas, "Arena: Canvas ausente.", issues);
             Require(eventSystem, "Arena: EventSystem ausente.", issues);
@@ -95,6 +97,13 @@ namespace Quadra.EditorTools
                 SerializedObject statsSo = new SerializedObject(stats);
                 CheckReference(statsSo, "team", "Arena: equipe sem asset de atributos.", issues);
                 CheckArray(statsSo, "players", "Arena: atributos sem jogadores associados.", issues);
+            }
+
+            foreach (TeamAppearanceController appearance in appearances)
+            {
+                SerializedObject appearanceSo = new SerializedObject(appearance);
+                CheckReference(appearanceSo, "team", "Arena: paleta visual sem equipe atribuída.", issues);
+                CheckArray(appearanceSo, "players", "Arena: paleta visual sem jogadores associados.", issues);
             }
 
             foreach (TeamAIController teamAI in teamAIs)
