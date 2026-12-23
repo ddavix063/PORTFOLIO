@@ -14,9 +14,15 @@ namespace Quadra
         private bool shotChargeStarted;
         private float shotChargeStartedAt;
 
+        private void Update()
+        {
+            if (Time.timeScale <= 0f && activePointerId != int.MinValue)
+                ReleaseActivePointer(false);
+        }
+
         public void OnPointerDown(PointerEventData eventData)
         {
-            if (!playerActions || activePointerId != int.MinValue) return;
+            if (Time.timeScale <= 0f || !playerActions || activePointerId != int.MinValue) return;
             activePointerId = eventData.pointerId;
 
             if (actionType == ActionType.Pass) playerActions.Pass();
