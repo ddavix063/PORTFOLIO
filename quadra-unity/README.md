@@ -17,7 +17,7 @@ O repositório já contém:
 - raio real de domínio ajustado pelo atributo de controle da equipe;
 - IA coordenada inicial: um atleta pressiona a bola quando o adversário tem a posse ou a bola está solta; quando a bola está livre, o perseguidor antecipa sua posição usando a velocidade atual; os demais defensores acompanham adversários distintos e tentam permanecer entre eles e o próprio gol; com a posse da própria equipe, os demais procuram linhas de apoio à frente do portador;
 - decisão inicial de finalização da IA: cada atleta recebe a posição do gol adversário e, quando está em alcance de ação e próximo o suficiente do gol, tenta chutar na direção dele;
-- passe direcionado da IA: procura um companheiro em posição avançada e em distância viável; quando carrega a bola, o atleta controlado pela IA avança em direção ao gol adversário;
+- passe direcionado da IA: procura um companheiro em posição avançada e em distância viável, penalizando linhas de passe ocupadas e receptores pressionados; quando carrega a bola, o atleta controlado pela IA avança em direção ao gol adversário;
 - placar, cronômetro, gols e reinício da partida;
 - câmera de acompanhamento;
 - dados de equipes e formações reutilizáveis, com atributos de velocidade, controle e chute aplicados aos atletas;
