@@ -382,3 +382,14 @@ Esses comportamentos são heurísticas de gameplay e física simplificada. Preci
 5. **Goleiro no um contra um:** quando um atacante controlando a bola se aproxima da área defensiva, o goleiro avança gradualmente e ajusta a cobertura lateral. Ao identificar chute com trajetória prevista, volta a priorizar a linha de defesa.
 
 As previsões de chegada e as respostas da IA são aproximações. A eficácia real, o equilíbrio entre goleiro e atacante e o comportamento dos quiques exigem compilação e testes no Unity Play Mode.
+
+
+## Lote de estabilidade e recuperação — 5 etapas
+
+1. **Desconexão de controle:** quando o gamepad deixa de ser detectado, o controlador libera sprint, proteção, contenção, pressão de segundo jogador, carga de chute e movimento analógico. A rotina também é reutilizada ao desativar o componente.
+2. **Reset de atletas:** reposicionamento após gol ou reinício limpa orientação temporária, inércia de ação, finta, disputa, stamina e entradas residuais, evitando carregar estados da jogada anterior.
+3. **Segurança de pausa e cena:** ao desativar o controlador de fluxo, a escala global de tempo volta a 1, evitando deixar a aplicação congelada durante troca/encerramento de cena.
+4. **Goleiro no um contra um:** o ajuste lateral agora considera uma previsão curta da direção de movimento do atacante, em vez de olhar apenas sua posição atual.
+5. **Validação de estabilidade:** o validador estrutural verifica a presença das rotinas de recuperação do gamepad, limpeza de estados, restauração do tempo e antecipação lateral do goleiro.
+
+A validação é estática. Desconexão física de controles Bluetooth, pausa em segundo plano, reinícios consecutivos e situações reais de um contra um ainda precisam de testes no Unity e em dispositivo.
