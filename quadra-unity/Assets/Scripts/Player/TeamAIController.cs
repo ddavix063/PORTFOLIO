@@ -38,6 +38,13 @@ namespace Quadra
         private PlayerMotor automaticOutletCarrier;
         private bool secondManPressRequested;
         private float attackingRunUntil;
+        [Header("Defensive Transition")]
+        [SerializeField, Range(0.3f, 2f)] private float transitionRecoveryDuration = 1.1f;
+        [SerializeField, Range(0.8f, 4f)] private float transitionRetreatDepth = 2.4f;
+        [SerializeField, Range(0.4f, 1.5f)] private float transitionCompactSpacing = 0.85f;
+
+        private float defensiveTransitionUntil;
+        private bool previousTeamHadPossession;
         private static readonly float[] SupportLanes = { -1f, 0f, 1f };
 
         public void TriggerAttackingRun()
@@ -327,6 +334,11 @@ namespace Quadra
                 }
             }
 
+            if (previousTeamHadPossession && !teamHasPossession)
+                defensiveTransitionUntil = Time.time + transitionRecoveryDuration;
+            previousTeamHadPossession = teamHasPossession;
+            bool recoveringDefensively = !teamHasPossession && Time.time < defensiveTransitionUntil;
+
             Vector3 looseBallInterceptPoint = ball.PhysicsPosition;
             int secondChaserIndex = -1;
             if (!teamHasPossession)
@@ -469,6 +481,16 @@ namespace Quadra
                     supportPoint = ball.PhysicsPosition
                         + supportDirection * supportDepth
                         + Vector3.right * lane;
+                }
+
+                if (recoveringDefensively && !isChaser)
+                {
+                    // On a turnover, non-pressing players recover toward a compact
+                    // goal-side line before resuming individual marking assignments.
+                    Vector3 recoveryAnchor = ball.PhysicsPosition
+                        - attackDirection * transitionRetreatDepth
+                        + Vector3.right * (lane * transitionCompactSpacing);
+                    supportPoint = Vector3.Lerp(supportPoint, recoveryAnchor, 0.68f);
                 }
 
                 supportPoint.x = Mathf.Clamp(supportPoint.x, -courtHalfExtents.x, courtHalfExtents.x);
