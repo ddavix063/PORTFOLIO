@@ -2,6 +2,7 @@
 using TMPro;
 using UnityEditor;
 using UnityEditor.SceneManagement;
+using UnityEditor.Events;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.SceneManagement;
@@ -153,7 +154,7 @@ namespace Quadra.EditorTools
             GameObject resultPanel = CreatePanel(canvas.transform, "ResultPanel", new Vector2(0.5f, 0.5f), new Vector2(0.42f, 0.25f));
             TMP_Text resultText = CreateText(resultPanel.transform, "ResultText", "FIM DE JOGO", new Vector2(0.5f, 0.65f), new Vector2(0.9f, 0.4f), 32);
             GameObject restart = CreateButton(resultPanel.transform, "RematchButton", "JOGAR NOVAMENTE", new Vector2(0.5f, 0.25f), new Vector2(0.55f, 0.25f));
-            restart.GetComponent<Button>().onClick.AddListener(matchManager.RestartMatch);
+            UnityEventTools.AddPersistentListener(restart.GetComponent<Button>().onClick, matchManager.RestartMatch);
             resultPanel.SetActive(false);
             SetObject(matchManager, "resultPanel", resultPanel);
             SetObject(matchManager, "resultText", resultText);
@@ -370,10 +371,10 @@ namespace Quadra.EditorTools
             SetObject(flow, "mainMenuPanel", mainPanel);
             SetObject(flow, "settingsPanel", settingsPanel);
             SetString(flow, "arenaSceneName", "Arena_01");
-            start.GetComponent<Button>().onClick.AddListener(flow.StartMatch);
-            settings.GetComponent<Button>().onClick.AddListener(flow.OpenSettings);
-            back.GetComponent<Button>().onClick.AddListener(flow.BackToMainMenu);
-            quit.GetComponent<Button>().onClick.AddListener(flow.QuitGame);
+            UnityEventTools.AddPersistentListener(start.GetComponent<Button>().onClick, flow.StartMatch);
+            UnityEventTools.AddPersistentListener(settings.GetComponent<Button>().onClick, flow.OpenSettings);
+            UnityEventTools.AddPersistentListener(back.GetComponent<Button>().onClick, flow.BackToMainMenu);
+            UnityEventTools.AddPersistentListener(quit.GetComponent<Button>().onClick, flow.QuitGame);
             settingsPanel.SetActive(false);
 
             EnsureEventSystem();
