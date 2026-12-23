@@ -149,7 +149,20 @@ namespace Quadra
             // radius correspond to visible player movement rather than a remote snap.
             motor.ApplyContactPush(direction, 0.22f);
             nextSlideTackleTime = Time.time + 1.05f;
+            PlayerMotor previousOwner = ball.Owner;
             bool wonBall = ball.TrySteal(motor, tackleDistance * 1.28f);
+            if (wonBall && previousOwner)
+            {
+                Vector3 reaction = previousOwner.transform.position - motor.transform.position;
+                previousOwner.ApplyStagger(reaction, 1.35f, 0.48f);
+                PlayerVisualAnimator opponentAnimator = previousOwner.GetComponent<PlayerVisualAnimator>();
+                if (opponentAnimator)
+                    opponentAnimator.PlayStagger(Vector3.Dot(reaction, previousOwner.transform.right));
+            }
+            else if (!wonBall)
+            {
+                motor.ApplyStagger(-direction, 0.42f, 0.22f);
+            }
             PlayerVisualAnimator visualAnimator = GetComponent<PlayerVisualAnimator>();
             if (visualAnimator) visualAnimator.PlaySlideTackle();
             return wonBall;
@@ -173,11 +186,24 @@ namespace Quadra
             EndSprint();
             if (!ball || !motor || Time.time < nextTackleTime) return false;
             nextTackleTime = Time.time + tackleCooldown;
+            PlayerMotor previousOwner = ball.Owner;
             bool wonBall = ball.TrySteal(motor, tackleDistance);
             if (wonBall)
             {
+                if (previousOwner)
+                {
+                    Vector3 reaction = previousOwner.transform.position - motor.transform.position;
+                    previousOwner.ApplyStagger(reaction, 1.05f, 0.34f);
+                    PlayerVisualAnimator opponentAnimator = previousOwner.GetComponent<PlayerVisualAnimator>();
+                    if (opponentAnimator)
+                        opponentAnimator.PlayStagger(Vector3.Dot(reaction, previousOwner.transform.right));
+                }
                 PlayerVisualAnimator visualAnimator = GetComponent<PlayerVisualAnimator>();
                 if (visualAnimator) visualAnimator.PlayTackle();
+            }
+            else
+            {
+                motor.ApplyStagger(-motor.transform.forward, 0.28f, 0.18f);
             }
             return wonBall;
         }
@@ -208,8 +234,14 @@ namespace Quadra
             if (opponentShielding) pushDistance *= 0.45f;
             float sprintBonus = motor.IsSprinting ? 1.15f : 1f;
             opponent.ApplyContactPush(contactDirection.normalized, pushDistance * sprintBonus);
+            opponent.ApplyStagger(contactDirection.normalized,
+                (wonBall ? 1.25f : 0.72f) * sprintBonus, wonBall ? 0.42f : 0.28f);
             motor.ApplyContactPush(-contactDirection.normalized, wonBall ? 0.04f : 0.1f);
+            if (!wonBall) motor.ApplyStagger(-contactDirection.normalized, 0.22f, 0.16f);
 
+            PlayerVisualAnimator opponentVisual = opponent.GetComponent<PlayerVisualAnimator>();
+            if (opponentVisual)
+                opponentVisual.PlayStagger(Vector3.Dot(contactDirection, opponent.transform.right));
             PlayerVisualAnimator visualAnimator = GetComponent<PlayerVisualAnimator>();
             if (visualAnimator) visualAnimator.PlayTackle();
             if (wonBall) EndSprint();
