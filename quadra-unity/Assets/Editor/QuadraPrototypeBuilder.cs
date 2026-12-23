@@ -396,6 +396,7 @@ namespace Quadra.EditorTools
             GameObject pauseButton = CreateButton(uiRoot, "PauseButton", "II", new Vector2(0.94f, 0.92f), new Vector2(0.07f, 0.08f));
 
             GameObject flowObject = new GameObject("ArenaGameFlow");
+            flowObject.AddComponent<MobilePerformanceSettings>();
             GameFlowController flow = flowObject.AddComponent<GameFlowController>();
             SetObject(flow, "pausePanel", pausePanel);
             SetObject(gamepad, "gameFlow", flow);
@@ -822,6 +823,7 @@ namespace Quadra.EditorTools
             GameObject quit = CreateButton(mainPanel.transform, "QuitButton", "SAIR", new Vector2(0.5f, 0.08f), new Vector2(0.58f, 0.18f));
 
             GameObject flowObject = new GameObject("GameFlow");
+            flowObject.AddComponent<MobilePerformanceSettings>();
             GameFlowController flow = flowObject.AddComponent<GameFlowController>();
             SetObject(flow, "mainMenuPanel", mainPanel);
             SetObject(flow, "settingsPanel", settingsPanel);
