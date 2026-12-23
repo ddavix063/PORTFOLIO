@@ -175,7 +175,12 @@ namespace Quadra.EditorTools
             {
                 SerializedObject so = new SerializedObject(team);
                 CheckArray(so, "players", "Arena: lista de jogadores controláveis vazia.", issues);
+                SerializedProperty controlledPlayers = so.FindProperty("players");
+                if (controlledPlayers != null && controlledPlayers.arraySize != 3)
+                    issues.Add("Arena: o controlador principal deve ter exatamente três jogadores de linha.");
                 CheckReference(so, "movementStick", "Arena: joystick não atribuído ao controlador.", issues);
+                CheckReference(so, "passButton", "Arena: botão de passe não atribuído ao controlador.", issues);
+                CheckReference(so, "shootButton", "Arena: botão de chute não atribuído ao controlador.", issues);
                 CheckReference(so, "tackleButton", "Arena: botão de desarme não atribuído ao controlador.", issues);
                 CheckReference(so, "shieldButton", "Arena: botão de proteção de bola não atribuído ao controlador.", issues);
                 CheckReference(so, "sprintButton", "Arena: botão de corrida não atribuído ao controlador.", issues);
