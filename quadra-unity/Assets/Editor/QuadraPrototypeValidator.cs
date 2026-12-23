@@ -164,11 +164,23 @@ namespace Quadra.EditorTools
             {
                 SerializedObject gamepadSo = new SerializedObject(gamepad);
                 CheckReference(gamepadSo, "teamController", "Arena: GamepadInputController sem PlayerTeamController.", issues);
-                SerializedProperty horizontalAxis = gamepadSo.FindProperty("horizontalAxis");
-                SerializedProperty verticalAxis = gamepadSo.FindProperty("verticalAxis");
-                if (horizontalAxis == null || string.IsNullOrWhiteSpace(horizontalAxis.stringValue)
-                    || verticalAxis == null || string.IsNullOrWhiteSpace(verticalAxis.stringValue))
-                    issues.Add("Arena: eixos de movimentação do gamepad não configurados.");
+                string[] requiredGamepadAxes =
+                {
+                    "horizontalAxis", "verticalAxis", "rightHorizontalAxis", "rightVerticalAxis",
+                    "leftTriggerAxis", "rightTriggerAxis"
+                };
+                foreach (string axisField in requiredGamepadAxes)
+                {
+                    SerializedProperty axis = gamepadSo.FindProperty(axisField);
+                    if (axis == null || string.IsNullOrWhiteSpace(axis.stringValue))
+                        issues.Add("Arena: eixo do gamepad não configurado: " + axisField + ".");
+                }
+                SerializedProperty triggerThreshold = gamepadSo.FindProperty("triggerThreshold");
+                SerializedProperty skillThreshold = gamepadSo.FindProperty("skillMoveThreshold");
+                if (triggerThreshold == null || triggerThreshold.floatValue < 0.1f || triggerThreshold.floatValue > 0.9f)
+                    issues.Add("Arena: limiar dos gatilhos do controle inválido.");
+                if (skillThreshold == null || skillThreshold.floatValue < 0.2f || skillThreshold.floatValue > 0.95f)
+                    issues.Add("Arena: limiar de gesto do analógico direito inválido.");
             }
             if (formations.Length < 2) issues.Add("Arena: esperados 2 TeamFormationController; encontrados " + formations.Length + ".");
             if (teamAIs.Length < 2) issues.Add("Arena: esperados 2 TeamAIController; encontrados " + teamAIs.Length + ".");
