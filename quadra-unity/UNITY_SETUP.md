@@ -295,3 +295,10 @@ Os parâmetros `passReceptionHorizon`, `passReceptionSampleStep`, `passReception
 A seleção de passe da IA agora considera o deslocamento atual do companheiro. Em vez de mirar sempre na posição instantânea do atleta, calcula um ponto ligeiramente à frente da direção em que ele está correndo. A avaliação de progressão, distância, pressão sobre o recebedor e risco de interceptação é feita usando esse ponto antecipado, e o passe é direcionado para ele.
 
 O parâmetro `passLeadDistance` limita a antecipação. Se o companheiro estiver parado, o alvo permanece praticamente na posição atual. Isso melhora a coerência de passes para atletas em corrida, mas ainda não simula a curva, a velocidade exata da bola, a aceleração do recebedor ou a reação do marcador. Calibrar no Play Mode passes para frente, laterais e em profundidade para evitar bolas lançadas longe demais.
+
+
+## Detalhamento visual dos uniformes
+
+O gerador procedural dos atletas acrescenta agora painéis nos ombros, faixa frontal, gola, detalhes laterais do short, meias, acabamento das chuteiras e cabelo. Os elementos de acabamento usam a cor secundária da equipe, enquanto a camisa e os painéis de ombro acompanham a cor primária. A aplicação de cores continua usando `MaterialPropertyBlock`, evitando criar uma cópia de material para cada atleta durante a troca de equipe.
+
+Esses elementos continuam sendo geometria provisória low-poly gerada por primitivas Unity. Não substituem modelos 3D autorais, UVs, texturas, rigging ou animações profissionais. Depois de regenerar a arena, conferir no Inspector se todos os detalhes aparecem corretamente e se a paleta acompanha a seleção dos dois times.
