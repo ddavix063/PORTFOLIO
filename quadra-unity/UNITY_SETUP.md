@@ -211,3 +211,6 @@ A disputa corporal usa a distância-base de roubo uma única vez. A resistência
 
 
 A IA defensiva pode iniciar a tentativa de disputa corporal antes de entrar no raio de domínio da bola. `challengeDecisionDistance` controla a distância de decisão; a própria ação `BodyChallenge` continua exigindo proximidade válida entre os atletas e em relação à bola. Ajustar no Play Mode para evitar tentativas visivelmente fora de alcance.
+
+
+A IA de equipe distribui os jogadores de apoio entre faixas preferenciais (esquerda, central e direita), ponderadas pela distância, pressão adversária e ocupação por companheiros. O campo `supportLanePreferenceWeight` controla o quanto cada atleta tende a preservar sua faixa. Na recomposição defensiva, os marcadores recebem índices distintos dos adversários quando um jogador está destacado para pressionar a bola. Validar no Play Mode se a distribuição permanece natural em diferentes formações.
