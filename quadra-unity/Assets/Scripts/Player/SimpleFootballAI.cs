@@ -130,6 +130,20 @@ namespace Quadra
         }
 
         // Adds local steering away from nearby teammates to reduce bunching during support runs.
+        private float GetNearestOpponentDistance()
+        {
+            if (opponents == null) return float.MaxValue;
+            float nearest = float.MaxValue;
+            for (int i = 0; i < opponents.Length; i++)
+            {
+                PlayerMotor opponent = opponents[i];
+                if (!opponent) continue;
+                float distance = Vector3.Distance(transform.position, opponent.transform.position);
+                if (distance < nearest) nearest = distance;
+            }
+            return nearest;
+        }
+
         private Vector3 GetTeammateSeparation()
         {
             if (teammates == null || teammateSeparationWeight <= 0f) return Vector3.zero;
@@ -182,10 +196,18 @@ namespace Quadra
 
             if (actions)
             {
-                if (delta.magnitude >= sprintStartDistance && desiredDirection.sqrMagnitude > 0.02f)
-                    actions.BeginSprint();
-                else if (delta.magnitude <= sprintStopDistance || desiredDirection.sqrMagnitude <= 0.02f)
-                    actions.EndSprint();
+                if (ball.Owner == motor && GetNearestOpponentDistance() <= 1.65f)
+                {
+                    actions.BeginShield();
+                }
+                else
+                {
+                    actions.EndShield();
+                    if (delta.magnitude >= sprintStartDistance && desiredDirection.sqrMagnitude > 0.02f)
+                        actions.BeginSprint();
+                    else if (delta.magnitude <= sprintStopDistance || desiredDirection.sqrMagnitude <= 0.02f)
+                        actions.EndSprint();
+                }
             }
 
             if (distanceToBall <= kickDistance && actions && Time.time >= nextActionTime)
