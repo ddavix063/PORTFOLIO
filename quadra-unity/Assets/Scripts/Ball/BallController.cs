@@ -46,7 +46,7 @@ namespace Quadra
             body.angularVelocity *= 0.92f;
         }
 
-        public void Kick(PlayerMotor kicker, Vector3 direction, bool shot)
+        public void Kick(PlayerMotor kicker, Vector3 direction, bool shot, float powerMultiplier = 1f)
         {
             if (!kicker) return;
             if (owner && owner != kicker) return;
@@ -58,7 +58,7 @@ namespace Quadra
                 ? direction.normalized
                 : kicker.transform.forward;
 
-            float force = shot ? maxShotForce : passForce;
+            float force = (shot ? maxShotForce : passForce) * Mathf.Clamp(powerMultiplier, 0.75f, 1.25f);
             body.velocity = Vector3.zero;
             body.angularVelocity = Vector3.zero;
             body.AddForce((aim + Vector3.up * lift).normalized * force, ForceMode.VelocityChange);
