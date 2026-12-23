@@ -16,14 +16,14 @@ O repositório já contém:
 - IA coordenada inicial: um atleta pressiona a bola e os demais procuram linhas de apoio;
 - placar, cronômetro, gols e reinício da partida;
 - câmera de acompanhamento;
-- dados de equipes e formações reutilizáveis;
+- dados de equipes e formações reutilizáveis, com atributos de velocidade, controle e chute aplicados aos atletas;
 - controlador para aplicar a formação aos pontos de posicionamento das equipes;
 - botões táteis de passe, chute, desarme, troca de jogador e pausa;
 - menu inicial, configurações básicas e fluxo entre cenas;
 - ferramenta do Editor que gera uma arena 3v3 provisória e as cenas de menu/partida;
 - validador estrutural das cenas geradas.
 
-O gerador cria uma formação-base 1-1-1 e aplica sua versão espelhada à equipe visitante. A seleção de formações por interface e os atributos completos de equipes ainda não estão implementados.
+O gerador cria uma formação-base 1-1-1 e aplica sua versão espelhada à equipe visitante. Também cria duas equipes fictícias com atributos diferentes: velocidade altera a movimentação, controle altera a distância de domínio e chute altera a força de passe/finalização. A seleção de formações por interface e os atributos completos de equipes ainda não estão implementados.
 
 Documentação:
 - [Documento de visão e design](GAME_DESIGN.md)
