@@ -88,7 +88,7 @@ namespace Quadra
             {
                 stamina = Mathf.Max(0f, stamina - staminaDrainPerSecond * Time.deltaTime);
                 staminaRecoveryAt = Time.time + staminaRecoveryDelay;
-                if (stamina <= 0f)
+                if (stamina <= sprintMinimumThreshold)
                 {
                     sprintLocked = true;
                     IsSprinting = false;
