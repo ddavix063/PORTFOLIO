@@ -226,13 +226,17 @@ namespace Quadra
 
             // A controlled first touch can receive a moving pass without
             // snapping the ball from an unrealistic distance or speed.
-            if (body.velocity.magnitude > maxClaimSpeed) return false;
+            PlayerActions receiverActions = player.GetComponent<PlayerActions>();
+            float controlQuality = receiverActions ? receiverActions.ControlQuality : 1f;
+            float skill01 = Mathf.InverseLerp(0.85f, 1.15f, controlQuality);
+            float effectiveMaxClaimSpeed = maxClaimSpeed * Mathf.Lerp(0.9f, 1.1f, skill01);
+            if (body.velocity.magnitude > effectiveMaxClaimSpeed) return false;
 
             bool receivingMovingBall = body.velocity.sqrMagnitude > 0.25f;
             float receiveAlignment = 0f;
             float receiveSide = 1f;
-            PlayerActions receiverActions = player.GetComponent<PlayerActions>();
-            float controlQuality = receiverActions ? receiverActions.ControlQuality : 1f;
+            float incomingSpeed01 = Mathf.InverseLerp(2f, effectiveMaxClaimSpeed,
+                body.velocity.magnitude);
             Vector3 incomingDirection = receivingMovingBall
                 ? Vector3.ProjectOnPlane(body.velocity, Vector3.up).normalized : Vector3.zero;
             if (receivingMovingBall && incomingDirection.sqrMagnitude > 0.01f)
@@ -252,7 +256,10 @@ namespace Quadra
                     Mathf.InverseLerp(-0.5f, 0.8f, receiveAlignment));
                 float skillRetention = Mathf.Lerp(0.24f, 0.12f,
                     Mathf.InverseLerp(0.85f, 1.15f, controlQuality));
-                float retention = Mathf.Clamp(skillRetention + angleBonus,
+                // Faster passes demand more absorption; technique and body alignment
+                // preserve control without making powerful passes impossible to receive.
+                float speedAbsorption = Mathf.Lerp(0f, 0.065f, incomingSpeed01);
+                float retention = Mathf.Clamp(skillRetention + angleBonus - speedAbsorption,
                     firstTouchMinimumRetention, firstTouchMaximumRetention);
                 body.velocity *= retention;
                 float spinRetention = Mathf.Lerp(firstTouchSpinRetention * 0.8f,
