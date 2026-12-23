@@ -12,6 +12,7 @@ Partidas rápidas de futebol de rua com equipes fictícias, arenas compactas, co
 
 O repositório já contém:
 - movimentação do atleta, joystick virtual e troca do jogador controlado;
+- disputa física contextual: botão CORPO para tentar deslocar o portador adversário e disputar a posse; atletas protegendo a bola resistem melhor ao contato;
 - posse, domínio, passe, chute, desarme e proteção de bola enquanto o botão é mantido pressionado;
 - condução com pequenos toques laterais alternados, distância ajustada à velocidade do atleta e acompanhamento físico da bola;
 - raio real de domínio ajustado pelo atributo de controle da equipe;
@@ -37,7 +38,7 @@ O repositório já contém:
 - ferramenta do Editor que gera uma arena 3 contra 3 com goleiros (quatro atletas por lado), além das cenas de menu/partida;
 - validador estrutural das cenas geradas.
 
-O gerador cria duas equipes fictícias e três formações iniciais. O botão CORRER funciona enquanto pressionado; a energia só é consumida durante a corrida em movimento, recupera automaticamente fora do sprint e exige recuperação mínima após esgotar. O botão FINTA executa um corte lateral curto com a bola dominada, alterna automaticamente o lado da finta e tem recarga para impedir repetição contínua. A tela pré-partida permite alternar a equipe da casa, a visitante e a formação de cada lado. As escolhas são transportadas para a arena; velocidade altera a movimentação, controle altera a distância de domínio e chute altera a força de passe/finalização. A seleção e a aplicação da paleta visual já estão implementadas no código e no gerador, mas ainda precisam ser executadas e validadas dentro do Unity Editor.
+O gerador cria duas equipes fictícias e três formações iniciais. O botão CORPO executa uma disputa física de curta distância: o sprint aumenta ligeiramente o impulso, a proteção de bola reduz o deslocamento sofrido e a tentativa de roubo respeita a distância de contato. A IA também usa essa ação quando pressiona um portador adversário. O botão CORRER funciona enquanto pressionado; a energia só é consumida durante a corrida em movimento, recupera automaticamente fora do sprint e exige recuperação mínima após esgotar. O botão FINTA executa um corte lateral curto com a bola dominada, alterna automaticamente o lado da finta e tem recarga para impedir repetição contínua. A tela pré-partida permite alternar a equipe da casa, a visitante e a formação de cada lado. As escolhas são transportadas para a arena; velocidade altera a movimentação, controle altera a distância de domínio e chute altera a força de passe/finalização. A seleção e a aplicação da paleta visual já estão implementadas no código e no gerador, mas ainda precisam ser executadas e validadas dentro do Unity Editor.
 
 Documentação:
 - [Documento de visão e design](GAME_DESIGN.md)
