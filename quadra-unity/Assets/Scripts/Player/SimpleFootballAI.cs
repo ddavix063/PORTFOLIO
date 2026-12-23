@@ -20,6 +20,8 @@ namespace Quadra
         [SerializeField] private float shootingDecisionDistance = 6.5f;
         [SerializeField] private float looseBallLeadTime = 0.18f;
         [SerializeField] private float maxLooseBallLead = 1.8f;
+        [SerializeField, Min(0.5f)] private float teammateSeparationRadius = 1.35f;
+        [SerializeField, Range(0f, 2f)] private float teammateSeparationWeight = 0.85f;
         private float nextActionTime;
         private bool hasTacticalOrder;
         private Vector3 tacticalSupportPoint;
@@ -125,6 +127,24 @@ namespace Quadra
             return point;
         }
 
+        private Vector3 GetTeammateSeparation()
+        {
+            if (teammates == null || teammateSeparationWeight <= 0f) return Vector3.zero;
+            Vector3 separation = Vector3.zero;
+            for (int i = 0; i < teammates.Length; i++)
+            {
+                PlayerMotor teammate = teammates[i];
+                if (!teammate || teammate == motor) continue;
+                Vector3 away = transform.position - teammate.transform.position;
+                away.y = 0f;
+                float distance = away.magnitude;
+                if (distance < 0.01f || distance >= teammateSeparationRadius) continue;
+                float strength = 1f - distance / teammateSeparationRadius;
+                separation += away.normalized * strength;
+            }
+            return Vector3.ClampMagnitude(separation, 1f) * teammateSeparationWeight;
+        }
+
         private void Update()
         {
             if (!motor || !ball) return;
@@ -149,7 +169,13 @@ namespace Quadra
                 return;
             }
 
-            motor.SetWorldDirection(delta.magnitude > stopDistance ? delta.normalized : Vector3.zero);
+            Vector3 desiredDirection = delta.magnitude > stopDistance ? delta.normalized : Vector3.zero;
+            Vector3 separation = GetTeammateSeparation();
+            if (desiredDirection.sqrMagnitude > 0.001f)
+                desiredDirection = Vector3.ClampMagnitude(desiredDirection + separation, 1f);
+            else
+                desiredDirection = Vector3.ClampMagnitude(separation, 1f);
+            motor.SetWorldDirection(desiredDirection);
 
             if (distanceToBall <= kickDistance && actions && Time.time >= nextActionTime)
             {
