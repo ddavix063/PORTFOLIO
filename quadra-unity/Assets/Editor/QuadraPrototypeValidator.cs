@@ -66,6 +66,8 @@ namespace Quadra.EditorTools
                 SerializedObject aiSo = new SerializedObject(teamAI);
                 CheckArray(aiSo, "players", "Arena: coordenador de IA sem jogadores da própria equipe.", issues);
                 CheckArray(aiSo, "opponents", "Arena: coordenador de IA sem jogadores adversários para marcação.", issues);
+                ValidateMotorArray(aiSo.FindProperty("players"), "equipe da IA", issues);
+                ValidateMotorArray(aiSo.FindProperty("opponents"), "adversários da IA", issues);
                 SerializedProperty supportWidth = aiSo.FindProperty("supportWidth");
                 SerializedProperty courtExtents = aiSo.FindProperty("courtHalfExtents");
                 if (supportWidth == null || supportWidth.floatValue <= 0f)
@@ -235,6 +237,15 @@ namespace Quadra.EditorTools
                 SerializedObject formationSo = new SerializedObject(formation);
                 CheckArray(formationSo, "spawnPoints", "Arena: controlador de formação sem pontos de posicionamento.", issues);
                 CheckReference(formationSo, "formation", "Arena: controlador de formação sem asset atribuído.", issues);
+                SerializedProperty formationSpawns = formationSo.FindProperty("spawnPoints");
+                if (formationSpawns != null && formationSpawns.arraySize != 3)
+                    issues.Add("Arena: cada formação precisa controlar exatamente três pontos de posicionamento.");
+                ValidateTransformArray(formationSpawns, "formação", issues);
+                SerializedProperty formationAsset = formationSo.FindProperty("formation");
+                FormationDefinition definition = formationAsset != null
+                    ? formationAsset.objectReferenceValue as FormationDefinition : null;
+                if (definition && (definition.PlayerOffsets == null || definition.PlayerOffsets.Length < 3))
+                    issues.Add("Arena: asset de formação precisa conter pelo menos três posições.");
             }
 
             if (follow)
@@ -305,6 +316,34 @@ namespace Quadra.EditorTools
                 }
                 if (!spawn.GetComponentInChildren<PlayerMotor>())
                     issues.Add("Arena: ponto de reposição " + spawn.name + " não contém um PlayerMotor filho.");
+            }
+        }
+
+        private static void ValidateMotorArray(SerializedProperty property, string label, List<string> issues)
+        {
+            if (property == null) return;
+            if (property.arraySize != 3)
+                issues.Add("Arena: a lista de " + label + " deve conter exatamente três atletas.");
+            for (int i = 0; i < property.arraySize; i++)
+            {
+                if (property.GetArrayElementAtIndex(i).objectReferenceValue == null)
+                    issues.Add("Arena: referência vazia na lista de " + label + " (posição " + (i + 1) + ").");
+                for (int j = i + 1; j < property.arraySize; j++)
+                {
+                    if (property.GetArrayElementAtIndex(i).objectReferenceValue ==
+                        property.GetArrayElementAtIndex(j).objectReferenceValue)
+                        issues.Add("Arena: atleta duplicado na lista de " + label + ".");
+                }
+            }
+        }
+
+        private static void ValidateTransformArray(SerializedProperty property, string label, List<string> issues)
+        {
+            if (property == null) return;
+            for (int i = 0; i < property.arraySize; i++)
+            {
+                if (property.GetArrayElementAtIndex(i).objectReferenceValue == null)
+                    issues.Add("Arena: ponto de posicionamento vazio na " + label + " (posição " + (i + 1) + ").");
             }
         }
 
