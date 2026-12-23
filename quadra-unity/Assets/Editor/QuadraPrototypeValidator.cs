@@ -263,8 +263,11 @@ namespace Quadra.EditorTools
             const string motorPath = "Assets/Scripts/Player/PlayerMotor.cs";
             const string flowPath = "Assets/Scripts/Core/GameFlowController.cs";
             const string keeperPath = "Assets/Scripts/Player/GoalkeeperAI.cs";
+            const string matchPath = "Assets/Scripts/Core/MatchManager.cs";
+            const string stickPath = "Assets/Scripts/Player/TouchStick.cs";
             if (!System.IO.File.Exists(gamepadPath) || !System.IO.File.Exists(motorPath)
-                || !System.IO.File.Exists(flowPath) || !System.IO.File.Exists(keeperPath))
+                || !System.IO.File.Exists(flowPath) || !System.IO.File.Exists(keeperPath)
+                || !System.IO.File.Exists(matchPath) || !System.IO.File.Exists(stickPath))
             {
                 issues.Add("Projeto: scripts de recuperação de controles, reset ou goleiro ausentes.");
                 return;
@@ -274,6 +277,8 @@ namespace Quadra.EditorTools
             string motor = System.IO.File.ReadAllText(motorPath);
             string flow = System.IO.File.ReadAllText(flowPath);
             string keeper = System.IO.File.ReadAllText(keeperPath);
+            string match = System.IO.File.ReadAllText(matchPath);
+            string stick = System.IO.File.ReadAllText(stickPath);
             if (!gamepad.Contains("usingInputSystemPad")
                 || !gamepad.Contains("ReleaseHeldControls();")
                 || !gamepad.Contains("teamController.ClearGamepadMovement()"))
@@ -287,6 +292,12 @@ namespace Quadra.EditorTools
             if (!keeper.Contains("oneOnOneLeadTime")
                 || !keeper.Contains("ball.Owner.MoveDirection * oneOnOneLeadTime"))
                 issues.Add("Goleiro: posicionamento no um contra um não antecipa condução lateral.");
+            if (!match.Contains("IsBallOutOfPlay()") || !match.Contains("ResetAfterBallOut()")
+                || !match.Contains("ballOutHalfExtents") || !match.Contains("ballOutMaximumHeight"))
+                issues.Add("Partida: bola fora não possui detecção e reinício seguro.");
+            if (!stick.Contains("activePointerId") || !stick.Contains("eventData.pointerId != activePointerId")
+                || !stick.Contains("ResetStick()"))
+                issues.Add("Controles touch: joystick não isola o toque que o está controlando.");
         }
 
         private static void ValidateInputSystemPackage(List<string> issues)
