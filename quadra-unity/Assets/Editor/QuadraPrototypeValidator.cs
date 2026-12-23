@@ -187,7 +187,7 @@ namespace Quadra.EditorTools
                     || !simpleAiSource.Contains("GetBestShotTarget")
                     || !simpleAiSource.Contains("TryGetBestPassTarget")
                     || !simpleAiSource.Contains("shotRisk <= maxShotLaneRisk")
-                    || !simpleAiSource.Contains("candidate.MoveDirection * passLeadDistance"))
+                    || !simpleAiSource.Contains("receiverMovement * passLeadDistance"))
                     issues.Add("Projeto: avaliação de corredor de chute ou alternativa de passe ausente.");
             }
             string actionsSourcePath = "Assets/Scripts/Player/PlayerActions.cs";
