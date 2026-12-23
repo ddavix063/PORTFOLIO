@@ -177,9 +177,13 @@ namespace Quadra.EditorTools
                 CheckReference(so, "ball", "Arena: MatchManager sem referência à bola.", issues);
                 CheckArray(so, "homeSpawnPoints", "Arena: pontos de reposição da equipe da casa vazios.", issues);
                 CheckArray(so, "awaySpawnPoints", "Arena: pontos de reposição da equipe visitante vazios.", issues);
+                ValidateSpawnArray(so.FindProperty("homeSpawnPoints"), "casa", issues);
+                ValidateSpawnArray(so.FindProperty("awaySpawnPoints"), "visitante", issues);
                 CheckReference(so, "homeScoreText", "Arena: texto do placar da casa não atribuído.", issues);
                 CheckReference(so, "awayScoreText", "Arena: texto do placar visitante não atribuído.", issues);
                 CheckReference(so, "clockText", "Arena: cronômetro não atribuído.", issues);
+                CheckReference(so, "resultPanel", "Arena: painel de resultado não atribuído.", issues);
+                CheckReference(so, "resultText", "Arena: texto de resultado não atribuído.", issues);
             }
 
             Image staminaImage = canvas ? canvas.transform.Find("StaminaBackground/StaminaFill")?.GetComponent<Image>() : null;
@@ -280,6 +284,28 @@ namespace Quadra.EditorTools
             }
             if (Object.FindObjectsOfType<Button>().Length < 13)
                 issues.Add("Menu: faltam botões da seleção pré-partida.");
+        }
+
+        private static void ValidateSpawnArray(SerializedProperty property, string teamName, List<string> issues)
+        {
+            if (property == null) return;
+            if (property.arraySize != 3)
+            {
+                issues.Add("Arena: a equipe " + teamName + " deve ter exatamente três pontos de reposição.");
+                return;
+            }
+
+            for (int i = 0; i < property.arraySize; i++)
+            {
+                Transform spawn = property.GetArrayElementAtIndex(i).objectReferenceValue as Transform;
+                if (!spawn)
+                {
+                    issues.Add("Arena: ponto de reposição " + (i + 1) + " da equipe " + teamName + " não atribuído.");
+                    continue;
+                }
+                if (!spawn.GetComponentInChildren<PlayerMotor>())
+                    issues.Add("Arena: ponto de reposição " + spawn.name + " não contém um PlayerMotor filho.");
+            }
         }
 
         private static void Require(Object value, string message, List<string> issues)
