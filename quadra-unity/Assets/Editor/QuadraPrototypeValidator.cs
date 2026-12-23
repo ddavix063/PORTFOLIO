@@ -398,6 +398,9 @@ namespace Quadra.EditorTools
             if (!stick.Contains("activePointerId") || !stick.Contains("eventData.pointerId != activePointerId")
                 || !stick.Contains("ResetStick()"))
                 issues.Add("Controles touch: joystick não isola o toque que o está controlando.");
+            if (!stick.Contains("OnApplicationFocus(bool hasFocus)")
+                || !stick.Contains("OnApplicationPause(bool paused)"))
+                issues.Add("Controles touch: joystick precisa zerar o movimento ao perder foco ou suspender o aplicativo.");
         }
 
         private static void ValidateInputSystemPackage(List<string> issues)
