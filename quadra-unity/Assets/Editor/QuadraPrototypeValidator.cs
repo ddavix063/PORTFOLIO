@@ -27,6 +27,7 @@ namespace Quadra.EditorTools
             ValidateDribbleAndFeintResponseSource(issues);
             ValidateShieldContactAndShotCarrySource(issues);
             ValidateHighSpeedControlAndInterceptionSource(issues);
+            ValidatePassReceptionShotVarietyAndKeeperSource(issues);
             ValidateInputSystemPackage(issues);
             ValidateArena(issues);
             ValidateMenu(issues);
@@ -220,6 +221,39 @@ namespace Quadra.EditorTools
                 issues.Add("Projeto: pressão defensiva não antecipa a bola em condução.");
             if (!actions.Contains("public void Pass()") || !actions.Contains("motor.EndSprintWithCarry();"))
                 issues.Add("Projeto: transição de sprint para ações com bola ausente.");
+        }
+
+        private static void ValidatePassReceptionShotVarietyAndKeeperSource(List<string> issues)
+        {
+            const string teamPath = "Assets/Scripts/Player/TeamAIController.cs";
+            const string aiPath = "Assets/Scripts/Player/SimpleFootballAI.cs";
+            const string ballPath = "Assets/Scripts/Ball/BallController.cs";
+            const string keeperPath = "Assets/Scripts/Player/GoalkeeperAI.cs";
+            if (!System.IO.File.Exists(teamPath) || !System.IO.File.Exists(aiPath)
+                || !System.IO.File.Exists(ballPath) || !System.IO.File.Exists(keeperPath))
+            {
+                issues.Add("Projeto: scripts de passe, finalização, bola ou goleiro ausentes.");
+                return;
+            }
+
+            string team = System.IO.File.ReadAllText(teamPath);
+            string ai = System.IO.File.ReadAllText(aiPath);
+            string ball = System.IO.File.ReadAllText(ballPath);
+            string keeper = System.IO.File.ReadAllText(keeperPath);
+            if (!team.Contains("passReceptionDeceleration")
+                || !team.Contains("passReceptionContestWeight")
+                || !team.Contains("opponentArrival < travelTime"))
+                issues.Add("Projeto: recepção de passes não avalia desaceleração e disputa com adversários.");
+            if (!team.Contains("dynamicWidth") || !team.Contains("carrierPace"))
+                issues.Add("Projeto: apoio sem bola não adapta profundidade e largura à velocidade do portador.");
+            if (!ai.Contains("GoalkeeperAI[] goalkeepers") || !ai.Contains("keeperCoverage * 1.05f"))
+                issues.Add("Projeto: escolha de finalização não considera cobertura do goleiro.");
+            if (!ball.Contains("OnCollisionEnter(Collision collision)")
+                || !ball.Contains("groundBounceRetention") || !ball.Contains("maxGroundBounceSpeed"))
+                issues.Add("Projeto: controle de quique e rebote aéreo da bola ausente.");
+            if (!keeper.Contains("oneOnOneTriggerDistance")
+                || !keeper.Contains("targetZ += fieldDirection * oneOnOneAdvance * urgency"))
+                issues.Add("Projeto: posicionamento avançado do goleiro no um contra um ausente.");
         }
 
         private static void ValidateInputSystemPackage(List<string> issues)
