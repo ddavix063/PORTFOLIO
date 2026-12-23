@@ -105,7 +105,9 @@ namespace Quadra
             if (!challenger) return false;
             if (!owner) return TryClaim(challenger, distance);
             if (owner == challenger) return false;
-            if (Vector3.Distance(challenger.transform.position, transform.position) > distance)
+            PlayerActions ownerActions = owner.GetComponent<PlayerActions>();
+            float effectiveStealDistance = ownerActions && ownerActions.IsShielding ? distance * 0.72f : distance;
+            if (Vector3.Distance(challenger.transform.position, transform.position) > effectiveStealDistance)
                 return false;
 
             owner = challenger;
