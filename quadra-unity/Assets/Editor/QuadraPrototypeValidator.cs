@@ -248,6 +248,34 @@ namespace Quadra.EditorTools
                 CheckReference(so, "resultText", "Arena: texto de resultado não atribuído.", issues);
             }
 
+            if (canvas)
+            {
+                ValidateActionButton(canvas.transform, "PassButton", 0, issues);
+                ValidateActionButton(canvas.transform, "ShootButton", 1, issues);
+                ValidateActionButton(canvas.transform, "TackleButton", 2, issues);
+                ValidateActionButton(canvas.transform, "ShieldButton", 3, issues);
+                ValidateActionButton(canvas.transform, "SprintButton", 4, issues);
+                ValidateActionButton(canvas.transform, "FeintButton", 5, issues);
+                ValidateActionButton(canvas.transform, "BodyCheckButton", 6, issues);
+                ValidateActionButton(canvas.transform, "SwitchPlayerButton", -1, issues);
+                ValidateActionButton(canvas.transform, "PauseButton", -1, issues);
+
+                Transform stickTransform = canvas.transform.Find("MovementStick");
+                if (!stickTransform)
+                    issues.Add("Arena: joystick virtual ausente.");
+                else
+                {
+                    Component stickComponent = stickTransform.GetComponent("TouchStick");
+                    if (!stickComponent)
+                        issues.Add("Arena: objeto MovementStick sem componente TouchStick.");
+                    if (!stickTransform.Find("Knob"))
+                        issues.Add("Arena: joystick sem elemento visual Knob.");
+                    RectTransform stickRect = stickTransform as RectTransform;
+                    if (!stickRect || stickRect.rect.width < 100f || stickRect.rect.height < 100f)
+                        issues.Add("Arena: área de toque do joystick pequena demais.");
+                }
+            }
+
             Image staminaImage = canvas ? canvas.transform.Find("StaminaBackground/StaminaFill")?.GetComponent<Image>() : null;
             if (!staminaImage || staminaImage.type != Image.Type.Filled)
                 issues.Add("Arena: barra de energia ausente ou sem preenchimento horizontal.");
@@ -355,6 +383,48 @@ namespace Quadra.EditorTools
             }
             if (Object.FindObjectsOfType<Button>().Length < 13)
                 issues.Add("Menu: faltam botões da seleção pré-partida.");
+        }
+
+        private static void ValidateActionButton(Transform canvas, string objectName, int expectedAction, List<string> issues)
+        {
+            Transform buttonTransform = canvas.Find(objectName);
+            if (!buttonTransform)
+            {
+                issues.Add("Arena: botão " + objectName + " ausente.");
+                return;
+            }
+
+            Button button = buttonTransform.GetComponent<Button>();
+            if (!button || !button.interactable)
+                issues.Add("Arena: botão " + objectName + " ausente ou não interativo.");
+
+            if (expectedAction < 0)
+            {
+                if (!buttonTransform.Find("Label"))
+                    issues.Add("Arena: botão " + objectName + " sem rótulo visual.");
+                return;
+            }
+
+            TouchActionButton action = buttonTransform.GetComponent<TouchActionButton>();
+            if (!action)
+            {
+                issues.Add("Arena: botão " + objectName + " sem TouchActionButton.");
+                return;
+            }
+
+            SerializedObject actionSo = new SerializedObject(action);
+            SerializedProperty actionType = actionSo.FindProperty("actionType");
+            if (actionType == null || actionType.enumValueIndex != expectedAction)
+                issues.Add("Arena: tipo de ação incorreto no botão " + objectName + ".");
+
+            RectTransform rect = buttonTransform as RectTransform;
+            if (!rect || rect.rect.width < 70f || rect.rect.height < 55f)
+                issues.Add("Arena: botão " + objectName + " tem área de toque muito pequena.");
+
+            Transform label = buttonTransform.Find("Label");
+            TMP_Text labelText = label ? label.GetComponent<TMP_Text>() : null;
+            if (!labelText || string.IsNullOrWhiteSpace(labelText.text))
+                issues.Add("Arena: botão " + objectName + " sem texto legível.");
         }
 
         private static void ValidateSpawnArray(SerializedProperty property, string teamName, List<string> issues)
