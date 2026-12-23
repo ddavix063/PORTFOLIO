@@ -432,3 +432,8 @@ O GamepadInputController agora interrompe a leitura de comandos quando Time.time
 ## Retomada da pausa pelo controle e bloqueio do toque
 
 A pausa agora mantém o botão Start/Options funcional: enquanto o jogo está parado, o controlador aceita apenas esse comando e chama Resume, sem processar movimento, chute ou ações de jogo. O caminho Input System e o fallback legado foram contemplados. Os botões de toque também cancelam ações contínuas se a partida entrar em pausa e recusam novos toques de gameplay até a retomada. Isso evita que sprint, proteção ou carregamento de chute atravessem a pausa.
+
+
+## Fluxo após o fim da partida
+
+O painel de resultado agora oferece duas saídas claras: jogar novamente, que reinicia placar, cronômetro, bola, atletas e goleiros; ou retornar ao menu principal, carregando a cena MainMenu. O validador estrutural confere a existência do painel, que ele comece oculto, e os nomes dos métodos conectados aos dois botões. A navegação real entre cenas precisa ser testada no Editor/Play Mode.
