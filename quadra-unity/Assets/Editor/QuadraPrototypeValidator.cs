@@ -117,6 +117,12 @@ namespace Quadra.EditorTools
                     SerializedObject actionsSo = new SerializedObject(actions);
                     CheckReference(actionsSo, "motor", "Arena: PlayerActions sem PlayerMotor: " + player.name + ".", issues);
                     CheckReference(actionsSo, "ball", "Arena: PlayerActions sem bola: " + player.name + ".", issues);
+                    SerializedProperty bodyRange = actionsSo.FindProperty("bodyChallengeRange");
+                    SerializedProperty bodyCooldown = actionsSo.FindProperty("bodyChallengeCooldown");
+                    if (bodyRange == null || bodyRange.floatValue <= 0f)
+                        issues.Add("Arena: alcance da disputa física inválido: " + player.name + ".");
+                    if (bodyCooldown == null || bodyCooldown.floatValue <= 0f)
+                        issues.Add("Arena: recarga da disputa física inválida: " + player.name + ".");
                 }
 
                 SimpleFootballAI playerAI = player.GetComponent<SimpleFootballAI>();
