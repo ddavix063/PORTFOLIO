@@ -30,6 +30,8 @@ namespace Quadra
         private float staminaRecoveryAt;
         private bool sprintRequested;
         private bool sprintLocked;
+        private Vector3 facingOverrideDirection;
+        private float facingOverrideUntil;
         private Vector3 feintDirection;
         private float feintEndsAt;
         private bool containMode;
@@ -112,13 +114,17 @@ namespace Quadra
             desired *= steeringFactor;
 
             MoveDirection = desired;
-            if (desired.sqrMagnitude > 0.001f)
+            Vector3 facingDirection = desired.sqrMagnitude > 0.001f
+                ? desired
+                : Time.time < facingOverrideUntil ? facingOverrideDirection : Vector3.zero;
+            if (facingDirection.sqrMagnitude > 0.001f)
             {
-                Quaternion target = Quaternion.LookRotation(desired, Vector3.up);
+                Quaternion target = Quaternion.LookRotation(facingDirection, Vector3.up);
                 float effectiveTurnSpeed = shielding ? turnSpeed * 0.72f : turnSpeed;
                 if (containMode) effectiveTurnSpeed *= 1.18f;
                 if (sliding) effectiveTurnSpeed *= 0.35f;
-                transform.rotation = Quaternion.Slerp(transform.rotation, target, effectiveTurnSpeed * Time.deltaTime);
+                float turnBlend = 1f - Mathf.Exp(-effectiveTurnSpeed * Time.deltaTime);
+                transform.rotation = Quaternion.Slerp(transform.rotation, target, turnBlend);
             }
 
             UpdateStamina(desired.sqrMagnitude > 0.02f);
@@ -172,6 +178,14 @@ namespace Quadra
             feintDirection = lateral;
             feintEndsAt = Time.time + feintDuration;
             return true;
+        }
+
+        public void FaceDirection(Vector3 direction, float duration = 0.28f)
+        {
+            Vector3 horizontal = Vector3.ProjectOnPlane(direction, Vector3.up);
+            if (horizontal.sqrMagnitude < 0.001f) return;
+            facingOverrideDirection = horizontal.normalized;
+            facingOverrideUntil = Time.time + Mathf.Max(0f, duration);
         }
 
         public void SetSprinting(bool value)
