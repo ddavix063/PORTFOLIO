@@ -46,6 +46,8 @@ O gerador cria duas equipes fictícias e três formações iniciais. O botão CO
 
 O sistema de goleiros agora combina acompanhamento lateral, reação procedural de mergulho e defesa ativa: quando a trajetória prevista cruza a linha dentro do alcance e da faixa de altura, o Rigidbody da bola recebe uma deflexão controlada. O rebote sai para a quadra, com componente lateral e limite de velocidade; a defesa não concede posse ao goleiro. Esse comportamento ainda exige calibração no Play Mode.
 
+O fluxo de partida também possui recuperação de bola fora dos limites de segurança: a jogada é interrompida e a bola e os atletas retornam às posições de reinício sem alterar o placar ou o tempo restante. Isso é uma reposição simplificada no centro, não uma implementação das regras de lateral, escanteio ou tiro de meta. O joystick virtual identifica o dedo responsável pelo movimento, permitindo usar botões de ação simultaneamente sem perder o controle do analógico. A IA de apoio também comprime os corredores ofensivos quando o portador se aproxima das laterais, e os goleiros restauram o collider e a pose visual ao serem desativados durante um mergulho.
+
 Documentação:
 - [Documento de visão e design](GAME_DESIGN.md)
 - [Guia de montagem da cena no Unity](UNITY_SETUP.md)
@@ -65,8 +67,9 @@ Documentação:
 3. Validar movimentação, posse, passe, chute, gols e reinício em uma partida completa.
 4. Gerar novamente as cenas e validar o HUD em diferentes telas de iPhone, incluindo safe area, áreas de toque e orientação paisagem.
 5. Substituir os atletas provisórios por modelos, rig e animações próprios.
-6. Melhorar a IA para marcação, apoio, ocupação de espaço e tomada de decisão.
-7. Compilar e testar em aparelho real.
+6. Calibrar e ajustar as heurísticas de IA, física da bola e resposta dos goleiros em partidas completas.
+7. Validar controles multitoque e gamepads Bluetooth em iPhone real.
+8. Compilar a versão iOS e corrigir problemas específicos do dispositivo.
 
 ## O que ainda não está pronto
 
