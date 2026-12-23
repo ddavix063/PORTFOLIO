@@ -41,7 +41,10 @@ namespace Quadra
         private float staggerEndsAt;
         private float staggerStartedAt;
         private float staggerDuration;
+        private float actionCarryUntil;
         [SerializeField, Range(0f, 0.8f)] private float staggerControlLoss = 0.42f;
+        [SerializeField, Range(0.05f, 0.3f)] private float actionCarryDuration = 0.16f;
+        [SerializeField, Range(1f, 1.15f)] private float actionCarrySpeed = 1.07f;
         [SerializeField, Range(2f, 18f)] private float staggerRecoverySpeed = 9f;
         [SerializeField, Range(0.15f, 0.5f)] private float slideDuration = 0.28f;
         [SerializeField, Range(1f, 4f)] private float slideLungeStrength = 2.4f;
@@ -131,7 +134,11 @@ namespace Quadra
             if (controller.isGrounded && verticalVelocity.y < 0f) verticalVelocity.y = -2f;
             verticalVelocity.y += gravity * Time.deltaTime;
             float movementMultiplier = shielding ? shieldMoveMultiplier
-                : (IsSprinting ? sprintSpeedMultiplier : (feintActive ? feintSpeedMultiplier : 1f));
+                : (IsSprinting ? sprintSpeedMultiplier : (feintActive ? feintSpeedMultiplier
+                    : Time.time < actionCarryUntil
+                        ? Mathf.Lerp(1f, actionCarrySpeed,
+                            Mathf.Clamp01((actionCarryUntil - Time.time) / actionCarryDuration))
+                        : 1f));
             if (containMode) movementMultiplier *= 0.78f;
             if (sliding) movementMultiplier = Mathf.Max(movementMultiplier, slideLungeStrength);
             Vector3 staggerMovement = staggerVelocity;
@@ -202,6 +209,14 @@ namespace Quadra
             }
         }
 
+        public void EndSprintWithCarry()
+        {
+            bool wasSprinting = IsSprinting;
+            SetSprinting(false);
+            if (wasSprinting && !shielding && MoveDirection.sqrMagnitude > 0.08f)
+                actionCarryUntil = Time.time + actionCarryDuration;
+        }
+
         public void SetShielding(bool value)
         {
             if (value && !shielding) SetSprinting(false);
@@ -228,11 +243,21 @@ namespace Quadra
             return true;
         }
 
+        // Resistance depends on whether contact arrives against the player's braced front.
+        private float GetContactResistance(Vector3 pushDirection)
+        {
+            PlayerActions actions = GetComponent<PlayerActions>();
+            if (!actions || !actions.IsShielding) return 1f;
+            Vector3 incoming = -Vector3.ProjectOnPlane(pushDirection, Vector3.up).normalized;
+            float frontImpact = Mathf.Clamp01(Vector3.Dot(transform.forward, incoming));
+            return Mathf.Lerp(0.88f, 0.42f, frontImpact);
+        }
+
         public void ApplyContactPush(Vector3 direction, float distance)
         {
             if (!controller || !controller.enabled || direction.sqrMagnitude < 0.001f || distance <= 0f) return;
             Vector3 horizontal = Vector3.ProjectOnPlane(direction, Vector3.up).normalized;
-            controller.Move(horizontal * distance);
+            controller.Move(horizontal * distance * GetContactResistance(horizontal));
         }
 
         public void ApplyStagger(Vector3 direction, float strength, float duration)
@@ -242,8 +267,7 @@ namespace Quadra
             if (horizontal.sqrMagnitude < 0.001f) horizontal = -transform.forward;
             horizontal.Normalize();
 
-            PlayerActions actions = GetComponent<PlayerActions>();
-            float resistance = actions && actions.IsShielding ? 0.48f : 1f;
+            float resistance = GetContactResistance(horizontal);
             float appliedStrength = strength * resistance;
             staggerVelocity = Vector3.ClampMagnitude(
                 staggerVelocity + horizontal * appliedStrength, 4.5f);
