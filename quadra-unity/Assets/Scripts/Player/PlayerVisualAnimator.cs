@@ -78,8 +78,17 @@ namespace Quadra
         public void PlayStagger(float side) => StartAction(5, 0.38f, side);
         public void PlayFeint(float side) => StartAction(3, 0.32f, side);
         public void PlayPass() => StartAction(7, 0.42f, 1f);
-        public void PlayShot(bool finesse) => StartAction(8, finesse ? 0.62f : 0.56f, 1f,
-            finesse ? 0.88f : 1f);
+        public void PlayShot(bool finesse) => PlayShot(0.5f, finesse);
+
+        // Called immediately after BallController accepts the kick. The charge pose
+        // supplies the backswing; this action starts at ball contact and follows through.
+        public void PlayShot(float charge01, bool finesse)
+        {
+            float charge = Mathf.Clamp01(charge01);
+            float strength = Mathf.Lerp(0.82f, 1.22f, charge);
+            if (finesse) strength *= 0.9f;
+            StartAction(8, finesse ? 0.72f : 0.66f, 1f, strength);
+        }
         public void PlayReceive(float alignment)
         {
             float quality = Mathf.InverseLerp(-0.5f, 0.9f, alignment);
@@ -231,18 +240,23 @@ namespace Quadra
                     actionLean += followThrough * 8f;
                     actionBob -= pulse * 0.025f;
                 }
-                else if (actionType == 8) // Shot: stronger wind-up, strike and upper-body follow-through.
+                else if (actionType == 8) // Shot: impact begins on the same frame as the accepted ball kick.
                 {
-                    leftLegAngle -= anticipation * 18f + pulse * 48f * actionStrength;
-                    rightLegAngle += pulse * 16f;
-                    leftArmAngle -= pulse * 24f;
-                    rightArmAngle += pulse * 34f;
-                    leftArmSpread = -pulse * 12f;
-                    rightArmSpread = pulse * 12f;
-                    actionLean -= anticipation * 9f;
-                    actionLean += followThrough * 14f;
-                    actionYaw = pulse * (actionStrength > 0.9f ? 7f : 4f);
-                    actionBob -= pulse * 0.045f;
+                    float impact = 1f - Mathf.SmoothStep(0f, 0.24f, progress);
+                    float recovery = Mathf.SmoothStep(0.08f, 0.48f, progress)
+                        * (1f - Mathf.SmoothStep(0.82f, 1f, progress));
+                    float legPower = 52f * actionStrength;
+                    leftLegAngle -= impact * legPower;
+                    leftLegAngle += recovery * (24f * actionStrength);
+                    rightLegAngle += impact * 14f + recovery * 8f;
+                    leftArmAngle -= impact * 20f + recovery * 10f;
+                    rightArmAngle += impact * 30f + recovery * 12f;
+                    leftArmSpread = -impact * 10f - recovery * 5f;
+                    rightArmSpread = impact * 15f + recovery * 7f;
+                    actionLean += impact * 5f + recovery * 11f;
+                    actionYaw = (impact * 4f + recovery * 5f)
+                        * (actionStrength > 0.9f ? 1f : 0.8f);
+                    actionBob -= impact * 0.035f;
                 }
                 else if (actionType == 9) // Recover balance after a stagger.
                 {
