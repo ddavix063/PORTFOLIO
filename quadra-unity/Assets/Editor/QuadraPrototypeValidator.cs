@@ -292,6 +292,10 @@ namespace Quadra.EditorTools
             if (!keeper.Contains("oneOnOneLeadTime")
                 || !keeper.Contains("ball.Owner.MoveDirection * oneOnOneLeadTime"))
                 issues.Add("Goleiro: posicionamento no um contra um não antecipa condução lateral.");
+            if (!keeper.Contains("private void OnDisable()")
+                || !keeper.Contains("hitCollider.radius = baseColliderRadius;")
+                || !keeper.Contains("visualRoot.localRotation = Quaternion.identity;"))
+                issues.Add("Goleiro: desativação não restaura collider e pose visual após mergulho.");
             if (!match.Contains("IsBallOutOfPlay()") || !match.Contains("ResetAfterBallOut()")
                 || !match.Contains("ballOutHalfExtents") || !match.Contains("ballOutMaximumHeight"))
                 issues.Add("Partida: bola fora não possui detecção e reinício seguro.");
