@@ -9,7 +9,7 @@ Este guia transforma os scripts do repositório em uma primeira cena jogável. *
 - Instalar o pacote **TextMeshPro** pelo Package Manager (Window > Package Manager).
 - Para gerar um aplicativo iOS, é necessário o módulo **iOS Build Support** e um Mac com Xcode. O Unity Editor pode ser usado em outros sistemas para desenvolver e testar no computador.
 
-Crie um projeto chamado `QUADRA`. Copie a pasta `Assets/Scripts` deste repositório para a pasta `Assets/Scripts` do projeto Unity.
+Crie um projeto chamado `QUADRA` usando o template **3D (URP)**. Copie `Assets/Scripts` e `Packages/manifest.json` deste repositório para as pastas equivalentes do projeto. Deixe o Unity Package Manager resolver as dependências e aguarde a compilação inicial. O `.gitignore` incluído evita versionar pastas geradas pelo Editor.
 
 ## 2. Cena inicial
 
@@ -106,7 +106,7 @@ O Canvas deve usar Canvas Scaler em `Scale With Screen Size`.
 1. Crie uma imagem-base e uma imagem-knob como elementos UI.
 2. Adicione `TouchStick` à base.
 3. Arraste os RectTransforms da base e do knob para os campos correspondentes do componente.
-4. Arraste o componente TouchStick para `Movement Stick` de PlayerMotor do atleta controlado.
+4. Arraste o componente TouchStick para o campo `Movement Stick` do `PlayerTeamController` (não precisa atribuí-lo manualmente a cada atleta).
 
 ### Botões
 1. Crie dois botões UI: passe e chute.
@@ -116,7 +116,7 @@ O Canvas deve usar Canvas Scaler em `Scale With Screen Size`.
 
 O Input Manager legado é usado apenas como fallback no Editor/Standalone quando não há joystick atribuído. O controle por toque deve ser validado em um aparelho real.
 
-## 8. HUD e resultado
+## 8. Controle da equipe e troca de jogador\n\n1. Crie um objeto `HomeController` dentro de `Teams/Home` e adicione `PlayerTeamController`.\n2. No array `Players`, arraste os três componentes `PlayerMotor` da equipe que será controlada pelo usuário.\n3. Arraste o `TouchStick`, o `TouchActionButton` do passe, o botão do chute, a `FollowCamera` e a `BallController` para os campos correspondentes.\n4. Adicione `SimpleFootballAI` aos jogadores que não começam controlados e atribua a bola e seus pontos de posição (`HomePosition`).\n5. No botão de troca, atribua o `PlayerTeamController`. Ative `Select Nearest To Ball` para selecionar o atleta mais próximo da bola; desative para alternar em sequência.\n6. Repita a configuração de IA para os três jogadores visitantes. A IA ainda é básica e serve para validar o fluxo, não para simular tática avançada.\n\n## 9. HUD e resultado
 
 1. Crie textos TextMeshPro para placar da casa, placar visitante e cronômetro.
 2. Arraste cada texto para os campos do MatchManager.
@@ -124,11 +124,11 @@ O Input Manager legado é usado apenas como fallback no Editor/Standalone quando
 4. Arraste o painel e o texto para `Result Panel` e `Result Text`.
 5. Configure o botão de revanche para chamar `MatchManager.RestartMatch()`.
 
-## 9. Câmera
+## 10. Câmera
 
 Adicione `FollowCamera` à câmera principal e arraste o Transform do atleta controlado para o campo `Target`. Ajuste distância, altura e suavização no Inspector. Confira a câmera em orientação paisagem e retrato antes de definir a orientação final do jogo.
 
-## 10. Teste obrigatório antes de chamar de jogável
+## 11. Menu e pausa\n\nCrie uma cena `MainMenu` com um Canvas e os painéis de menu, pausa e configurações. Adicione `GameFlowController` a um objeto `GameFlow`, atribua os painéis e defina `Arena_01` em `Arena Scene Name`. Configure os botões para chamar `StartMatch`, `TogglePause`, `Resume`, `OpenSettings`, `BackToMainMenu` e `QuitGame`. Inclua `MainMenu` e `Arena_01` em **File > Build Settings > Scenes In Build**. Na cena da arena, não use o `GameFlowController` do menu: a pausa pode ser ligada a um controlador separado depois de validar o fluxo inicial.\n\n## 12. Teste obrigatório antes de chamar de jogável
 
 Faça os testes nesta ordem:
 
@@ -146,6 +146,6 @@ Faça os testes nesta ordem:
 
 ## Estado técnico conhecido
 
-O repositório contém scripts C# e documentação, não uma cena Unity pronta. Ainda faltam prefabs, modelos 3D finais, animações, áudio, materiais finais, telas de menu, seleção funcional de equipes/formações, validação de gols e testes de compilação/dispositivo. A IA atual é uma base simples, não uma inteligência tática avançada.
+O repositório contém scripts C#, manifesto de pacotes e documentação, mas não contém cenas Unity, prefabs, modelos 3D finais, animações, áudio ou arte final. O menu e a troca de jogador têm controladores de código, mas precisam ser montados e conectados no Editor. Seleção de equipes/formações com aplicação de atributos, tática avançada, multiplayer e testes de compilação/dispositivo continuam pendentes. A IA atual é uma base simples.
 
 Não publique nem distribua uma build antes de cumprir a lista de testes.
