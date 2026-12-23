@@ -23,6 +23,7 @@ namespace Quadra.EditorTools
             ValidateMobilePlayerSettings(issues);
             ValidateShotChargeSource(issues);
             ValidatePassAnimationSource(issues);
+            ValidateReceivingAndShieldSource(issues);
             ValidateInputSystemPackage(issues);
             ValidateArena(issues);
             ValidateMenu(issues);
@@ -101,6 +102,32 @@ namespace Quadra.EditorTools
                 issues.Add("Projeto: animação de passe rasteiro/alto ausente ou alias de passe incorreto.");
             if (!ball.Contains("public bool Kick(") || !ball.Contains("return true;"))
                 issues.Add("Projeto: BallController não confirma a execução do passe/chute.");
+        }
+
+        private static void ValidateReceivingAndShieldSource(List<string> issues)
+        {
+            const string motorPath = "Assets/Scripts/Player/PlayerMotor.cs";
+            const string ballPath = "Assets/Scripts/Ball/BallController.cs";
+            const string animatorPath = "Assets/Scripts/Player/PlayerVisualAnimator.cs";
+            if (!System.IO.File.Exists(motorPath) || !System.IO.File.Exists(ballPath)
+                || !System.IO.File.Exists(animatorPath))
+            {
+                issues.Add("Projeto: scripts de orientação/recepção/proteção ausentes.");
+                return;
+            }
+
+            string motor = System.IO.File.ReadAllText(motorPath);
+            string ball = System.IO.File.ReadAllText(ballPath);
+            string animator = System.IO.File.ReadAllText(animatorPath);
+            if (!motor.Contains("public void FaceDirection(")
+                || !motor.Contains("facingOverrideUntil")
+                || !ball.Contains("player.FaceDirection(-incomingDirection, 0.3f)")
+                || !ball.Contains("PlayReceive(receiveAlignment, receiveSide)"))
+                issues.Add("Projeto: recebedor sem orientação para a chegada do passe.");
+            if (!animator.Contains("bool shielding = actions && actions.IsShielding && actions.HasPossession")
+                || !animator.Contains("shieldPose = Mathf.SmoothDamp")
+                || !animator.Contains("public void PlayReceive(float alignment, float incomingSide)"))
+                issues.Add("Projeto: postura de proteção ou domínio lateral ausente.");
         }
 
         private static void ValidateInputSystemPackage(List<string> issues)
