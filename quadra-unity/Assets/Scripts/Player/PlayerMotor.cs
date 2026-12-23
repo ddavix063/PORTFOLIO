@@ -35,6 +35,12 @@ namespace Quadra
         private bool containMode;
         private Vector3 slideDirection;
         private float slideEndsAt;
+        private Vector3 staggerVelocity;
+        private float staggerEndsAt;
+        private float staggerStartedAt;
+        private float staggerDuration;
+        [SerializeField, Range(0f, 0.8f)] private float staggerControlLoss = 0.42f;
+        [SerializeField, Range(2f, 18f)] private float staggerRecoverySpeed = 9f;
         [SerializeField, Range(0.15f, 0.5f)] private float slideDuration = 0.28f;
         [SerializeField, Range(1f, 4f)] private float slideLungeStrength = 2.4f;
         [SerializeField, Range(0.2f, 0.6f)] private float feintDuration = 0.28f;
@@ -45,6 +51,9 @@ namespace Quadra
         public bool HasMoveInput => MoveDirection.sqrMagnitude > 0.02f;
         public bool IsShielding => shielding;
         public bool IsSprinting { get; private set; }
+        public bool IsStaggered => Time.time < staggerEndsAt || staggerVelocity.sqrMagnitude > 0.04f;
+        public float StaggerNormalized => staggerDuration > 0f && Time.time < staggerEndsAt
+            ? Mathf.Clamp01((staggerEndsAt - Time.time) / staggerDuration) : 0f;
         public float StaminaNormalized => stamina / 100f;
 
         private void Awake()
@@ -82,6 +91,12 @@ namespace Quadra
             else
                 feintDirection = Vector3.zero;
 
+            float staggerProgress = staggerDuration > 0f
+                ? Mathf.Clamp01((Time.time - staggerStartedAt) / staggerDuration) : 1f;
+            float steeringFactor = IsStaggered
+                ? Mathf.Lerp(1f - staggerControlLoss, 1f, staggerProgress) : 1f;
+            desired *= steeringFactor;
+
             MoveDirection = desired;
             if (desired.sqrMagnitude > 0.001f)
             {
@@ -99,7 +114,16 @@ namespace Quadra
                 : (IsSprinting ? sprintSpeedMultiplier : (feintActive ? feintSpeedMultiplier : 1f));
             if (containMode) movementMultiplier *= 0.78f;
             if (sliding) movementMultiplier = Mathf.Max(movementMultiplier, slideLungeStrength);
-            controller.Move((desired * moveSpeed * teamPaceMultiplier * movementMultiplier + verticalVelocity) * Time.deltaTime);
+            Vector3 staggerMovement = staggerVelocity;
+            controller.Move((desired * moveSpeed * teamPaceMultiplier * movementMultiplier
+                + staggerMovement + verticalVelocity) * Time.deltaTime);
+            staggerVelocity = Vector3.MoveTowards(staggerVelocity, Vector3.zero,
+                staggerRecoverySpeed * Time.deltaTime);
+            if (Time.time >= staggerEndsAt && staggerVelocity.sqrMagnitude < 0.04f)
+            {
+                staggerVelocity = Vector3.zero;
+                staggerDuration = 0f;
+            }
         }
 
         private void UpdateStamina(bool hasMovementInput)
@@ -183,6 +207,24 @@ namespace Quadra
             controller.Move(horizontal * distance);
         }
 
+        public void ApplyStagger(Vector3 direction, float strength, float duration)
+        {
+            if (!controller || !controller.enabled || strength <= 0f || duration <= 0f) return;
+            Vector3 horizontal = Vector3.ProjectOnPlane(direction, Vector3.up);
+            if (horizontal.sqrMagnitude < 0.001f) horizontal = -transform.forward;
+            horizontal.Normalize();
+
+            PlayerActions actions = GetComponent<PlayerActions>();
+            float resistance = actions && actions.IsShielding ? 0.48f : 1f;
+            float appliedStrength = strength * resistance;
+            staggerVelocity = Vector3.ClampMagnitude(
+                staggerVelocity + horizontal * appliedStrength, 4.5f);
+            staggerStartedAt = Time.time;
+            staggerDuration = Mathf.Max(staggerDuration, duration);
+            staggerEndsAt = Mathf.Max(staggerEndsAt, Time.time + duration);
+            SetSprinting(false);
+        }
+
         public void SetTeamPace(int paceRating)
         {
             teamPaceMultiplier = Mathf.Lerp(0.82f, 1.18f, Mathf.Clamp01(paceRating / 99f));
@@ -234,6 +276,10 @@ namespace Quadra
             containMode = false;
             slideDirection = Vector3.zero;
             slideEndsAt = 0f;
+            staggerVelocity = Vector3.zero;
+            staggerEndsAt = 0f;
+            staggerStartedAt = 0f;
+            staggerDuration = 0f;
             externalInput = Vector2.zero;
             gamepadInput = Vector2.zero;
             externalWorldDirection = Vector3.zero;
