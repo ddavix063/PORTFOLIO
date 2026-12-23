@@ -447,3 +447,8 @@ A tela Configurações inclui um controle deslizante de volume geral (0–100%).
 ## Configurações de qualidade gráfica
 
 A tela Configurações também permite alternar entre os perfis cadastrados em Project Settings > Quality. A seleção usa QualitySettings.SetQualityLevel, aplica as mudanças imediatamente e salva o índice escolhido em PlayerPrefs para as próximas execuções. Se o projeto tiver apenas um perfil, o botão fica desativado e o rótulo informa o perfil disponível. Os nomes e a quantidade de perfis dependem da configuração de cada plataforma no Unity; não são criados níveis gráficos fictícios pelo código.
+
+
+## Otimização de inicialização da IA
+
+Os seis atletas controlados pela IA agora compartilham uma única busca pelos goleiros da cena, em vez de cada instância executar sua própria busca no Awake. O cache é limpo no início de cada sessão do Unity e reconstruído se todos os objetos armazenados deixarem de existir, evitando reter referências destruídas ao trocar de cena. É uma redução de trabalho de inicialização; o impacto em FPS deve ser medido no Profiler em dispositivo real.
