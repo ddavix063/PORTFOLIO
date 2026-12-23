@@ -33,6 +33,7 @@ namespace Quadra
         private bool shotChargeActive;
         private bool shotChargeFinesse;
         private float shotChargeStartedAt;
+        private PlayerActions shotChargePlayer;
         private bool skillWasActive;
         private bool aButtonHeld;
 
@@ -77,16 +78,18 @@ namespace Quadra
                     shotChargeActive = true;
                     shotChargeStartedAt = Time.time;
                     shotChargeFinesse = finesseHeld;
+                    shotChargePlayer = actions;
                 }
                 else actions.Tackle();
             }
             if (Input.GetKeyUp(KeyCode.JoystickButton1) && shotChargeActive)
             {
                 float charge = Mathf.Clamp01((Time.time - shotChargeStartedAt) / shotChargeDuration);
-                if (actions.HasPossession)
+                if (actions == shotChargePlayer && actions.HasPossession)
                     actions.ShootCharged(charge, shotChargeFinesse || finesseHeld);
                 shotChargeActive = false;
                 shotChargeFinesse = false;
+                shotChargePlayer = null;
             }
 
             // X: lob pass/cross in attack; sliding tackle in defence.
@@ -184,16 +187,18 @@ namespace Quadra
                         shotChargeActive = true;
                         shotChargeStartedAt = Time.time;
                         shotChargeFinesse = pad.rightShoulder.isPressed;
+                        shotChargePlayer = actions;
                     }
                     else actions.Tackle();
                 }
                 if (pad.buttonEast.wasReleasedThisFrame && shotChargeActive)
                 {
                     float charge = Mathf.Clamp01((Time.time - shotChargeStartedAt) / shotChargeDuration);
-                    if (actions.HasPossession)
+                    if (actions == shotChargePlayer && actions.HasPossession)
                         actions.ShootCharged(charge, shotChargeFinesse || pad.rightShoulder.isPressed);
                     shotChargeActive = false;
                     shotChargeFinesse = false;
+                    shotChargePlayer = null;
                 }
 
                 if (pad.buttonWest.wasPressedThisFrame)
@@ -294,6 +299,7 @@ namespace Quadra
             finesseHeld = false;
             shotChargeActive = false;
             shotChargeFinesse = false;
+            shotChargePlayer = null;
             aButtonHeld = false;
             if (teamController) teamController.SetSecondManPress(false);
             skillWasActive = false;
