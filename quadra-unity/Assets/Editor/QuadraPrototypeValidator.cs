@@ -189,7 +189,8 @@ namespace Quadra.EditorTools
                         || !gamepadSource.Contains("actions.LobPass()")
                         || !gamepadSource.Contains("actions.Shoot(finesseHeld)")
                         || !gamepadSource.Contains("actions.SlideTackle()")
-                        || !gamepadSource.Contains("SetSecondManPress(true)"))
+                        || !gamepadSource.Contains("SetSecondManPress(true)")
+                        || !gamepadSource.Contains("TriggerAttackingRun()"))
                         issues.Add("Arena: comandos contextuais de ataque/defesa do gamepad estão incompletos.");
                 }
                 string motorSourcePath = "Assets/Scripts/Player/PlayerMotor.cs";
