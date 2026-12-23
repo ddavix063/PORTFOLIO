@@ -417,3 +417,8 @@ O apoio ofensivo agora reduz gradualmente a largura dos corredores quando o port
 ## Reposicionamento dos goleiros nos reinícios
 
 O MatchManager agora também guarda a referência dos goleiros e solicita que cada um retorne à posição inicial após gol, bola fora ou reinício manual da partida. O método limpa temporizadores de mergulho/defesa, restaura o CapsuleCollider e neutraliza a inclinação visual. Isso impede que um goleiro permaneça adiantado após uma jogada interrompida. A rotina depende de os goleiros estarem ativos quando o MatchManager inicializa; confirmar essa integração na cena gerada.
+
+
+## Recuperação de gol e interrupções do aplicativo
+
+A rotina após gol agora chama explicitamente o reset dos goleiros, assim como a reposição por bola fora e o reinício manual. O controlador de gamepad também libera sprint, proteção, contenção, pressão de segundo jogador, movimento e carga de chute quando o aplicativo perde foco ou entra em pausa/suspensão. Isso cobre interrupções comuns ao alternar de aplicativo ou bloquear a tela; a retomada ainda precisa ser validada com controle Bluetooth real.
