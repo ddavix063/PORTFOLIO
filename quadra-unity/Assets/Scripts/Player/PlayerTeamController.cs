@@ -12,6 +12,7 @@ namespace Quadra
         [SerializeField] private TouchStick movementStick;
         [SerializeField] private TouchActionButton passButton;
         [SerializeField] private TouchActionButton shootButton;
+        [SerializeField] private TouchActionButton tackleButton;
         [SerializeField] private FollowCamera followCamera;
         [SerializeField] private BallController ball;
         [SerializeField] private int startingPlayerIndex;
@@ -89,6 +90,7 @@ namespace Quadra
             PlayerActions actions = active.GetComponent<PlayerActions>();
             if (passButton) passButton.SetPlayer(actions);
             if (shootButton) shootButton.SetPlayer(actions);
+            if (tackleButton) tackleButton.SetPlayer(actions);
             if (followCamera) followCamera.SetTarget(active.transform);
         }
     }
