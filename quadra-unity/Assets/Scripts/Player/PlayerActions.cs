@@ -145,13 +145,21 @@ namespace Quadra
             ShootInDirection(direction);
         }
 
+        private float chargeMultiplierTo01(float multiplier)
+        {
+            return Mathf.InverseLerp(0.78f, 1.2f, multiplier);
+        }
+
         private void ShootInDirection(Vector3 direction, bool finesse = false, float chargeMultiplier = 1f)
         {
             direction.y += shotAimHeight;
             float curveSign = Vector3.Dot(Vector3.Cross(Vector3.up, direction.normalized), motor.transform.right) >= 0f ? 1f : -1f;
-            ball.Kick(motor, direction, true, shootingMultiplier * chargeMultiplier, false, finesse, curveSign);
+            bool kickAccepted = ball.Kick(motor, direction, true,
+                shootingMultiplier * chargeMultiplier, false, finesse, curveSign);
+            if (!kickAccepted) { CancelShotCharge(); return; }
+
             PlayerVisualAnimator visualAnimator = GetComponent<PlayerVisualAnimator>();
-            if (visualAnimator) visualAnimator.PlayShot(finesse);
+            if (visualAnimator) visualAnimator.PlayShot(chargeMultiplierTo01(chargeMultiplier), finesse);
         }
 
         public void SetTeamSkills(int controlRating, int shootingRating)
