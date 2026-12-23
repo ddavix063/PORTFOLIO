@@ -22,8 +22,15 @@ namespace Quadra
         [SerializeField, Range(0.05f, 0.3f)] private float interceptSampleStep = 0.1f;
         [SerializeField, Range(3f, 8f)] private float interceptSpeedEstimate = 5.2f;
         [SerializeField, Range(0f, 2f)] private float looseBallSupportSpread = 1.15f;
+        [Header("Pressure Support")]
+        [SerializeField, Range(1f, 4f)] private float carrierPressureDistance = 2.35f;
+        [SerializeField, Range(0.4f, 1.8f)] private float pressureOutletDepth = 1.05f;
+        [SerializeField, Range(0.3f, 1.5f)] private float pressureOutletDuration = 0.75f;
+        [SerializeField, Range(0.5f, 2.5f)] private float passLaneClearance = 1.25f;
 
         private float nextDecisionTime;
+        private float automaticOutletUntil;
+        private int automaticOutletIndex = -1;
         private bool secondManPressRequested;
         private float attackingRunUntil;
         private static readonly float[] SupportLanes = { -1f, 0f, 1f };
@@ -102,6 +109,74 @@ namespace Quadra
             }
 
             return bestPoint;
+        }
+
+        private float GetPassLaneRisk(Vector3 start, Vector3 end)
+        {
+            Vector3 segment = end - start;
+            segment.y = 0f;
+            float lengthSquared = segment.sqrMagnitude;
+            if (lengthSquared < 0.01f || opponents == null) return 0f;
+
+            float risk = 0f;
+            for (int i = 0; i < opponents.Length; i++)
+            {
+                PlayerMotor defender = opponents[i];
+                if (!defender) continue;
+                Vector3 position = defender.transform.position;
+                position.y = 0f;
+                float projection = Mathf.Clamp01(Vector3.Dot(position - start, segment) / lengthSquared);
+                if (projection < 0.08f || projection > 0.92f) continue;
+                float distance = Vector3.Distance(position, start + segment * projection);
+                if (distance < passLaneClearance)
+                    risk += (passLaneClearance - distance) * 1.8f;
+            }
+            return risk;
+        }
+
+        private int GetBestPressureOutlet(PlayerMotor carrier, Vector3 attackDirection)
+        {
+            if (!carrier || players == null) return -1;
+            int bestIndex = -1;
+            float bestScore = float.MaxValue;
+            Vector3 origin = carrier.transform.position;
+            origin.y = 0f;
+
+            for (int i = 0; i < players.Length; i++)
+            {
+                PlayerMotor candidate = players[i];
+                if (!candidate || candidate == carrier ||
+                    !candidate.GetComponent<SimpleFootballAI>()) continue;
+
+                Vector3 target = candidate.transform.position;
+                target.y = 0f;
+                Vector3 offset = target - origin;
+                float distance = offset.magnitude;
+                if (distance < 1.25f || distance > 7.5f) continue;
+
+                float forwardProgress = Vector3.Dot(offset, attackDirection);
+                float laneRisk = GetPassLaneRisk(origin, target);
+                float nearestDefender = 6f;
+                if (opponents != null)
+                {
+                    for (int j = 0; j < opponents.Length; j++)
+                    {
+                        PlayerMotor defender = opponents[j];
+                        if (!defender) continue;
+                        nearestDefender = Mathf.Min(nearestDefender,
+                            Vector3.Distance(target, defender.transform.position));
+                    }
+                }
+
+                float score = distance * 0.22f - Mathf.Min(nearestDefender, 4f) * 0.9f
+                    + laneRisk - forwardProgress * 0.12f;
+                if (score < bestScore)
+                {
+                    bestScore = score;
+                    bestIndex = i;
+                }
+            }
+            return bestIndex;
         }
 
         private Vector3 GetLooseBallInterceptPoint(PlayerMotor player, out float arrivalScore)
@@ -206,7 +281,31 @@ namespace Quadra
                 ? ball.Owner.transform.position
                 : ball.Owner == null ? looseBallInterceptPoint : ball.PhysicsPosition;
             int runnerIndex = -1;
-            if (teamHasPossession && Time.time < attackingRunUntil)
+            bool carrierUnderPressure = false;
+            if (teamHasPossession && ball.Owner)
+            {
+                float nearestPressure = float.MaxValue;
+                if (opponents != null)
+                {
+                    for (int i = 0; i < opponents.Length; i++)
+                    {
+                        if (!opponents[i]) continue;
+                        nearestPressure = Mathf.Min(nearestPressure,
+                            Vector3.Distance(ball.Owner.transform.position, opponents[i].transform.position));
+                    }
+                }
+                carrierUnderPressure = nearestPressure <= carrierPressureDistance;
+                if (carrierUnderPressure && Time.time >= automaticOutletUntil)
+                {
+                    automaticOutletIndex = GetBestPressureOutlet(ball.Owner, attackDirection);
+                    automaticOutletUntil = Time.time + pressureOutletDuration;
+                }
+                if (!carrierUnderPressure && Time.time >= automaticOutletUntil)
+                    automaticOutletIndex = -1;
+                if (Time.time < automaticOutletUntil && automaticOutletIndex >= 0)
+                    runnerIndex = automaticOutletIndex;
+            }
+            if (teamHasPossession && runnerIndex < 0 && Time.time < attackingRunUntil)
             {
                 float nearestCarrierDistance = float.MaxValue;
                 for (int i = 0; i < players.Length; i++)
@@ -249,7 +348,8 @@ namespace Quadra
                 {
                     supportPoint = GetBestSupportPoint(player, i, carrierPosition, attackDirection);
                     if (i == runnerIndex)
-                        supportPoint += attackDirection * 2.15f;
+                        supportPoint += attackDirection * (carrierUnderPressure
+                            ? pressureOutletDepth : 2.15f);
                 }
                 else if (ball.Owner == null)
                 {
