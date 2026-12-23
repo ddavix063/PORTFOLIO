@@ -422,3 +422,8 @@ O MatchManager agora também guarda a referência dos goleiros e solicita que ca
 ## Recuperação de gol e interrupções do aplicativo
 
 A rotina após gol agora chama explicitamente o reset dos goleiros, assim como a reposição por bola fora e o reinício manual. O controlador de gamepad também libera sprint, proteção, contenção, pressão de segundo jogador, movimento e carga de chute quando o aplicativo perde foco ou entra em pausa/suspensão. Isso cobre interrupções comuns ao alternar de aplicativo ou bloquear a tela; a retomada ainda precisa ser validada com controle Bluetooth real.
+
+
+## Bloqueio de comandos durante pausa
+
+O GamepadInputController agora interrompe a leitura de comandos quando Time.timeScale está zerado e libera estados contínuos que ainda estiverem ativos. Isso evita que sprint, proteção, contenção ou carga de chute permaneçam pressionados durante a pausa e sejam reaplicados pelo loop de entrada. O controle volta a ser lido normalmente após retomar a partida.
