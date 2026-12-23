@@ -382,13 +382,7 @@ namespace Quadra.EditorTools
                 character.radius = 0.34f;
                 character.center = new Vector3(0f, 0.9f, 0f);
 
-                GameObject visual = GameObject.CreatePrimitive(PrimitiveType.Capsule);
-                visual.name = "Visual";
-                visual.transform.SetParent(player.transform);
-                visual.transform.localPosition = new Vector3(0f, 0.95f, 0f);
-                visual.transform.localScale = new Vector3(0.72f, 0.95f, 0.72f);
-                visual.GetComponent<Renderer>().sharedMaterial = material;
-                Object.DestroyImmediate(visual.GetComponent<CapsuleCollider>());
+                CreatePlayerVisual(player.transform, material, prefix, i + 1);
 
                 PlayerMotor motor = player.AddComponent<PlayerMotor>();
                 PlayerActions actions = player.AddComponent<PlayerActions>();
@@ -404,6 +398,53 @@ namespace Quadra.EditorTools
                 players[i] = motor;
             }
             return players;
+        }
+
+        private static void CreatePlayerVisual(Transform parent, Material teamMaterial, string teamPrefix, int squadNumber)
+        {
+            GameObject visualRoot = new GameObject("Visual");
+            visualRoot.transform.SetParent(parent, false);
+
+            Material skinMaterial = MakeMaterial("Player_Skin_Neutral", new Color(0.68f, 0.48f, 0.36f));
+            Material shortsMaterial = MakeMaterial("Player_Shorts_Base", new Color(0.12f, 0.13f, 0.15f));
+            Material shoeMaterial = MakeMaterial("Player_Shoes_Base", new Color(0.08f, 0.08f, 0.09f));
+
+            CreateBodyPart(visualRoot.transform, "Jersey", PrimitiveType.Capsule,
+                new Vector3(0f, 1.05f, 0f), new Vector3(0.62f, 0.55f, 0.34f), teamMaterial);
+            CreateBodyPart(visualRoot.transform, "Head", PrimitiveType.Sphere,
+                new Vector3(0f, 1.67f, 0f), new Vector3(0.29f, 0.31f, 0.29f), skinMaterial);
+            CreateBodyPart(visualRoot.transform, "Arm_Left", PrimitiveType.Capsule,
+                new Vector3(-0.39f, 1.08f, 0f), new Vector3(0.19f, 0.48f, 0.19f), skinMaterial,
+                new Vector3(0f, 0f, -12f));
+            CreateBodyPart(visualRoot.transform, "Arm_Right", PrimitiveType.Capsule,
+                new Vector3(0.39f, 1.08f, 0f), new Vector3(0.19f, 0.48f, 0.19f), skinMaterial,
+                new Vector3(0f, 0f, 12f));
+            CreateBodyPart(visualRoot.transform, "Shorts", PrimitiveType.Capsule,
+                new Vector3(0f, 0.62f, 0f), new Vector3(0.52f, 0.28f, 0.31f), shortsMaterial);
+            CreateBodyPart(visualRoot.transform, "Leg_Left", PrimitiveType.Capsule,
+                new Vector3(-0.17f, 0.27f, 0f), new Vector3(0.19f, 0.43f, 0.2f), shortsMaterial);
+            CreateBodyPart(visualRoot.transform, "Leg_Right", PrimitiveType.Capsule,
+                new Vector3(0.17f, 0.27f, 0f), new Vector3(0.19f, 0.43f, 0.2f), shortsMaterial);
+            CreateBodyPart(visualRoot.transform, "Shoe_Left", PrimitiveType.Cube,
+                new Vector3(-0.17f, 0.07f, 0.09f), new Vector3(0.22f, 0.12f, 0.36f), shoeMaterial);
+            CreateBodyPart(visualRoot.transform, "Shoe_Right", PrimitiveType.Cube,
+                new Vector3(0.17f, 0.07f, 0.09f), new Vector3(0.22f, 0.12f, 0.36f), shoeMaterial);
+        }
+
+        private static GameObject CreateBodyPart(Transform parent, string name, PrimitiveType shape,
+            Vector3 localPosition, Vector3 localScale, Material material, Vector3? localEuler = null)
+        {
+            GameObject part = GameObject.CreatePrimitive(shape);
+            part.name = name;
+            part.transform.SetParent(parent, false);
+            part.transform.localPosition = localPosition;
+            part.transform.localScale = localScale;
+            if (localEuler.HasValue) part.transform.localEulerAngles = localEuler.Value;
+            Renderer renderer = part.GetComponent<Renderer>();
+            if (renderer) renderer.sharedMaterial = material;
+            Collider collider = part.GetComponent<Collider>();
+            if (collider) Object.DestroyImmediate(collider);
+            return part;
         }
 
         private static Transform[] GetSpawnPoints(Transform root)
