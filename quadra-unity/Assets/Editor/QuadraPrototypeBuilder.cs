@@ -381,6 +381,7 @@ namespace Quadra.EditorTools
             SetObject(teamController, "staminaFill", staminaFill);
             SetObject(teamController, "followCamera", follow);
             SetObject(teamController, "ball", ball);
+            SetObject(matchManager, "playerTeamController", teamController);
 
             GamepadInputController gamepad = homeControllerObject.AddComponent<GamepadInputController>();
             SetObject(gamepad, "teamController", teamController);
