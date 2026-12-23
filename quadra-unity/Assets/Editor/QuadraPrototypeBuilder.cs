@@ -319,18 +319,21 @@ namespace Quadra.EditorTools
             GameObject shieldObject = CreateButton(canvas.transform, "ShieldButton", "PROTEGER", new Vector2(0.82f, 0.38f), new Vector2(0.14f, 0.12f));
             GameObject sprintObject = CreateButton(canvas.transform, "SprintButton", "CORRER", new Vector2(0.67f, 0.52f), new Vector2(0.14f, 0.12f));
             GameObject feintObject = CreateButton(canvas.transform, "FeintButton", "FINTA", new Vector2(0.55f, 0.28f), new Vector2(0.12f, 0.1f));
+            GameObject bodyCheckObject = CreateButton(canvas.transform, "BodyCheckButton", "CORPO", new Vector2(0.82f, 0.52f), new Vector2(0.14f, 0.12f));
             TouchActionButton pass = passObject.AddComponent<TouchActionButton>();
             TouchActionButton shoot = shootObject.AddComponent<TouchActionButton>();
             TouchActionButton tackle = tackleObject.AddComponent<TouchActionButton>();
             TouchActionButton shield = shieldObject.AddComponent<TouchActionButton>();
             TouchActionButton sprint = sprintObject.AddComponent<TouchActionButton>();
             TouchActionButton feint = feintObject.AddComponent<TouchActionButton>();
+            TouchActionButton bodyCheck = bodyCheckObject.AddComponent<TouchActionButton>();
             SetEnum(pass, "actionType", 0);
             SetEnum(shoot, "actionType", 1);
             SetEnum(tackle, "actionType", 2);
             SetEnum(shield, "actionType", 3);
             SetEnum(sprint, "actionType", 4);
             SetEnum(feint, "actionType", 5);
+            SetEnum(bodyCheck, "actionType", 6);
 
             GameObject staminaBackground = CreatePanel(canvas.transform, "StaminaBackground",
                 new Vector2(0.5f, 0.84f), new Vector2(0.22f, 0.025f));
@@ -358,6 +361,7 @@ namespace Quadra.EditorTools
             SetObject(teamController, "shieldButton", shield);
             SetObject(teamController, "sprintButton", sprint);
             SetObject(teamController, "feintButton", feint);
+            SetObject(teamController, "bodyCheckButton", bodyCheck);
             SetObject(teamController, "staminaFill", staminaFill);
             SetObject(teamController, "followCamera", follow);
             SetObject(teamController, "ball", ball);
