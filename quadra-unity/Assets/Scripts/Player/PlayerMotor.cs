@@ -8,6 +8,7 @@ namespace Quadra
         [SerializeField] private TouchStick movementStick;
         [SerializeField] private Transform cameraTransform;
         [SerializeField] private float moveSpeed = 6.2f;
+        private float teamPaceMultiplier = 1f;
         [SerializeField] private float turnSpeed = 14f;
         [SerializeField] private float gravity = -22f;
 
@@ -54,7 +55,12 @@ namespace Quadra
 
             if (controller.isGrounded && verticalVelocity.y < 0f) verticalVelocity.y = -2f;
             verticalVelocity.y += gravity * Time.deltaTime;
-            controller.Move((desired * moveSpeed + verticalVelocity) * Time.deltaTime);
+            controller.Move((desired * moveSpeed * teamPaceMultiplier + verticalVelocity) * Time.deltaTime);
+        }
+
+        public void SetTeamPace(int paceRating)
+        {
+            teamPaceMultiplier = Mathf.Lerp(0.82f, 1.18f, Mathf.Clamp01(paceRating / 99f));
         }
 
         public void SetInput(Vector2 input)
