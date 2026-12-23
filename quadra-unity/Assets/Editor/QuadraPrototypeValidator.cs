@@ -283,6 +283,9 @@ namespace Quadra.EditorTools
                 ValidateMotorArray(aiSo.FindProperty("players"), "equipe da IA", issues);
                 ValidateMotorArray(aiSo.FindProperty("opponents"), "adversários da IA", issues);
                 SerializedProperty supportWidth = aiSo.FindProperty("supportWidth");
+                SerializedProperty markingDepth = aiSo.FindProperty("markingDepth");
+                SerializedProperty centralCoverDepth = aiSo.FindProperty("centralCoverDepth");
+                SerializedProperty coverLaneSpacing = aiSo.FindProperty("coverLaneSpacing");
                 SerializedProperty courtExtents = aiSo.FindProperty("courtHalfExtents");
                 SerializedProperty interceptHorizon = aiSo.FindProperty("interceptHorizon");
                 SerializedProperty interceptSampleStep = aiSo.FindProperty("interceptSampleStep");
@@ -298,6 +301,24 @@ namespace Quadra.EditorTools
                     issues.Add("Arena: dispersão de apoio à bola livre inválida.");
                 if (supportWidth == null || supportWidth.floatValue <= 0f)
                     issues.Add("Arena: largura de apoio ofensivo inválida na IA da equipe.");
+                if (markingDepth == null || markingDepth.floatValue < 0.6f || markingDepth.floatValue > 2.2f)
+                    issues.Add("Arena: profundidade da marcação defensiva inválida.");
+                if (centralCoverDepth == null || centralCoverDepth.floatValue < 0.8f || centralCoverDepth.floatValue > 3.5f)
+                    issues.Add("Arena: profundidade da cobertura central inválida.");
+                if (coverLaneSpacing == null || coverLaneSpacing.floatValue < 0.5f || coverLaneSpacing.floatValue > 2.5f)
+                    issues.Add("Arena: espaçamento das linhas de cobertura inválido.");
+
+                const string teamAiSourcePath = "Assets/Scripts/Player/TeamAIController.cs";
+                if (!System.IO.File.Exists(teamAiSourcePath))
+                    issues.Add("Projeto: TeamAIController.cs ausente.");
+                else
+                {
+                    string teamAiSource = System.IO.File.ReadAllText(teamAiSourcePath);
+                    if (!teamAiSource.Contains("GetDefensiveMark")
+                        || !teamAiSource.Contains("assigned[bestOpponentIndex] = true;"))
+                        issues.Add("Projeto: atribuição dinâmica e sem duplicação preferencial de marcadores ausente.");
+                }
+
                 if (courtExtents == null || courtExtents.vector2Value.x <= 0f || courtExtents.vector2Value.y <= 0f)
                     issues.Add("Arena: limites de quadra inválidos na IA da equipe.");
             }
