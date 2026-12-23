@@ -22,6 +22,7 @@ namespace Quadra.EditorTools
 
             ValidateMobilePlayerSettings(issues);
             ValidateShotChargeSource(issues);
+            ValidatePassAnimationSource(issues);
             ValidateInputSystemPackage(issues);
             ValidateArena(issues);
             ValidateMenu(issues);
@@ -72,6 +73,34 @@ namespace Quadra.EditorTools
                 issues.Add("Projeto: controle físico sem preparação, atualização ou liberação do carregamento de chute.");
             if (!touch.Contains("shotChargeStartedAt") || !touch.Contains("Time.time - shotChargeStartedAt"))
                 issues.Add("Projeto: botão de toque sem duração real do carregamento de chute.");
+        }
+
+        private static void ValidatePassAnimationSource(List<string> issues)
+        {
+            const string actionsPath = "Assets/Scripts/Player/PlayerActions.cs";
+            const string animatorPath = "Assets/Scripts/Player/PlayerVisualAnimator.cs";
+            const string ballPath = "Assets/Scripts/Ball/BallController.cs";
+            if (!System.IO.File.Exists(actionsPath) || !System.IO.File.Exists(animatorPath)
+                || !System.IO.File.Exists(ballPath))
+            {
+                issues.Add("Projeto: scripts de passe/bola/animação ausentes.");
+                return;
+            }
+
+            string actions = System.IO.File.ReadAllText(actionsPath);
+            string animator = System.IO.File.ReadAllText(animatorPath);
+            string ball = System.IO.File.ReadAllText(ballPath);
+            if (!actions.Contains("PlayPassAnimation(0.35f, false)")
+                || !actions.Contains("PlayPassAnimation(0.68f, false)")
+                || !actions.Contains("PlayPassAnimation(0.72f, true)")
+                || !actions.Contains("if (ball.Kick(motor, direction"))
+                issues.Add("Projeto: passes sem perfis distintos ou confirmação do impulso físico.");
+            if (!animator.Contains("StartAction(lofted ? 10 : 7")
+                || !animator.Contains("actionType == 10")
+                || !animator.Contains("public void PlayKick() => PlayPass();"))
+                issues.Add("Projeto: animação de passe rasteiro/alto ausente ou alias de passe incorreto.");
+            if (!ball.Contains("public bool Kick(") || !ball.Contains("return true;"))
+                issues.Add("Projeto: BallController não confirma a execução do passe/chute.");
         }
 
         private static void ValidateInputSystemPackage(List<string> issues)
