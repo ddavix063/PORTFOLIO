@@ -22,6 +22,7 @@ namespace Quadra.EditorTools
         private static Material courtMaterial;
         private static Material wallMaterial;
         private static Material ballMaterial;
+        private static FormationDefinition defaultFormation;
 
         [MenuItem("Tools/QUADRA/Generate Prototype")]
         public static void Generate()
@@ -33,6 +34,7 @@ namespace Quadra.EditorTools
 
             EnsureFolders();
             CreateMaterials();
+            CreateDefaultFormationAsset();
             CreateArena();
             CreateMainMenu();
             ConfigureBuildScenes();
@@ -51,6 +53,8 @@ namespace Quadra.EditorTools
                 AssetDatabase.CreateFolder("Assets", "Scenes");
             if (!AssetDatabase.IsValidFolder("Assets/Materials"))
                 AssetDatabase.CreateFolder("Assets", "Materials");
+            if (!AssetDatabase.IsValidFolder("Assets/Data"))
+                AssetDatabase.CreateFolder("Assets", "Data");
         }
 
         private static void CreateMaterials()
@@ -60,6 +64,17 @@ namespace Quadra.EditorTools
             courtMaterial = MakeMaterial("Court_Concrete", new Color(0.28f, 0.31f, 0.33f));
             wallMaterial = MakeMaterial("Arena_Walls", new Color(0.08f, 0.09f, 0.11f));
             ballMaterial = MakeMaterial("Ball_OffWhite", new Color(0.92f, 0.91f, 0.82f));
+        }
+
+        private static void CreateDefaultFormationAsset()
+        {
+            const string path = "Assets/Data/Formation_1-1-1.asset";
+            defaultFormation = AssetDatabase.LoadAssetAtPath<FormationDefinition>(path);
+            if (defaultFormation) return;
+
+            defaultFormation = ScriptableObject.CreateInstance<FormationDefinition>();
+            AssetDatabase.CreateAsset(defaultFormation, path);
+            EditorUtility.SetDirty(defaultFormation);
         }
 
         private static Material MakeMaterial(string name, Color color)
@@ -127,6 +142,15 @@ namespace Quadra.EditorTools
             PlayerMotor[] awayPlayers = CreateTeam(awayRoot, "Away", awayMaterial, ball, false);
             Transform[] homeSpawns = GetSpawnPoints(homeRoot);
             Transform[] awaySpawns = GetSpawnPoints(awayRoot);
+
+            TeamFormationController homeFormation = homeRoot.gameObject.AddComponent<TeamFormationController>();
+            SetArray(homeFormation, "spawnPoints", homeSpawns);
+            SetObject(homeFormation, "formation", defaultFormation);
+
+            TeamFormationController awayFormation = awayRoot.gameObject.AddComponent<TeamFormationController>();
+            SetArray(awayFormation, "spawnPoints", awaySpawns);
+            SetObject(awayFormation, "formation", defaultFormation);
+            SetBool(awayFormation, "mirrorForwardAxis", true);
 
             SetObject(matchManager, "ball", ball);
             SetArray(matchManager, "homeSpawnPoints", homeSpawns);
@@ -320,7 +344,11 @@ namespace Quadra.EditorTools
             RectTransform rect = go.GetComponent<RectTransform>();
             rect.anchorMin = anchor;
             rect.anchorMax = anchor;
-            rect.sizeDelta = new Vector2(260f, 90f);
+            RectTransform parentRect = parent as RectTransform;
+            Vector2 referenceSize = parentRect && parentRect.sizeDelta.sqrMagnitude > 1f
+                ? parentRect.sizeDelta
+                : new Vector2(1920f, 1080f);
+            rect.sizeDelta = new Vector2(referenceSize.x * size.x, referenceSize.y * size.y);
             rect.anchoredPosition = Vector2.zero;
             TMP_Text text = go.GetComponent<TMP_Text>();
             text.text = value;
