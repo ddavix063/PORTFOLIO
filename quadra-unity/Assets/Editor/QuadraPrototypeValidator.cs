@@ -79,12 +79,20 @@ namespace Quadra.EditorTools
             Require(canvas, "Arena: Canvas ausente.", issues);
             Require(eventSystem, "Arena: EventSystem ausente.", issues);
 
-            if (players.Length < 6) issues.Add("Arena: esperados 6 PlayerMotor; encontrados " + players.Length + ".");
-            if (goalkeepers.Length < 2) issues.Add("Arena: esperados 2 GoalkeeperAI; encontrados " + goalkeepers.Length + ".");
+            if (players.Length != 6) issues.Add("Arena: esperados exatamente 6 PlayerMotor (3 por equipe); encontrados " + players.Length + ".");
+            if (goalkeepers.Length != 2) issues.Add("Arena: esperados exatamente 2 GoalkeeperAI; encontrados " + goalkeepers.Length + ".");
             foreach (GoalkeeperAI goalkeeper in goalkeepers)
             {
                 SerializedObject goalkeeperSo = new SerializedObject(goalkeeper);
                 CheckReference(goalkeeperSo, "ball", "Arena: goleiro sem referência à bola.", issues);
+            }
+            foreach (GoalTrigger goal in goals)
+            {
+                Collider goalCollider = goal.GetComponent<Collider>();
+                if (!goalCollider || !goalCollider.isTrigger)
+                    issues.Add("Arena: o gol precisa de Collider configurado como Trigger: " + goal.name + ".");
+                SerializedObject goalSo = new SerializedObject(goal);
+                CheckReference(goalSo, "matchManager", "Arena: gol sem referência ao MatchManager: " + goal.name + ".", issues);
             }
             foreach (PlayerMotor player in players)
             {
@@ -151,7 +159,7 @@ namespace Quadra.EditorTools
                         issues.Add("Arena: IA precisa reconhecer os três jogadores da equipe: " + player.name + ".");
                 }
             }
-            if (goals.Length < 2) issues.Add("Arena: esperados 2 GoalTrigger; encontrados " + goals.Length + ".");
+            if (goals.Length != 2) issues.Add("Arena: esperados exatamente 2 GoalTrigger; encontrados " + goals.Length + ".");
 
             if (ball && !ball.GetComponent<Rigidbody>())
                 issues.Add("Arena: a bola precisa de Rigidbody.");
