@@ -201,7 +201,7 @@ O componente prioriza `Gamepad.current` pelo Input System quando um controle com
 
 ## Animação procedural dos atletas
 
-Os seis jogadores de linha recebem `PlayerVisualAnimator` com referências explícitas ao próprio `PlayerMotor` e ao objeto visual `Visual`. O animador também tenta resolver essas dependências em tempo de execução como proteção contra ordem de inicialização diferente. O validador verifica a presença dos seis animadores e as duas referências obrigatórias de cada um. As animações são procedurais e provisórias; não substituem animações finais com rig e captura de movimento.
+Os seis jogadores de linha recebem `PlayerVisualAnimator` com referências explícitas ao próprio `PlayerMotor` e ao objeto visual `Visual`. O animador resolve dependências em tempo de execução como proteção contra ordem de inicialização diferente. A locomoção usa blend suavizado entre repouso e movimento, fase de passada acumulada pelo tempo, cadência maior no sprint, balanço oposto de braços e pernas e inclinação leve conforme a direção lateral. As poses de chute, desarme, finta, carrinho e desequilíbrio são combinadas com a locomoção e suavizadas na aplicação aos membros e ao tronco, evitando mudanças instantâneas de rotação. O validador confere a presença do blend e da interpolação de pose, além dos seis animadores e suas referências. São animações procedurais provisórias: não substituem rigging, animações de corpo inteiro ou captura de movimento; a leitura visual e a sincronização com o contato precisam ser avaliadas no Play Mode.
 
 
 ## Física e saída da bola
