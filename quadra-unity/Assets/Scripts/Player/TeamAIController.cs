@@ -400,11 +400,19 @@ namespace Quadra
                 counterAttackRunnerIndex = GetBestCounterAttackRunner(ball.Owner, attackDirection);
                 counterAttackUntil = Time.time + counterAttackDuration;
             }
-            else if (!teamHasPossession || (ball.Owner && ball.Owner != counterAttackCarrier))
+            else if (!teamHasPossession)
             {
                 counterAttackUntil = 0f;
                 counterAttackRunnerIndex = -1;
                 counterAttackCarrier = null;
+            }
+            else if (teamHasPossession && ball.Owner && ball.Owner != counterAttackCarrier
+                && Time.time < counterAttackUntil)
+            {
+                // Keep the counterattack alive after a quick pass to a teammate,
+                // but recalculate the runner relative to the new ball carrier.
+                counterAttackCarrier = ball.Owner;
+                counterAttackRunnerIndex = GetBestCounterAttackRunner(ball.Owner, attackDirection);
             }
 
             previousTeamHadPossession = teamHasPossession;
