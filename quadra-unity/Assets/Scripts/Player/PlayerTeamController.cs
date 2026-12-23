@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.UI;
 
 namespace Quadra
 {
@@ -14,11 +15,19 @@ namespace Quadra
         [SerializeField] private TouchActionButton shootButton;
         [SerializeField] private TouchActionButton tackleButton;
         [SerializeField] private TouchActionButton shieldButton;
+        [SerializeField] private TouchActionButton sprintButton;
+        [SerializeField] private Image staminaFill;
         [SerializeField] private FollowCamera followCamera;
         [SerializeField] private BallController ball;
         [SerializeField] private int startingPlayerIndex;
 
         private int activeIndex;
+
+        private void Update()
+        {
+            if (staminaFill)
+                staminaFill.fillAmount = ActivePlayer ? ActivePlayer.StaminaNormalized : 0f;
+        }
 
         public PlayerMotor ActivePlayer =>
             players != null && players.Length > 0 && activeIndex >= 0 && activeIndex < players.Length
@@ -85,7 +94,11 @@ namespace Quadra
                 if (!isActive)
                 {
                     PlayerActions previousActions = player.GetComponent<PlayerActions>();
-                    if (previousActions) previousActions.EndShield();
+                    if (previousActions)
+                    {
+                        previousActions.EndShield();
+                        previousActions.EndSprint();
+                    }
                 }
                 player.SetMovementStick(isActive ? movementStick : null);
 
@@ -98,6 +111,7 @@ namespace Quadra
             if (shootButton) shootButton.SetPlayer(actions);
             if (tackleButton) tackleButton.SetPlayer(actions);
             if (shieldButton) shieldButton.SetPlayer(actions);
+            if (sprintButton) sprintButton.SetPlayer(actions);
             if (followCamera) followCamera.SetTarget(active.transform);
         }
     }
