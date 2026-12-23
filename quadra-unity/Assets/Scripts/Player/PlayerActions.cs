@@ -31,6 +31,8 @@ namespace Quadra
             if (!CanPlayBall()) return;
             Vector3 direction = motor.HasMoveInput ? motor.MoveDirection : transform.forward;
             ball.Kick(motor, direction, false, shootingMultiplier);
+            PlayerVisualAnimator visualAnimator = GetComponent<PlayerVisualAnimator>();
+            if (visualAnimator) visualAnimator.PlayKick();
         }
 
         public void Shoot()
@@ -39,6 +41,8 @@ namespace Quadra
             Vector3 direction = motor.HasMoveInput ? motor.MoveDirection : transform.forward;
             direction.y += shotAimHeight;
             ball.Kick(motor, direction, true, shootingMultiplier);
+            PlayerVisualAnimator visualAnimator = GetComponent<PlayerVisualAnimator>();
+            if (visualAnimator) visualAnimator.PlayKick();
         }
 
         public void SetTeamSkills(int controlRating, int shootingRating)
@@ -51,7 +55,13 @@ namespace Quadra
         {
             if (!ball || !motor || Time.time < nextTackleTime) return false;
             nextTackleTime = Time.time + tackleCooldown;
-            return ball.TrySteal(motor, tackleDistance);
+            bool wonBall = ball.TrySteal(motor, tackleDistance);
+            if (wonBall)
+            {
+                PlayerVisualAnimator visualAnimator = GetComponent<PlayerVisualAnimator>();
+                if (visualAnimator) visualAnimator.PlayTackle();
+            }
+            return wonBall;
         }
 
         private bool CanPlayBall()
