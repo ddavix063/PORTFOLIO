@@ -117,6 +117,42 @@ namespace Quadra
             AssignActivePlayer();
         }
 
+        public void SelectPlayerInDirection(Vector2 inputDirection)
+        {
+            if (players == null || players.Length < 2 || inputDirection.sqrMagnitude < 0.25f) return;
+
+            Transform cameraTransform = Camera.main ? Camera.main.transform : transform;
+            Vector3 desiredDirection = Vector3.ProjectOnPlane(
+                cameraTransform.right * inputDirection.x + cameraTransform.forward * inputDirection.y,
+                Vector3.up).normalized;
+            if (desiredDirection.sqrMagnitude < 0.01f) return;
+
+            int bestIndex = -1;
+            float bestScore = float.MinValue;
+            Vector3 origin = ActivePlayer ? ActivePlayer.transform.position : transform.position;
+            for (int i = 0; i < players.Length; i++)
+            {
+                PlayerMotor candidate = players[i];
+                if (!candidate || i == activeIndex) continue;
+
+                Vector3 offset = candidate.transform.position - origin;
+                offset.y = 0f;
+                float distance = offset.magnitude;
+                if (distance < 0.05f) continue;
+                float alignment = Vector3.Dot(desiredDirection, offset / distance);
+                if (alignment < 0.05f) continue;
+
+                float score = alignment * 2.5f - distance * 0.035f;
+                if (score > bestScore)
+                {
+                    bestScore = score;
+                    bestIndex = i;
+                }
+            }
+
+            if (bestIndex >= 0) SelectPlayer(bestIndex);
+        }
+
         private void AssignActivePlayer()
         {
             PlayerMotor active = ActivePlayer;
