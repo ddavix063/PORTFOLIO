@@ -571,6 +571,16 @@ namespace Quadra.EditorTools
                     issues.Add("Projeto: aplicação das cores secundárias do uniforme incompleta.");
             }
 
+            string playerTeamSourcePath = "Assets/Scripts/Player/PlayerTeamController.cs";
+            if (System.IO.File.Exists(playerTeamSourcePath))
+            {
+                string playerTeamSource = System.IO.File.ReadAllText(playerTeamSourcePath);
+                if (!playerTeamSource.Contains("FindValidPlayerIndex")
+                    || !playerTeamSource.Contains("ResetToStartingPlayer()")
+                    || !playerTeamSource.Contains("ball.PhysicsPosition"))
+                    issues.Add("Controles: seleção de atleta não protege escalação incompleta nem restaura o titular na revanche.");
+            }
+
             string simpleAiSourcePath = "Assets/Scripts/Player/SimpleFootballAI.cs";
             if (System.IO.File.Exists(simpleAiSourcePath))
             {
@@ -810,6 +820,9 @@ namespace Quadra.EditorTools
                     issues.Add("Arena: limites de quadra inválidos na IA da equipe.");
             }
             if (teamStats.Length < 2) issues.Add("Arena: esperados 2 TeamStatsController; encontrados " + teamStats.Length + ".");
+            if (match)
+                CheckReference(new SerializedObject(match), "playerTeamController",
+                    "Arena: MatchManager sem referência ao controlador do jogador para reinício da revanche.", issues);
             if (appearances.Length < 2) issues.Add("Arena: esperados 2 TeamAppearanceController; encontrados " + appearances.Length + ".");
             Require(follow, "Arena: FollowCamera ausente.", issues);
             if (follow)
