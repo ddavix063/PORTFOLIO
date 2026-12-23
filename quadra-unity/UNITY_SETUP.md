@@ -6,7 +6,8 @@ Este guia transforma os scripts do repositório em uma primeira cena jogável. *
 
 - Unity 2022.3 LTS ou uma versão LTS posterior compatível.
 - Template **3D (URP)**.
-- O `Packages/manifest.json` inclui TextMeshPro, URP e UGUI. Depois da primeira importação, abra **Window > TextMeshPro > Import TMP Essential Resources** e importe os recursos essenciais.
+- O `Packages/manifest.json` inclui URP, TextMeshPro, UGUI e Input System 1.7.0. Depois da primeira importação, abra **Window > TextMeshPro > Import TMP Essential Resources** e importe os recursos essenciais.
+- Em **Edit > Project Settings > Player > Other Settings**, defina **Active Input Handling** como **Both** e reinicie o Editor. Isso mantém o fallback do Input Manager e ativa a leitura moderna de gamepads pelo Input System. Em macOS, use **Unity > Settings** para abrir as preferências do projeto.
 - Para gerar um aplicativo iOS, é necessário o módulo **iOS Build Support** e um Mac com Xcode. O Unity Editor pode ser usado em outros sistemas para desenvolver e testar no computador.
 
 Crie um projeto chamado `QUADRA` usando o template **3D (URP)**. Copie as pastas `Assets/Scripts`, `Assets/Editor` e o arquivo `Packages/manifest.json` deste repositório para as pastas equivalentes do projeto. Deixe o Unity Package Manager resolver as dependências e aguarde a compilação inicial. O `.gitignore` incluído evita versionar pastas geradas pelo Editor.
@@ -195,7 +196,7 @@ Mapeamento contextual de gamepad inspirado no esquema clássico de futebol/EA SP
 
 Os comandos são contextuais: o mesmo botão executa ações diferentes conforme a equipe controlada tenha ou não a posse. O carrinho usa uma arrancada curta e janela de roubo maior que o desarme em pé, com recarga própria; o passe alto recebe perfil de lançamento distinto; o chute colocado aplica curva lateral física temporária. São aproximações originais, não reprodução exata dos sistemas proprietários do EA SPORTS FC.
 
-Os nomes dos eixos dos dois analógicos e dos gatilhos ficam configuráveis em `GamepadInputController`. Os valores iniciais usam `Horizontal`, `Vertical`, `Joy1 Axis 3/4` e `Joy1 Axis 8/9`, mas o mapeamento varia entre controles, drivers, Windows, macOS e iOS. O gatilho pode ser reportado em escala 0–1 ou -1–1; o script normaliza os dois formatos mais comuns. O Input Manager legado ainda exige teste no aparelho e no modelo de controle reais; a interface por toque continua independente.
+O componente prioriza `Gamepad.current` pelo Input System quando um controle compatível está conectado; se nenhum estiver disponível, usa o Input Manager legado. A leitura moderna usa os controles padronizados do dispositivo (sticks, botões, gatilhos e Start/Select), reduzindo a dependência de números de eixos específicos. O fallback legado mantém eixos configuráveis porque drivers e controles podem variar. Em iPhone, a compatibilidade depende do suporte do iOS ao controle Bluetooth e do modelo específico; valide pareamento, mapeamento e latência em aparelho real. A interface por toque continua independente.
 
 
 ## Animação procedural dos atletas
