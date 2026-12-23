@@ -19,6 +19,9 @@ namespace Quadra
         [SerializeField] private Transform[] homeSpawnPoints;
         [SerializeField] private Transform[] awaySpawnPoints;
         [SerializeField] private BallController ball;
+        [Header("Ball Out")]
+        [SerializeField] private Vector2 ballOutHalfExtents = new Vector2(10.65f, 9.15f);
+        [SerializeField, Min(2f)] private float ballOutMaximumHeight = 4.5f;
         private int homeScore;
         private int awayScore;
         private float timeRemaining;
@@ -34,7 +37,13 @@ namespace Quadra
 
         private void Update()
         {
-            if (!running || !useMatchClock) return;
+            if (!running) return;
+            if (IsBallOutOfPlay())
+            {
+                RegisterBallOut();
+                return;
+            }
+            if (!useMatchClock) return;
             timeRemaining = Mathf.Max(0f, timeRemaining - Time.deltaTime);
             RefreshClock();
             if (timeRemaining <= 0f) EndMatch();
@@ -48,6 +57,32 @@ namespace Quadra
             else awayScore++;
             RefreshUI();
             StartCoroutine(ResetAfterGoal());
+        }
+
+        private bool IsBallOutOfPlay()
+        {
+            if (!ball) return false;
+            Vector3 position = ball.PhysicsPosition;
+            return Mathf.Abs(position.x) > ballOutHalfExtents.x
+                || Mathf.Abs(position.z) > ballOutHalfExtents.y
+                || position.y > ballOutMaximumHeight;
+        }
+
+        private void RegisterBallOut()
+        {
+            if (!running) return;
+            running = false;
+            StartCoroutine(ResetAfterBallOut());
+        }
+
+        private IEnumerator ResetAfterBallOut()
+        {
+            yield return new WaitForSeconds(0.8f);
+            if (ball) ball.ResetBall();
+            TeleportTeam(homeSpawnPoints);
+            TeleportTeam(awaySpawnPoints);
+            running = true;
+            if (timeRemaining <= 0f) EndMatch();
         }
 
         private IEnumerator ResetAfterGoal()
