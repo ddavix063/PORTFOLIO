@@ -13,7 +13,7 @@ Crie um projeto chamado `QUADRA` usando o template **3D (URP)**. Copie as pastas
 
 ### Gerar a primeira versão automaticamente
 
-Depois que os scripts compilarem, abra **Tools > QUADRA > Generate Prototype** e confirme. A ferramenta cria materiais provisórios, duas equipes fictícias, três assets de formação (1-1-1, 2-1 e 1-2), a cena `MainMenu`, a arena `Arena_01`, seis jogadores cápsula, bola, gols, câmera, HUD, joystick, botões de passe/chute/desarme, troca de jogador, tela pré-partida com seleção independente de equipe e formação para cada lado, controladores de formação, aparência dos atletas baseada nas cores das equipes, atributos de equipe (velocidade/controle/chute) e coordenadores de IA para as duas equipes e referências básicas. As duas cenas são adicionadas a Build Settings. Em seguida, abra **Tools > QUADRA > Validate Prototype** para verificar objetos e referências estruturais. Abra `Assets/Scenes/MainMenu.unity` e pressione Play.
+Depois que os scripts compilarem, abra **Tools > QUADRA > Generate Prototype** e confirme. A ferramenta cria materiais provisórios, duas equipes fictícias, três assets de formação (1-1-1, 2-1 e 1-2), a cena `MainMenu`, a arena `Arena_01`, seis jogadores cápsula, bola, gols, câmera, HUD, joystick, botões de passe/chute/desarme/proteção de bola, troca de jogador, tela pré-partida com seleção independente de equipe e formação para cada lado, controladores de formação, aparência dos atletas baseada nas cores das equipes, atributos de equipe (velocidade/controle/chute) e coordenadores de IA para as duas equipes e referências básicas. As duas cenas são adicionadas a Build Settings. Em seguida, abra **Tools > QUADRA > Validate Prototype** para verificar objetos e referências estruturais. Abra `Assets/Scenes/MainMenu.unity` e pressione Play.
 
 Essa ferramenta gera uma *graybox* funcional para acelerar a montagem — não modelos finais, animações, arte profissional ou uma build validada. Se houver erro no Console, corrija-o antes de avançar. Os passos abaixo explicam a estrutura e permitem revisar/ajustar a cena gerada; não é necessário recriar manualmente os objetos que o gerador já criou.
 
@@ -120,7 +120,7 @@ O Canvas deve usar Canvas Scaler em `Scale With Screen Size`.
 3. Arraste o PlayerActions do atleta controlado para a referência correspondente.
 4. No Inspector, defina `Action Type` como `Pass` em um botão e `Shoot` no outro.
 
-O Input Manager legado é usado apenas como fallback no Editor/Standalone quando não há joystick atribuído. O controle por toque deve ser validado em um aparelho real.
+O Input Manager legado é usado apenas como fallback no Editor/Standalone quando não há joystick atribuído. Para proteger a posse, mantenha pressionado o botão `PROTEGER`; ao soltar, o atleta volta à velocidade normal. Passe, chute e desarme encerram automaticamente a proteção. O controle por toque deve ser validado em um aparelho real.
 
 ## 8. Controle da equipe e troca de jogador
 
