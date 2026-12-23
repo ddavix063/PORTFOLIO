@@ -37,6 +37,8 @@ namespace Quadra
         private CapsuleCollider hitCollider;
         private float baseColliderRadius;
         private Vector3 baseColliderCenter;
+        private Vector3 initialPosition;
+        private Quaternion initialRotation;
         private Transform visualRoot;
         private float diveTimer;
         private float nextDiveTime;
@@ -46,6 +48,8 @@ namespace Quadra
         private void Awake()
         {
             body = GetComponent<Rigidbody>();
+            initialPosition = transform.position;
+            initialRotation = transform.rotation;
             hitCollider = GetComponent<CapsuleCollider>();
             if (hitCollider)
             {
@@ -66,6 +70,23 @@ namespace Quadra
             ball = matchBall;
             protectsNegativeZ = protectsHomeGoal;
             goalLineZ = lineZ;
+        }
+
+        public void ResetToInitialPosition()
+        {
+            if (!body) return;
+            body.position = initialPosition;
+            body.rotation = initialRotation;
+            diveTimer = 0f;
+            nextDiveTime = 0f;
+            nextSaveTime = 0f;
+            diveDirection = 0f;
+            if (hitCollider)
+            {
+                hitCollider.radius = baseColliderRadius;
+                hitCollider.center = baseColliderCenter;
+            }
+            if (visualRoot) visualRoot.localRotation = Quaternion.identity;
         }
 
         private void OnDisable()
