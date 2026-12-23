@@ -594,6 +594,11 @@ namespace Quadra.EditorTools
                     || !gamepadSource.Contains("Input.GetKeyDown(KeyCode.JoystickButton3)")
                     || !gamepadSource.Contains("Input.GetKeyDown(KeyCode.JoystickButton4)"))
                     issues.Add("Controles: gamepad não atualiza o atleta e o estado de posse em todas as rotas de troca.");
+                int chargeCancelCalls = gamepadSource.Split(
+                    new[] { "shotChargePlayer.CancelShotCharge();" }, System.StringSplitOptions.None).Length - 1;
+                if (chargeCancelCalls < 3
+                    || !gamepadSource.Contains("pad.buttonEast.wasReleasedThisFrame"))
+                    issues.Add("Controles: chute carregado pode manter a preparação visual após cancelamento ou troca de atleta.");
             }
             string matchResetSourcePath = "Assets/Scripts/Core/MatchManager.cs";
             if (System.IO.File.Exists(matchResetSourcePath))
