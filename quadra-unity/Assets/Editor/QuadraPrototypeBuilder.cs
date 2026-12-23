@@ -313,9 +313,10 @@ namespace Quadra.EditorTools
             SetObject(matchManager, "awayScoreText", awayScore);
             SetObject(matchManager, "clockText", clock);
 
-            GameObject resultPanel = CreatePanel(uiRoot, "ResultPanel", new Vector2(0.5f, 0.5f), new Vector2(0.42f, 0.25f));
-            TMP_Text resultText = CreateText(resultPanel.transform, "ResultText", "FIM DE JOGO", new Vector2(0.5f, 0.65f), new Vector2(0.9f, 0.4f), 32);
-            GameObject restart = CreateButton(resultPanel.transform, "RematchButton", "JOGAR NOVAMENTE", new Vector2(0.5f, 0.25f), new Vector2(0.55f, 0.25f));
+            GameObject resultPanel = CreatePanel(uiRoot, "ResultPanel", new Vector2(0.5f, 0.5f), new Vector2(0.48f, 0.30f));
+            TMP_Text resultText = CreateText(resultPanel.transform, "ResultText", "FIM DE JOGO", new Vector2(0.5f, 0.70f), new Vector2(0.9f, 0.34f), 32);
+            GameObject restart = CreateButton(resultPanel.transform, "RematchButton", "JOGAR NOVAMENTE", new Vector2(0.30f, 0.24f), new Vector2(0.42f, 0.24f));
+            GameObject resultMenu = CreateButton(resultPanel.transform, "ResultMenuButton", "MENU PRINCIPAL", new Vector2(0.70f, 0.24f), new Vector2(0.42f, 0.24f));
             UnityEventTools.AddPersistentListener(restart.GetComponent<Button>().onClick, matchManager.RestartMatch);
             resultPanel.SetActive(false);
             SetObject(matchManager, "resultPanel", resultPanel);
@@ -403,6 +404,7 @@ namespace Quadra.EditorTools
             UnityEventTools.AddPersistentListener(pauseButton.GetComponent<Button>().onClick, flow.TogglePause);
             UnityEventTools.AddPersistentListener(resume.GetComponent<Button>().onClick, flow.Resume);
             UnityEventTools.AddPersistentListener(returnMenu.GetComponent<Button>().onClick, flow.ReturnToMainMenu);
+            UnityEventTools.AddPersistentListener(resultMenu.GetComponent<Button>().onClick, flow.ReturnToMainMenu);
 
             EnsureEventSystem();
             EditorSceneManager.SaveScene(scene, "Assets/Scenes/Arena_01.unity");
