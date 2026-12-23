@@ -158,6 +158,15 @@ namespace Quadra.EditorTools
                     issues.Add("Arena: distância de decisão da disputa defensiva inválida.");
                 SerializedProperty failedRetry = aiSo.FindProperty("failedChallengeRetryDelay");
                 SerializedProperty successfulRecovery = aiSo.FindProperty("successfulChallengeRecovery");
+                SerializedProperty shotLaneClearance = aiSo.FindProperty("shotLaneClearance");
+                SerializedProperty maxShotLaneRisk = aiSo.FindProperty("maxShotLaneRisk");
+                SerializedProperty shotTargetOffset = aiSo.FindProperty("shotTargetOffset");
+                if (shotLaneClearance == null || shotLaneClearance.floatValue < 0.5f || shotLaneClearance.floatValue > 2f)
+                    issues.Add("Arena: distância de segurança da linha de chute inválida.");
+                if (maxShotLaneRisk == null || maxShotLaneRisk.floatValue < 0f || maxShotLaneRisk.floatValue > 5f)
+                    issues.Add("Arena: limite de risco para decisão de chute inválido.");
+                if (shotTargetOffset == null || shotTargetOffset.floatValue < 0.5f || shotTargetOffset.floatValue > 2f)
+                    issues.Add("Arena: variação lateral do alvo de chute inválida.");
                 if (failedRetry == null || failedRetry.floatValue < 0.1f || failedRetry.floatValue > 0.8f)
                     issues.Add("Arena: intervalo de nova tentativa após disputa perdida inválido.");
                 if (successfulRecovery == null || successfulRecovery.floatValue < 0.4f || successfulRecovery.floatValue > 1.5f)
@@ -167,6 +176,16 @@ namespace Quadra.EditorTools
             PlayerActions[] playerActions = Object.FindObjectsOfType<PlayerActions>();
             if (playerActions.Length != 6)
                 issues.Add("Arena: esperados seis PlayerActions nos jogadores de linha; encontrados " + playerActions.Length + ".");
+            string simpleAiSourcePath = "Assets/Scripts/Player/SimpleFootballAI.cs";
+            if (System.IO.File.Exists(simpleAiSourcePath))
+            {
+                string simpleAiSource = System.IO.File.ReadAllText(simpleAiSourcePath);
+                if (!simpleAiSource.Contains("GetShotLaneRisk")
+                    || !simpleAiSource.Contains("GetBestShotTarget")
+                    || !simpleAiSource.Contains("TryGetBestPassTarget")
+                    || !simpleAiSource.Contains("shotRisk <= maxShotLaneRisk"))
+                    issues.Add("Projeto: avaliação de corredor de chute ou alternativa de passe ausente.");
+            }
             string actionsSourcePath = "Assets/Scripts/Player/PlayerActions.cs";
             if (System.IO.File.Exists(actionsSourcePath))
             {
