@@ -31,6 +31,7 @@ namespace Quadra
         private float nextDecisionTime;
         private float automaticOutletUntil;
         private int automaticOutletIndex = -1;
+        private PlayerMotor automaticOutletCarrier;
         private bool secondManPressRequested;
         private float attackingRunUntil;
         private static readonly float[] SupportLanes = { -1f, 0f, 1f };
@@ -145,8 +146,8 @@ namespace Quadra
             for (int i = 0; i < players.Length; i++)
             {
                 PlayerMotor candidate = players[i];
-                if (!candidate || candidate == carrier ||
-                    !candidate.GetComponent<SimpleFootballAI>()) continue;
+                SimpleFootballAI candidateAI = candidate ? candidate.GetComponent<SimpleFootballAI>() : null;
+                if (!candidate || candidate == carrier || !candidateAI || !candidateAI.isActiveAndEnabled) continue;
 
                 Vector3 target = candidate.transform.position;
                 target.y = 0f;
@@ -295,6 +296,12 @@ namespace Quadra
                     }
                 }
                 carrierUnderPressure = nearestPressure <= carrierPressureDistance;
+                if (automaticOutletCarrier != ball.Owner)
+                {
+                    automaticOutletCarrier = ball.Owner;
+                    automaticOutletUntil = 0f;
+                    automaticOutletIndex = -1;
+                }
                 if (carrierUnderPressure && Time.time >= automaticOutletUntil)
                 {
                     automaticOutletIndex = GetBestPressureOutlet(ball.Owner, attackDirection);
