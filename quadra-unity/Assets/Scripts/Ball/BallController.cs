@@ -25,6 +25,9 @@ namespace Quadra
         private PlayerMotor owner;
         private float lastTouchTime;
         private float dribblePhase;
+        [SerializeField, Min(0f)] private float postKickClaimLock = 0.32f;
+        private PlayerMotor lastKicker;
+        private float kickerClaimBlockedUntil;
         private float lastFeintAt = -10f;
         private PlayerMotor lastFeintOwner;
 
@@ -84,6 +87,8 @@ namespace Quadra
 
             owner = null;
             lastTouchTime = Time.time;
+            lastKicker = kicker;
+            kickerClaimBlockedUntil = Time.time + postKickClaimLock;
 
             Vector3 aim = direction.sqrMagnitude > 0.01f
                 ? direction.normalized
@@ -99,6 +104,10 @@ namespace Quadra
         {
             if (!player) return false;
             if (owner && owner != player) return false;
+            // Prevent the passer/shooter from instantly reclaiming a slow pass
+            // while the ball is still beside their feet.
+            if (!owner && player == lastKicker && Time.time < kickerClaimBlockedUntil)
+                return false;
 
             float allowedDistance = distance > 0f ? distance : claimDistance;
             if (Vector3.Distance(player.transform.position, transform.position) > allowedDistance)
@@ -143,6 +152,8 @@ namespace Quadra
             dribblePhase = 0f;
             lastFeintOwner = null;
             lastFeintAt = -10f;
+            lastKicker = null;
+            kickerClaimBlockedUntil = 0f;
         }
     }
 }
