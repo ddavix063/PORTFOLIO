@@ -427,6 +427,9 @@ namespace Quadra.EditorTools
                 SerializedObject aiSo = new SerializedObject(teamAI);
                 CheckArray(aiSo, "players", "Arena: IA de equipe sem jogadores atribuídos.", issues);
                 CheckReference(aiSo, "ball", "Arena: IA de equipe sem referência à bola.", issues);
+                SerializedProperty lanePreference = aiSo.FindProperty("supportLanePreferenceWeight");
+                if (lanePreference == null || lanePreference.floatValue < 0f || lanePreference.floatValue > 3f)
+                    issues.Add("Arena: peso de preferência das faixas de apoio inválido.");
             }
 
             foreach (TeamFormationController formation in formations)
