@@ -1,4 +1,5 @@
 #if UNITY_EDITOR
+using TMPro;
 using System.Collections.Generic;
 using UnityEditor;
 using UnityEditor.SceneManagement;
