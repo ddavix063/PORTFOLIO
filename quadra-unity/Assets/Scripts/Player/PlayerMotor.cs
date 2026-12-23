@@ -15,6 +15,7 @@ namespace Quadra
         private CharacterController controller;
         private Vector3 verticalVelocity;
         private Vector2 externalInput;
+        private Vector2 gamepadInput;
         private Vector3 externalWorldDirection;
         private bool useWorldDirection;
         private bool shielding;
@@ -56,11 +57,12 @@ namespace Quadra
             }
             else
             {
-                Vector2 input = movementStick ? movementStick.Value : externalInput;
-#if UNITY_EDITOR || UNITY_STANDALONE
-                if (!movementStick)
-                    input = new Vector2(Input.GetAxisRaw("Horizontal"), Input.GetAxisRaw("Vertical"));
-#endif
+                // Touch remains primary while the virtual stick is actively used.
+                // A physical controller remains available whenever touch is idle.
+                Vector2 touchInput = movementStick ? movementStick.Value : Vector2.zero;
+                Vector2 input = touchInput.sqrMagnitude > 0.0025f
+                    ? touchInput
+                    : (gamepadInput.sqrMagnitude > 0.0025f ? gamepadInput : externalInput);
                 Vector3 forward = cameraTransform ? Vector3.ProjectOnPlane(cameraTransform.forward, Vector3.up).normalized : Vector3.forward;
                 Vector3 right = cameraTransform ? Vector3.ProjectOnPlane(cameraTransform.right, Vector3.up).normalized : Vector3.right;
                 desired = Vector3.ClampMagnitude(forward * input.y + right * input.x, 1f);
@@ -160,6 +162,12 @@ namespace Quadra
             externalInput = Vector2.ClampMagnitude(input, 1f);
         }
 
+        public void SetGamepadInput(Vector2 input)
+        {
+            useWorldDirection = false;
+            gamepadInput = Vector2.ClampMagnitude(input, 1f);
+        }
+
         public void SetWorldDirection(Vector3 direction)
         {
             useWorldDirection = true;
@@ -192,6 +200,7 @@ namespace Quadra
             feintDirection = Vector3.zero;
             feintEndsAt = 0f;
             externalInput = Vector2.zero;
+            gamepadInput = Vector2.zero;
             externalWorldDirection = Vector3.zero;
             useWorldDirection = false;
         }
