@@ -15,7 +15,7 @@ O repositório já contém:
 - posse, domínio, passe, chute e desarme da bola;
 - condução com pequenos toques laterais alternados, distância ajustada à velocidade do atleta e acompanhamento físico da bola;
 - raio real de domínio ajustado pelo atributo de controle da equipe;
-- IA coordenada inicial: um atleta pressiona a bola e os demais procuram linhas de apoio;
+- IA coordenada inicial: um atleta pressiona a bola quando o adversário tem a posse ou a bola está solta; com a posse da própria equipe, os demais procuram linhas de apoio à frente do portador;
 - placar, cronômetro, gols e reinício da partida;
 - câmera de acompanhamento;
 - dados de equipes e formações reutilizáveis, com atributos de velocidade, controle e chute aplicados aos atletas;
