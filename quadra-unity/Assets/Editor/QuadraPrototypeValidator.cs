@@ -157,6 +157,12 @@ namespace Quadra.EditorTools
                 CheckReference(selectionSo, "awayTeamLabel", "Menu: nome da equipe visitante não atribuído.", issues);
                 CheckArray(selectionSo, "availableTeams", "Menu: lista de equipes vazia.", issues);
                 CheckArray(selectionSo, "availableFormations", "Menu: lista de formações vazia.", issues);
+                SerializedProperty teamsProperty = selectionSo.FindProperty("availableTeams");
+                SerializedProperty formationsProperty = selectionSo.FindProperty("availableFormations");
+                if (teamsProperty != null && teamsProperty.arraySize < 2)
+                    issues.Add("Menu: são necessárias pelo menos duas equipes para um confronto.");
+                if (formationsProperty != null && formationsProperty.arraySize < 3)
+                    issues.Add("Menu: esperadas três formações iniciais.");
                 CheckReference(selectionSo, "gameFlow", "Menu: GameFlow não atribuído à seleção.", issues);
             }
             if (Object.FindObjectsOfType<Button>().Length < 13)
