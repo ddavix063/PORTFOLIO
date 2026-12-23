@@ -368,6 +368,10 @@ namespace Quadra.EditorTools
             SetObject(teamController, "staminaFill", staminaFill);
             SetObject(teamController, "followCamera", follow);
             SetObject(teamController, "ball", ball);
+
+            GamepadInputController gamepad = homeControllerObject.AddComponent<GamepadInputController>();
+            SetObject(gamepad, "teamController", teamController);
+
             SetObject(switcher, "teamController", teamController);
             SetBool(switcher, "selectNearestToBall", false);
 
@@ -381,6 +385,7 @@ namespace Quadra.EditorTools
             GameObject flowObject = new GameObject("ArenaGameFlow");
             GameFlowController flow = flowObject.AddComponent<GameFlowController>();
             SetObject(flow, "pausePanel", pausePanel);
+            SetObject(gamepad, "gameFlow", flow);
             SetBool(flow, "showMainMenuOnStart", false);
             SetString(flow, "mainMenuSceneName", "MainMenu");
             UnityEventTools.AddPersistentListener(pauseButton.GetComponent<Button>().onClick, flow.TogglePause);
