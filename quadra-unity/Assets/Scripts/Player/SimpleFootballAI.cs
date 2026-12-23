@@ -37,12 +37,43 @@ namespace Quadra
         private bool hasTacticalOrder;
         private Vector3 tacticalSupportPoint;
         private GoalkeeperAI[] goalkeepers;
+        private static GoalkeeperAI[] sharedGoalkeepers;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetSharedGoalkeeperCache()
+        {
+            sharedGoalkeepers = null;
+        }
+
+        private static GoalkeeperAI[] GetSharedGoalkeepers()
+        {
+            bool cacheIsValid = sharedGoalkeepers != null;
+            if (cacheIsValid)
+            {
+                cacheIsValid = false;
+                for (int i = 0; i < sharedGoalkeepers.Length; i++)
+                {
+                    if (sharedGoalkeepers[i])
+                    {
+                        cacheIsValid = true;
+                        break;
+                    }
+                }
+            }
+
+            if (!cacheIsValid)
+                sharedGoalkeepers = FindObjectsOfType<GoalkeeperAI>();
+
+            return sharedGoalkeepers;
+        }
 
         private void Awake()
         {
             if (!motor) motor = GetComponent<PlayerMotor>();
             if (!actions) actions = GetComponent<PlayerActions>();
-            goalkeepers = FindObjectsOfType<GoalkeeperAI>();
+            // All six field-player AIs share one scene lookup instead of each
+            // scanning the hierarchy independently during initialization.
+            goalkeepers = GetSharedGoalkeepers();
         }
 
         public void SetTacticalOrder(bool shouldChaseBall, Vector3 supportPoint)
