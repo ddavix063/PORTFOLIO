@@ -8,9 +8,11 @@ namespace Quadra
         public enum ActionType { Pass, Shoot, Tackle, Shield, Sprint, Feint, BodyCheck }
         [SerializeField] private ActionType actionType;
         [SerializeField] private PlayerActions playerActions;
+        [SerializeField, Range(0.3f, 1.5f)] private float shotChargeDuration = 0.9f;
 
         private int activePointerId = int.MinValue;
         private bool shotChargeStarted;
+        private float shotChargeStartedAt;
 
         public void OnPointerDown(PointerEventData eventData)
         {
@@ -20,6 +22,8 @@ namespace Quadra
             if (actionType == ActionType.Pass) playerActions.Pass();
             else if (actionType == ActionType.Shoot)
                 shotChargeStarted = playerActions.BeginShotCharge(false);
+            if (actionType == ActionType.Shoot && shotChargeStarted)
+                shotChargeStartedAt = Time.time;
             else if (actionType == ActionType.Tackle) playerActions.Tackle();
             else if (actionType == ActionType.Shield) playerActions.BeginShield();
             else if (actionType == ActionType.Sprint) playerActions.BeginSprint();
@@ -64,7 +68,7 @@ namespace Quadra
             {
                 if (releaseShot && playerActions.HasPossession)
                 {
-                    float charge = 0.35f;
+                    float charge = Mathf.Clamp01((Time.time - shotChargeStartedAt) / shotChargeDuration);
                     playerActions.ShootCharged(charge, false);
                 }
                 else playerActions.CancelShotCharge();
