@@ -17,6 +17,16 @@ namespace Quadra.EditorTools
         [MenuItem("Tools/QUADRA/Validate Prototype")]
         public static void Validate()
         {
+            ValidateInternal(true);
+        }
+
+        public static bool ValidateForCI()
+        {
+            return ValidateInternal(false);
+        }
+
+        private static bool ValidateInternal(bool showDialog)
+        {
             var issues = new List<string>();
             var previousSetup = EditorSceneManager.GetSceneManagerSetup();
 
@@ -37,13 +47,13 @@ namespace Quadra.EditorTools
 
             string report = issues.Count == 0
                 ? "Nenhum problema estrutural básico encontrado. Isso NÃO substitui testar a partida no Play Mode e em um iPhone."
-                : "Problemas encontrados (" + issues.Count + "):\n\n- " + string.Join("\n- ", issues.ToArray());
+                : "Problemas encontrados (" + issues.Count + "):\\n\\n- " + string.Join("\\n- ", issues.ToArray());
 
-            Debug.Log("QUADRA validation:\n" + report);
-            EditorUtility.DisplayDialog("QUADRA — validação estrutural", report, "OK");
+            Debug.Log("QUADRA validation:\\n" + report);
+            if (showDialog)
+                EditorUtility.DisplayDialog("QUADRA — validação estrutural", report, "OK");
+            return issues.Count == 0;
         }
-
-
 
         private static void ValidateShotChargeSource(List<string> issues)
         {
