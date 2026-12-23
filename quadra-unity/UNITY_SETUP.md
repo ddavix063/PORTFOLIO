@@ -169,6 +169,7 @@ Faça os testes nesta ordem:
 - [ ] A partida abre em orientação paisagem e mantém placar/cronômetro legíveis.
 - [ ] Todos os sete botões de ação respondem ao toque correto; joystick, troca de atleta e pausa também funcionam.
 - [ ] No gamepad, testar LB/Y ou os comandos equivalentes de troca junto com botões de ação; nenhum comando deve atingir o atleta que acabou de deixar de ser controlado.
+- [ ] Iniciar um chute carregado, trocar de atleta antes de soltar o botão e confirmar que a preparação visual do atleta anterior é cancelada sem disparar chute.
 - [ ] Teste multitoque: movimentar pelo joystick enquanto aciona passe/chute/corrida; soltar um dedo não deve cancelar outra ação.
 - [ ] Teste de desempenho e estabilidade no iPhone real.
 
