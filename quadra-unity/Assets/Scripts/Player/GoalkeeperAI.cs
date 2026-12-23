@@ -15,12 +15,23 @@ namespace Quadra
         [SerializeField] private float movementSpeed = 4.8f;
         [SerializeField] private float maxLateralRange = 2.25f;
         [SerializeField] private float predictionLimit = 0.8f;
+        [SerializeField, Min(0.1f)] private float diveDuration = 0.42f;
+        [SerializeField, Min(0.1f)] private float diveCooldown = 0.9f;
+        [SerializeField, Min(0f)] private float diveTriggerOffset = 0.65f;
+        [SerializeField, Min(1f)] private float diveSpeedMultiplier = 1.65f;
+        [SerializeField, Range(10f, 80f)] private float diveLeanAngle = 48f;
 
         private Rigidbody body;
+        private Transform visualRoot;
+        private float diveTimer;
+        private float nextDiveTime;
+        private float diveDirection;
 
         private void Awake()
         {
             body = GetComponent<Rigidbody>();
+            Transform visual = transform.Find("Visual");
+            if (visual) visualRoot = visual;
             body.isKinematic = true;
             body.useGravity = false;
             body.interpolation = RigidbodyInterpolation.Interpolate;
@@ -41,6 +52,8 @@ namespace Quadra
 
             Vector3 ballPosition = ball.transform.position;
             float targetX = 0f;
+            float predictedCrossingX = 0f;
+            bool hasPredictedShot = false;
             bool ballInDefensiveHalf = protectsNegativeZ
                 ? ballPosition.z < 1f
                 : ballPosition.z > -1f;
@@ -63,16 +76,40 @@ namespace Quadra
                     // configured horizon. Clamping distant shots to the horizon made
                     // the keeper react to an inaccurate, prematurely projected point.
                     if (timeToGoal <= predictionLimit)
-                        targetX += velocity.x * timeToGoal;
+                    {
+                        predictedCrossingX = ballPosition.x + velocity.x * timeToGoal;
+                        targetX = predictedCrossingX;
+                        hasPredictedShot = true;
+                    }
                 }
             }
 
+            if (hasPredictedShot && Time.time >= nextDiveTime
+                && Mathf.Abs(predictedCrossingX - body.position.x) >= diveTriggerOffset
+                && Mathf.Abs(goalLineZ - ballPosition.z) <= 4.5f)
+            {
+                diveDirection = Mathf.Sign(predictedCrossingX - body.position.x);
+                diveTimer = diveDuration;
+                nextDiveTime = Time.time + diveCooldown;
+            }
+
+            bool diving = diveTimer > 0f;
+            if (diving) diveTimer = Mathf.Max(0f, diveTimer - Time.fixedDeltaTime);
+
             targetX = Mathf.Clamp(targetX, -maxLateralRange, maxLateralRange);
             Vector3 targetPosition = new Vector3(targetX, body.position.y, goalLineZ);
+            float currentSpeed = movementSpeed * (diving ? diveSpeedMultiplier : 1f);
             Vector3 nextPosition = Vector3.MoveTowards(
-                body.position, targetPosition, movementSpeed * Time.fixedDeltaTime);
+                body.position, targetPosition, currentSpeed * Time.fixedDeltaTime);
             body.MovePosition(nextPosition);
 
+            if (visualRoot)
+            {
+                float lean = diving ? -diveDirection * diveLeanAngle : 0f;
+                Quaternion targetRotation = Quaternion.Euler(0f, 0f, lean);
+                float blend = 1f - Mathf.Exp(-14f * Time.fixedDeltaTime);
+                visualRoot.localRotation = Quaternion.Slerp(visualRoot.localRotation, targetRotation, blend);
+            }
         }
     }
 }
