@@ -58,12 +58,18 @@ namespace Quadra.EditorTools
             string animator = System.IO.File.ReadAllText(animatorPath);
             string gamepad = System.IO.File.ReadAllText(gamepadPath);
             string touch = System.IO.File.ReadAllText(touchPath);
-            if (!actions.Contains("BeginShotCharge") || !actions.Contains("ShootCharged"))
-                issues.Add("Projeto: PlayerActions sem início/finalização do carregamento de chute.");
-            if (!animator.Contains("SetShotCharge") || !animator.Contains("shotChargeActive"))
-                issues.Add("Projeto: PlayerVisualAnimator sem pose progressiva de carregamento.");
-            if (!gamepad.Contains("actions.UpdateShotCharge(heldCharge)") || !gamepad.Contains("pad.buttonEast.wasReleasedThisFrame"))
-                issues.Add("Projeto: controle físico sem atualização ou liberação do carregamento de chute.");
+            if (!actions.Contains("BeginShotCharge") || !actions.Contains("ShootCharged")
+                || !actions.Contains("kickAccepted") || !actions.Contains("PlayShot(chargeMultiplierTo01"))
+                issues.Add("Projeto: PlayerActions sem confirmação física antes da animação de chute.");
+            if (!animator.Contains("SetShotCharge") || !animator.Contains("shotChargeActive")
+                || !animator.Contains("float impact = 1f - Mathf.SmoothStep")
+                || !animator.Contains("float recovery = Mathf.SmoothStep(0.08f, 0.48f, progress)")
+                || !animator.Contains("PlayShot(float charge01, bool finesse)"))
+                issues.Add("Projeto: PlayerVisualAnimator sem fases de contato e recuperação do chute.");
+            if (!gamepad.Contains("actions.UpdateShotCharge(heldCharge)")
+                || !gamepad.Contains("pad.buttonEast.wasReleasedThisFrame")
+                || !gamepad.Contains("actions.BeginShotCharge(shotChargeFinesse)"))
+                issues.Add("Projeto: controle físico sem preparação, atualização ou liberação do carregamento de chute.");
             if (!touch.Contains("shotChargeStartedAt") || !touch.Contains("Time.time - shotChargeStartedAt"))
                 issues.Add("Projeto: botão de toque sem duração real do carregamento de chute.");
         }
