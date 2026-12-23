@@ -120,8 +120,11 @@ namespace Quadra
             // Right-stick flick: directional skill move while in possession.
             Vector2 skill = ReadStick(rightHorizontalAxis, rightVerticalAxis);
             bool skillActive = skill.magnitude >= skillMoveThreshold;
-            if (hasBall && skillActive && !skillWasActive)
-                actions.Feint(Mathf.Abs(skill.x) > 0.2f ? Mathf.Sign(skill.x) : 0f);
+            if (skillActive && !skillWasActive)
+            {
+                if (hasBall) actions.Feint(Mathf.Abs(skill.x) > 0.2f ? Mathf.Sign(skill.x) : 0f);
+                else teamController.SelectPlayerInDirection(skill);
+            }
             skillWasActive = skillActive;
 
             if (Input.GetKeyDown(KeyCode.JoystickButton6) && hasBall)
@@ -209,8 +212,11 @@ namespace Quadra
 
                 Vector2 skill = pad.rightStick.ReadValue();
                 bool skillActive = skill.magnitude >= skillMoveThreshold;
-                if (hasBall && skillActive && !skillWasActive)
-                    actions.Feint(Mathf.Abs(skill.x) > 0.2f ? Mathf.Sign(skill.x) : 0f);
+                if (skillActive && !skillWasActive)
+                {
+                    if (hasBall) actions.Feint(Mathf.Abs(skill.x) > 0.2f ? Mathf.Sign(skill.x) : 0f);
+                    else teamController.SelectPlayerInDirection(skill);
+                }
                 skillWasActive = skillActive;
 
                 if (pad.selectButton.wasPressedThisFrame && hasBall) actions.Feint();
