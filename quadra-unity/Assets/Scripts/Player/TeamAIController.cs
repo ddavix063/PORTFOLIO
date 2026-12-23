@@ -25,7 +25,14 @@ namespace Quadra
 
         private float nextDecisionTime;
         private bool secondManPressRequested;
+        private float attackingRunUntil;
         private static readonly float[] SupportLanes = { -1f, 0f, 1f };
+
+        public void TriggerAttackingRun()
+        {
+            attackingRunUntil = Time.time + 1.45f;
+            nextDecisionTime = 0f;
+        }
 
         public void SetSecondManPress(bool active)
         {
@@ -198,6 +205,24 @@ namespace Quadra
             Vector3 carrierPosition = teamHasPossession && ball.Owner
                 ? ball.Owner.transform.position
                 : ball.Owner == null ? looseBallInterceptPoint : ball.PhysicsPosition;
+            int runnerIndex = -1;
+            if (teamHasPossession && Time.time < attackingRunUntil)
+            {
+                float nearestCarrierDistance = float.MaxValue;
+                for (int i = 0; i < players.Length; i++)
+                {
+                    PlayerMotor candidate = players[i];
+                    if (!candidate || candidate == ball.Owner) continue;
+                    SimpleFootballAI candidateAI = candidate.GetComponent<SimpleFootballAI>();
+                    if (!candidateAI || !candidateAI.isActiveAndEnabled) continue;
+                    float distance = Vector3.Distance(candidate.transform.position, carrierPosition);
+                    if (distance < nearestCarrierDistance)
+                    {
+                        nearestCarrierDistance = distance;
+                        runnerIndex = i;
+                    }
+                }
+            }
 
             for (int i = 0; i < players.Length; i++)
             {
@@ -223,6 +248,8 @@ namespace Quadra
                 else if (teamHasPossession)
                 {
                     supportPoint = GetBestSupportPoint(player, i, carrierPosition, attackDirection);
+                    if (i == runnerIndex)
+                        supportPoint += attackDirection * 2.15f;
                 }
                 else if (ball.Owner == null)
                 {
