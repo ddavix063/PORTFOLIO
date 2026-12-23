@@ -288,3 +288,10 @@ Os parâmetros `receivingLeadDistance`, `receiverMinimumSeparation`, `receivingS
 Quando a bola fica livre logo após um toque de um atleta da própria equipe, o coordenador identifica o último passador e avalia a trajetória horizontal da bola em pequenos intervalos. Entre os companheiros com IA ativa, escolhe um único recebedor que consiga alcançar um ponto futuro da trajetória antes ou pouco depois da chegada estimada da bola. Os demais mantêm suas funções de apoio; a equipe adversária continua disputando a bola normalmente. O sistema não força a posse nem teletransporta o atleta: apenas altera o ponto tático de corrida, e o domínio continua sujeito à física e ao raio normal de controle.
 
 Os parâmetros `passReceptionHorizon`, `passReceptionSampleStep`, `passReceptionLaneRadius` e `passReceptionArrivalWeight` regulam a janela de previsão e a seleção do recebedor. A estimativa usa velocidade horizontal e tempo de deslocamento aproximado; não calcula quique, curva, bloqueio ou trajetória aérea completa. Testar no Play Mode passes rasteiros, passes fortes, passes altos, interceptações adversárias e rebotes de goleiro. A recepção ativa só deve assumir a corrida quando o último toque pertence à própria equipe e ainda está dentro da janela configurada.
+
+
+## Passe direcionado ao movimento do recebedor
+
+A seleção de passe da IA agora considera o deslocamento atual do companheiro. Em vez de mirar sempre na posição instantânea do atleta, calcula um ponto ligeiramente à frente da direção em que ele está correndo. A avaliação de progressão, distância, pressão sobre o recebedor e risco de interceptação é feita usando esse ponto antecipado, e o passe é direcionado para ele.
+
+O parâmetro `passLeadDistance` limita a antecipação. Se o companheiro estiver parado, o alvo permanece praticamente na posição atual. Isso melhora a coerência de passes para atletas em corrida, mas ainda não simula a curva, a velocidade exata da bola, a aceleração do recebedor ou a reação do marcador. Calibrar no Play Mode passes para frente, laterais e em profundidade para evitar bolas lançadas longe demais.
