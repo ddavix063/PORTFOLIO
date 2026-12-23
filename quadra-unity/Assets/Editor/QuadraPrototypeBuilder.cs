@@ -291,8 +291,10 @@ namespace Quadra.EditorTools
 
             CreateGoal(match.transform, "Goal_AwayEnd", new Vector3(0f, 0.9f, 8.15f), TeamSide.Home, matchManager);
             CreateGoal(match.transform, "Goal_HomeEnd", new Vector3(0f, 0.9f, -8.15f), TeamSide.Away, matchManager);
-            CreateGoalkeeper(teams.transform, "Home", homeMaterial, ball, true, -7.35f);
-            CreateGoalkeeper(teams.transform, "Away", awayMaterial, ball, false, 7.35f);
+            Transform homeKeeper = CreateGoalkeeper(homeRoot, "Home", homeMaterial, ball, true, -7.35f);
+            Transform awayKeeper = CreateGoalkeeper(awayRoot, "Away", awayMaterial, ball, false, 7.35f);
+            SetArray(homeAppearance, "additionalVisualRoots", new Transform[] { homeKeeper });
+            SetArray(awayAppearance, "additionalVisualRoots", new Transform[] { awayKeeper });
 
             GameObject cameraObject = new GameObject("Main Camera", typeof(Camera), typeof(AudioListener));
             cameraObject.tag = "MainCamera";
@@ -592,7 +594,7 @@ namespace Quadra.EditorTools
             return result;
         }
 
-        private static void CreateGoalkeeper(Transform parent, string teamPrefix, Material teamMaterial,
+        private static Transform CreateGoalkeeper(Transform parent, string teamPrefix, Material teamMaterial,
             BallController ball, bool protectsNegativeZ, float goalLineZ)
         {
             GameObject keeper = new GameObject(teamPrefix + "_Goalkeeper");
@@ -614,6 +616,7 @@ namespace Quadra.EditorTools
             CreatePlayerVisual(keeper.transform, teamMaterial, teamPrefix, 0);
             GoalkeeperAI goalkeeperAI = keeper.AddComponent<GoalkeeperAI>();
             goalkeeperAI.Initialize(ball, protectsNegativeZ, goalLineZ);
+            return keeper.transform;
         }
 
         private static void CreateGoal(Transform parent, string name, Vector3 position, TeamSide scoringSide, MatchManager manager)
