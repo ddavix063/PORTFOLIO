@@ -12,6 +12,7 @@ namespace Quadra
         [SerializeField] private float decisionRadius = 8f;
         [SerializeField] private float kickDistance = 1.35f;
         [SerializeField] private PlayerActions actions;
+        [SerializeField] private PlayerMotor[] teammates;
         [SerializeField] private float actionCooldown = 1.1f;
         [SerializeField] private float stopDistance = 0.7f;
         [SerializeField] private Vector3 attackGoalPosition;
@@ -36,6 +37,46 @@ namespace Quadra
         public void SetAttackGoal(Vector3 goalPosition)
         {
             attackGoalPosition = goalPosition;
+        }
+
+        public void SetTeammates(PlayerMotor[] teamPlayers)
+        {
+            teammates = teamPlayers;
+        }
+
+        private Vector3 GetBestPassTarget()
+        {
+            Vector3 attackDirection = attackGoalPosition - transform.position;
+            attackDirection.y = 0f;
+            if (attackDirection.sqrMagnitude < 0.01f)
+                attackDirection = transform.forward;
+            attackDirection.Normalize();
+
+            PlayerMotor bestPlayer = null;
+            float bestScore = float.MaxValue;
+            if (teammates != null)
+            {
+                for (int i = 0; i < teammates.Length; i++)
+                {
+                    PlayerMotor candidate = teammates[i];
+                    if (!candidate || candidate == motor) continue;
+                    Vector3 offset = candidate.transform.position - transform.position;
+                    offset.y = 0f;
+                    float distance = offset.magnitude;
+                    float forwardProgress = Vector3.Dot(offset, attackDirection);
+                    if (distance < 1.5f || distance > 10f || forwardProgress < -0.75f) continue;
+
+                    float lateralDistance = (offset - attackDirection * forwardProgress).magnitude;
+                    float score = distance + lateralDistance * 0.35f - forwardProgress * 0.2f;
+                    if (score < bestScore)
+                    {
+                        bestScore = score;
+                        bestPlayer = candidate;
+                    }
+                }
+            }
+
+            return bestPlayer ? bestPlayer.transform.position : attackGoalPosition;
         }
 
         private void Update()
@@ -63,7 +104,7 @@ namespace Quadra
                     if (distanceToGoal <= shootingDecisionDistance)
                         actions.ShootAt(attackGoalPosition);
                     else
-                        actions.Pass();
+                        actions.PassAt(GetBestPassTarget());
                 }
                 else if (ball.Owner != null)
                 {
