@@ -518,6 +518,7 @@ namespace Quadra.EditorTools
             GameObject keeper = new GameObject(teamPrefix + "_Goalkeeper");
             keeper.transform.SetParent(parent);
             keeper.transform.position = new Vector3(0f, 0f, goalLineZ);
+            keeper.transform.rotation = Quaternion.Euler(0f, protectsNegativeZ ? 0f : 180f, 0f);
 
             CapsuleCollider capsule = keeper.AddComponent<CapsuleCollider>();
             capsule.height = 1.8f;
