@@ -163,6 +163,7 @@ Faça os testes nesta ordem:
 - [ ] Após gol, bola fora ou revanche, atletas, ações temporárias, recargas individuais e ordens/transições da IA são reiniciadas; a bola e os goleiros voltam aos pontos corretos; o reset da bola usa a posição do Rigidbody para preservar a sincronização da física/interpolação.
 - [ ] O cronômetro termina a partida e mostra o resultado.
 - [ ] Reiniciar a partida zera placar e tempo.
+- [ ] A seleção de equipes e formações é aplicada sem referências nulas; atributos e paleta visual alcançam os três atletas de linha e o goleiro.
 - [ ] HUD e controles respeitam a safe area em iPhones com notch, Dynamic Island e indicador inferior.
 - [ ] As áreas de toque dos botões não se sobrepõem e permanecem dentro dos limites da interface.
 - [ ] A partida abre em orientação paisagem e mantém placar/cronômetro legíveis.
