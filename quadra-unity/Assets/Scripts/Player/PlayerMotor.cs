@@ -332,6 +332,10 @@ namespace Quadra
             staggerEndsAt = 0f;
             staggerStartedAt = 0f;
             staggerDuration = 0f;
+            facingOverrideDirection = Vector3.zero;
+            facingOverrideUntil = 0f;
+            actionCarryUntil = 0f;
+            feintDirection = Vector3.zero;
             externalInput = Vector2.zero;
             gamepadInput = Vector2.zero;
             externalWorldDirection = Vector3.zero;
