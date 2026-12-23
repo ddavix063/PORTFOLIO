@@ -299,10 +299,25 @@ namespace Quadra.EditorTools
             if (!match.Contains("IsBallOutOfPlay()") || !match.Contains("ResetAfterBallOut()")
                 || !match.Contains("ballOutHalfExtents") || !match.Contains("ballOutMaximumHeight"))
                 issues.Add("Partida: bola fora não possui detecção e reinício seguro.");
-            if (!match.Contains("ResetGoalkeepers();")
+            int goalResetStart = match.IndexOf("private IEnumerator ResetAfterGoal()");
+            int goalResetEnd = match.IndexOf("private void ResetGoalkeepers()", goalResetStart);
+            string goalReset = goalResetStart >= 0 && goalResetEnd > goalResetStart
+                ? match.Substring(goalResetStart, goalResetEnd - goalResetStart) : string.Empty;
+            int outResetStart = match.IndexOf("private IEnumerator ResetAfterBallOut()");
+            int outResetEnd = match.IndexOf("private IEnumerator ResetAfterGoal()", outResetStart);
+            string outReset = outResetStart >= 0 && outResetEnd > outResetStart
+                ? match.Substring(outResetStart, outResetEnd - outResetStart) : string.Empty;
+            if (!goalReset.Contains("ResetGoalkeepers();")
+                || !outReset.Contains("ResetGoalkeepers();")
+                || !match.Contains("ResetGoalkeepers();")
                 || !keeper.Contains("public void ResetToInitialPosition()")
                 || !keeper.Contains("body.position = initialPosition;"))
-                issues.Add("Partida: goleiros não retornam à posição inicial após reinício.");
+                issues.Add("Partida: goleiros não retornam à posição inicial em todos os reinícios.");
+            if (!gamepad.Contains("OnApplicationFocus(bool hasFocus)")
+                || !gamepad.Contains("OnApplicationPause(bool paused)")
+                || !gamepad.Contains("if (!hasFocus) ReleaseHeldControls();")
+                || !gamepad.Contains("if (paused) ReleaseHeldControls();"))
+                issues.Add("Controles: gamepad não libera ações ao perder foco ou pausar o aplicativo.");
             const string teamAiPath = "Assets/Scripts/Player/TeamAIController.cs";
             if (!System.IO.File.Exists(teamAiPath))
                 issues.Add("Projeto: TeamAIController ausente para validação tática.");
