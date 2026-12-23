@@ -129,7 +129,7 @@ O Input Manager legado é usado apenas como fallback no Editor/Standalone quando
 3. Arraste o `TouchStick`, o `TouchActionButton` do passe, o botão do chute, a `FollowCamera` e a `BallController` para os campos correspondentes.
 4. Adicione `SimpleFootballAI` aos jogadores que não começam controlados e atribua a bola e seus pontos de posição (`HomePosition`).
 5. No botão de troca, atribua o `PlayerTeamController`. Ative `Select Nearest To Ball` para selecionar o atleta mais próximo da bola; desative para alternar em sequência.
-6. Repita a configuração de IA para os três jogadores visitantes. A IA ainda é básica: quando a equipe tem a posse, procura oferecer linhas de apoio à frente; o portador controlado pela IA avança para o gol e tenta encontrar um companheiro em posição avançada para o passe; perto do gol, pode finalizar. Sem a posse, o atleta elegível mais próximo pressiona a bola e os demais recuam para cobrir espaços; quando a bola está solta, o perseguidor antecipa sua trajetória com base na velocidade, limitada a uma pequena distância. Isso serve para validar o fluxo, não para simular tática avançada.
+6. Repita a configuração de IA para os três jogadores visitantes. A IA ainda é básica: quando a equipe tem a posse, procura oferecer linhas de apoio à frente; o portador controlado pela IA avança para o gol e tenta encontrar um companheiro em posição avançada para o passe; perto do gol, pode finalizar. Sem a posse, o atleta elegível mais próximo pressiona a bola e os demais acompanham adversários distintos, tentando permanecer entre eles e o próprio gol; quando a bola está solta, o perseguidor antecipa sua trajetória com base na velocidade. Isso serve para validar o fluxo, não para simular tática avançada.
 
 ## 9. HUD e resultado
 
