@@ -213,6 +213,12 @@ A disputa corporal usa a distância-base de roubo uma única vez. A resistência
 A IA defensiva pode iniciar a tentativa de disputa corporal antes de entrar no raio de domínio da bola. `challengeDecisionDistance` controla a distância de decisão; a própria ação `BodyChallenge` continua exigindo proximidade válida entre os atletas e em relação à bola. Ajustar no Play Mode para evitar tentativas visivelmente fora de alcance.
 
 
+## Recuperação de bolas soltas e rebotes
+
+Quando a bola fica sem dono — inclusive após uma defesa do goleiro — a IA da equipe amostra pontos futuros ao longo de um horizonte curto e escolhe o atleta com menor tempo estimado de chegada. O cálculo usa a velocidade horizontal atual da bola, limita o ponto previsto aos limites da quadra e estima o tempo de deslocamento do jogador. Os companheiros recebem posições de apoio distribuídas ao redor do ponto de interceptação, reduzindo a tendência de todos correrem diretamente para a bola.
+
+Os parâmetros `interceptHorizon`, `interceptSampleStep`, `interceptSpeedEstimate` e `looseBallSupportSpread` são verificados pelo validador. A velocidade do atleta é uma estimativa, não uma simulação de pathfinding; quique, colisões e mudanças bruscas de direção podem alterar o ponto real. Ajustar no Play Mode com rebotes laterais, bolas lentas e bolas rápidas.
+
 A IA de equipe distribui os jogadores de apoio entre faixas preferenciais (esquerda, central e direita), ponderadas pela distância, pressão adversária e ocupação por companheiros. O campo `supportLanePreferenceWeight` controla o quanto cada atleta tende a preservar sua faixa. Na recomposição defensiva, os marcadores recebem índices distintos dos adversários quando um jogador está destacado para pressionar a bola. Validar no Play Mode se a distribuição permanece natural em diferentes formações.
 
 
