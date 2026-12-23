@@ -107,6 +107,10 @@ namespace Quadra.EditorTools
                     SerializedProperty goalProperty = playerAISo.FindProperty("attackGoalPosition");
                     if (goalProperty == null || goalProperty.vector3Value == Vector3.zero)
                         issues.Add("Arena: IA sem alvo do gol adversário: " + player.name + ".");
+                    CheckArray(playerAISo, "teammates", "Arena: IA sem lista de companheiros para passe: " + player.name + ".", issues);
+                    SerializedProperty teammatesProperty = playerAISo.FindProperty("teammates");
+                    if (teammatesProperty != null && teammatesProperty.arraySize < 3)
+                        issues.Add("Arena: IA precisa reconhecer os três jogadores da equipe: " + player.name + ".");
                 }
             }
             if (goals.Length < 2) issues.Add("Arena: esperados 2 GoalTrigger; encontrados " + goals.Length + ".");
