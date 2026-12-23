@@ -10,6 +10,7 @@ namespace Quadra
         [SerializeField] private float dribbleDistance = 0.72f;
         [SerializeField] private float dribbleHeight = 0.22f;
         [SerializeField] private float dribbleFollowSpeed = 15f;
+        [SerializeField, Range(20f, 80f)] private float dribbleAcceleration = 46f;
         [SerializeField] private float claimDistance = 1.35f;
         [SerializeField] private float runningDribbleDistance = 0.98f;
         [SerializeField] private float sideTouchAmount = 0.13f;
@@ -92,11 +93,6 @@ namespace Quadra
             if (owner.IsSprinting)
                 distance = Mathf.Max(distance, sprintDribbleDistance);
             if (shielding) distance *= 0.68f;
-            if (!shielding && movement > 0.08f && Time.time < firstTouchCarryUntil)
-            {
-                float carryBlend = Mathf.Clamp01((firstTouchCarryUntil - Time.time) / 0.18f);
-                distance += firstTouchCarryDistance * carryBlend;
-            }
             Vector3 controlDirection = movement > 0.08f
                 ? owner.MoveDirection.normalized : owner.transform.forward;
             float turnIntensity = 0f;
@@ -109,6 +105,14 @@ namespace Quadra
                     Vector3.Cross(lastControlDirection, controlDirection), Vector3.up));
             }
             if (movement > 0.08f) lastControlDirection = controlDirection;
+            float actualSpeed = owner.ActualSpeedNormalized;
+            distance += Mathf.Lerp(0f, 0.12f, actualSpeed);
+            distance -= turnIntensity * 0.14f;
+            if (!shielding && movement > 0.08f && Time.time < firstTouchCarryUntil)
+            {
+                float carryBlend = Mathf.Clamp01((firstTouchCarryUntil - Time.time) / 0.18f);
+                distance += firstTouchCarryDistance * carryBlend;
+            }
             dribblePhase += Time.fixedDeltaTime * touchFrequency * Mathf.Lerp(0.45f, 1f, movement);
 
             // A ball is nudged toward the outside of a turn instead of cutting through the player's feet.
@@ -126,9 +130,13 @@ namespace Quadra
                 + Vector3.up * dribbleHeight;
 
             Vector3 delta = target - body.position;
-            float followMultiplier = shielding ? 0.72f : 1f;
-            body.velocity = Vector3.ClampMagnitude(delta * dribbleFollowSpeed * followMultiplier,
+            float followMultiplier = shielding ? 0.72f
+                : Mathf.Lerp(0.92f, 1.15f, actualSpeed) * Mathf.Lerp(1f, 0.82f, turnIntensity);
+            Vector3 desiredVelocity = Vector3.ClampMagnitude(
+                delta * dribbleFollowSpeed * followMultiplier,
                 shielding ? maxFollowVelocity * 0.72f : maxFollowVelocity);
+            body.velocity = Vector3.MoveTowards(body.velocity, desiredVelocity,
+                dribbleAcceleration * Time.fixedDeltaTime);
             body.angularVelocity *= 0.92f;
         }
 
