@@ -10,6 +10,7 @@ namespace Quadra
     {
         [SerializeField] private TeamSide side = TeamSide.Home;
         [SerializeField] private Transform[] spawnPoints;
+        [SerializeField] private Vector3 formationOrigin;
         [SerializeField] private FormationDefinition formation;
         [SerializeField] private bool mirrorForwardAxis;
 
@@ -53,7 +54,7 @@ namespace Quadra
                 Vector3 offset = offsets[i];
                 if (mirrorForwardAxis) offset.z *= -1f;
 
-                point.localPosition = offset;
+                point.localPosition = formationOrigin + offset;
                 point.localRotation = Quaternion.identity;
             }
 
