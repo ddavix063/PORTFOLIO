@@ -14,30 +14,40 @@ namespace Quadra.EditorTools
     {
         public static void BuildLinux()
         {
-            QuadraPrototypeBuilder.GenerateForCI();
-
-            if (!QuadraPrototypeValidator.ValidateForCI())
-                throw new BuildFailedException("QUADRA structural validation failed. See the Unity Editor log.");
-
-            Directory.CreateDirectory("Build");
-
-            var options = new BuildPlayerOptions
+            try
             {
-                scenes = new[]
-                {
-                    "Assets/Scenes/MainMenu.unity",
-                    "Assets/Scenes/Arena_01.unity"
-                },
-                locationPathName = "Build/QUADRA.x86_64",
-                target = BuildTarget.StandaloneLinux64,
-                options = BuildOptions.StrictMode
-            };
+                QuadraPrototypeBuilder.GenerateForCI();
 
-            BuildReport report = BuildPipeline.BuildPlayer(options);
-            if (report.summary.result != BuildResult.Succeeded)
-                throw new BuildFailedException(
-                    "QUADRA build failed: " + report.summary.result
-                    + " (" + report.summary.totalErrors + " errors).");
+                if (!QuadraPrototypeValidator.ValidateForCI())
+                    throw new BuildFailedException("QUADRA structural validation failed. See the Unity Editor log.");
+
+                Directory.CreateDirectory("Build");
+
+                var options = new BuildPlayerOptions
+                {
+                    scenes = new[]
+                    {
+                        "Assets/Scenes/MainMenu.unity",
+                        "Assets/Scenes/Arena_01.unity"
+                    },
+                    locationPathName = "Build/QUADRA.x86_64",
+                    target = BuildTarget.StandaloneLinux64,
+                    options = BuildOptions.StrictMode
+                };
+
+                BuildReport report = BuildPipeline.BuildPlayer(options);
+                if (report.summary.result != BuildResult.Succeeded)
+                    throw new BuildFailedException(
+                        "QUADRA build failed: " + report.summary.result
+                        + " (" + report.summary.totalErrors + " errors).");
+
+                UnityEngine.Debug.Log("QUADRA CI: scenes generated, structural validation passed and Linux player built.");
+            }
+            catch (System.Exception exception)
+            {
+                UnityEngine.Debug.LogException(exception);
+                EditorApplication.Exit(1);
+            }
         }
     }
 }
