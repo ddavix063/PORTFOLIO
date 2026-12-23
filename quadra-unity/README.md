@@ -36,7 +36,8 @@ O repositório já contém:
 - botão de finta com corte lateral curto, alternância de lado, animação procedural e breve hesitação da IA defensora próxima; a finta exige posse da bola e tem tempo de recarga;
 - menu inicial, configurações básicas e fluxo entre cenas;
 - ferramenta do Editor que gera uma arena 3 contra 3 com goleiros (quatro atletas por lado), além das cenas de menu/partida;
-- validador estrutural das cenas geradas.
+- validador estrutural das cenas geradas, incluindo a presença dos botões essenciais de passe, chute, desarme, proteção, corrida, finta e disputa física e a escalação de três jogadores de linha;
+- liberação explícita de proteção e sprint na IA quando um defensor reage a uma finta, evitando manter estados de ação ativos após a interrupção do movimento.
 
 O gerador cria duas equipes fictícias e três formações iniciais. O botão CORPO executa uma disputa física de curta distância: o sprint aumenta ligeiramente o impulso, a proteção de bola reduz o deslocamento sofrido e a tentativa de roubo respeita a distância de contato. A IA também usa essa ação quando pressiona um portador adversário. O botão CORRER funciona enquanto pressionado; a energia só é consumida durante a corrida em movimento, recupera automaticamente fora do sprint e exige recuperação mínima após esgotar. O botão FINTA executa um corte lateral curto com a bola dominada, alterna automaticamente o lado da finta e tem recarga para impedir repetição contínua. A tela pré-partida permite alternar a equipe da casa, a visitante e a formação de cada lado. As escolhas são transportadas para a arena; velocidade altera a movimentação, controle altera a distância de domínio e chute altera a força de passe/finalização. A seleção e a aplicação da paleta visual já estão implementadas no código e no gerador, mas ainda precisam ser executadas e validadas dentro do Unity Editor.
 
