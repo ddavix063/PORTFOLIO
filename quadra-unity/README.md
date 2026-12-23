@@ -17,13 +17,15 @@ O repositório já contém:
 - placar, cronômetro, gols e reinício da partida;
 - câmera de acompanhamento;
 - dados de equipes e formações reutilizáveis, com atributos de velocidade, controle e chute aplicados aos atletas;
-- controlador para aplicar a formação aos pontos de posicionamento das equipes;
+- tela pré-partida no gerador, com seleção independente das equipes da casa/visitante e das formações;
+- três formações táticas iniciais (1-1-1, 2-1 e 1-2), com posicionamento ancorado no lado correto da quadra;
+- controlador para aplicar as escolhas da pré-partida e as formações aos pontos de posicionamento;
 - botões táteis de passe, chute, desarme, troca de jogador e pausa;
 - menu inicial, configurações básicas e fluxo entre cenas;
 - ferramenta do Editor que gera uma arena 3v3 provisória e as cenas de menu/partida;
 - validador estrutural das cenas geradas.
 
-O gerador cria uma formação-base 1-1-1 e aplica sua versão espelhada à equipe visitante. Também cria duas equipes fictícias com atributos diferentes: velocidade altera a movimentação, controle altera a distância de domínio e chute altera a força de passe/finalização. A seleção de formações por interface e os atributos completos de equipes ainda não estão implementados.
+O gerador cria duas equipes fictícias e três formações iniciais. A tela pré-partida permite alternar a equipe da casa, a visitante e a formação de cada lado. As escolhas são transportadas para a arena; velocidade altera a movimentação, controle altera a distância de domínio e chute altera a força de passe/finalização. A seleção já está implementada no código e no gerador, mas ainda precisa ser executada e validada dentro do Unity Editor.
 
 Documentação:
 - [Documento de visão e design](GAME_DESIGN.md)
@@ -40,15 +42,16 @@ Documentação:
 ## Próximo marco: vertical slice 3v3
 
 1. Gerar as cenas no Unity e corrigir eventuais erros de compilação.
-2. Validar movimentação, posse, passe, chute, gols e reinício em uma partida completa.
-3. Ajustar controles e interface para telas de iPhone.
-4. Substituir os atletas provisórios por modelos, rig e animações próprios.
-5. Melhorar a IA para marcação, apoio, ocupação de espaço e tomada de decisão.
-6. Compilar e testar em aparelho real.
+2. Validar seleção de equipes/formações e aplicação das escolhas na arena.
+3. Validar movimentação, posse, passe, chute, gols e reinício em uma partida completa.
+4. Ajustar controles e interface para telas de iPhone.
+5. Substituir os atletas provisórios por modelos, rig e animações próprios.
+6. Melhorar a IA para marcação, apoio, ocupação de espaço e tomada de decisão.
+7. Compilar e testar em aparelho real.
 
 ## O que ainda não está pronto
 
-O repositório contém scripts C#, manifesto de pacotes e uma ferramenta Editor que gera duas cenas de protótipo dentro do Unity. As cenas ainda precisam ser geradas e validadas no Editor; não há cenas .unity pré-geradas, prefabs finais, modelos 3D profissionais, animações ou áudio. Seleção de equipes/formações por interface, progressão, tática avançada, multiplayer e testes de compilação/dispositivo continuam pendentes.
+O repositório contém scripts C#, manifesto de pacotes e uma ferramenta Editor que gera duas cenas de protótipo dentro do Unity. As cenas ainda precisam ser geradas e validadas no Editor; não há cenas .unity pré-geradas, prefabs finais, modelos 3D profissionais, animações ou áudio. A seleção inicial de equipes/formações está implementada no código-fonte e no gerador, mas ainda depende de validação no Unity. Progressão, personalização de avatar, tática avançada, multiplayer e testes de compilação/dispositivo continuam pendentes.
 
 Para o passo a passo de montagem, leia [UNITY_SETUP.md](UNITY_SETUP.md). Para gerar uma build iOS é necessário o módulo iOS Build Support e um Mac com Xcode.
 
