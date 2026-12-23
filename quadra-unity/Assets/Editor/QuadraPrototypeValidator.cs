@@ -20,6 +20,7 @@ namespace Quadra.EditorTools
             var issues = new List<string>();
             var previousSetup = EditorSceneManager.GetSceneManagerSetup();
 
+            ValidateMobilePlayerSettings(issues);
             ValidateArena(issues);
             ValidateMenu(issues);
 
@@ -31,6 +32,17 @@ namespace Quadra.EditorTools
 
             Debug.Log("QUADRA validation:\n" + report);
             EditorUtility.DisplayDialog("QUADRA — validação estrutural", report, "OK");
+        }
+
+
+        private static void ValidateMobilePlayerSettings(List<string> issues)
+        {
+            if (PlayerSettings.defaultInterfaceOrientation != UIOrientation.LandscapeLeft)
+                issues.Add("Player Settings: orientação padrão do jogo deve ser Landscape Left.");
+            if (PlayerSettings.allowedAutorotateToPortrait || PlayerSettings.allowedAutorotateToPortraitUpsideDown)
+                issues.Add("Player Settings: orientação retrato deve permanecer desativada para o layout atual.");
+            if (!PlayerSettings.allowedAutorotateToLandscapeLeft || !PlayerSettings.allowedAutorotateToLandscapeRight)
+                issues.Add("Player Settings: as duas orientações de paisagem devem estar permitidas.");
         }
 
         private static void ValidateArena(List<string> issues)
@@ -378,6 +390,16 @@ namespace Quadra.EditorTools
                 issues.Add("Menu: esperados pelo menos 3 botões (jogar, configurações e sair).");
             if (!Object.FindObjectOfType<EventSystem>())
                 issues.Add("Menu: EventSystem ausente.");
+
+            Canvas menuCanvas = Object.FindObjectOfType<Canvas>();
+            if (!menuCanvas)
+                issues.Add("Menu: Canvas ausente.");
+            else
+            {
+                Transform menuSafeArea = menuCanvas.transform.Find("SafeAreaRoot");
+                if (!menuSafeArea || !menuSafeArea.GetComponent<SafeAreaFitter>())
+                    issues.Add("Menu: SafeAreaRoot/SafeAreaFitter ausente; elementos podem ficar atrás dos recortes da tela.");
+            }
 
             PreMatchSelectionController selection = Object.FindObjectOfType<PreMatchSelectionController>();
             Require(selection, "Menu: PreMatchSelectionController ausente.", issues);
