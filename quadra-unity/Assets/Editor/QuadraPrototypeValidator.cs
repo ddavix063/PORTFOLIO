@@ -89,6 +89,25 @@ namespace Quadra.EditorTools
                 PlayerVisualAnimator visualAnimator = player.GetComponent<PlayerVisualAnimator>();
                 if (!visualAnimator)
                     issues.Add("Arena: animação procedural ausente: " + player.name + ".");
+
+                PlayerActions actions = player.GetComponent<PlayerActions>();
+                if (!actions)
+                    issues.Add("Arena: jogador sem PlayerActions: " + player.name + ".");
+                else
+                {
+                    SerializedObject actionsSo = new SerializedObject(actions);
+                    CheckReference(actionsSo, "motor", "Arena: PlayerActions sem PlayerMotor: " + player.name + ".", issues);
+                    CheckReference(actionsSo, "ball", "Arena: PlayerActions sem bola: " + player.name + ".", issues);
+                }
+
+                SimpleFootballAI playerAI = player.GetComponent<SimpleFootballAI>();
+                if (playerAI)
+                {
+                    SerializedObject playerAISo = new SerializedObject(playerAI);
+                    SerializedProperty goalProperty = playerAISo.FindProperty("attackGoalPosition");
+                    if (goalProperty == null || goalProperty.vector3Value == Vector3.zero)
+                        issues.Add("Arena: IA sem alvo do gol adversário: " + player.name + ".");
+                }
             }
             if (goals.Length < 2) issues.Add("Arena: esperados 2 GoalTrigger; encontrados " + goals.Length + ".");
 
