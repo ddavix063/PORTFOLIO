@@ -46,6 +46,7 @@ namespace Quadra.EditorTools
             BallController ball = Object.FindObjectOfType<BallController>();
             PlayerTeamController team = Object.FindObjectOfType<PlayerTeamController>();
             TeamFormationController[] formations = Object.FindObjectsOfType<TeamFormationController>();
+            TeamAIController[] teamAIs = Object.FindObjectsOfType<TeamAIController>();
             FollowCamera follow = Object.FindObjectOfType<FollowCamera>();
             GoalTrigger[] goals = Object.FindObjectsOfType<GoalTrigger>();
             PlayerMotor[] players = Object.FindObjectsOfType<PlayerMotor>();
@@ -56,6 +57,7 @@ namespace Quadra.EditorTools
             Require(ball, "Arena: BallController ausente.", issues);
             Require(team, "Arena: PlayerTeamController ausente.", issues);
             if (formations.Length < 2) issues.Add("Arena: esperados 2 TeamFormationController; encontrados " + formations.Length + ".");
+            if (teamAIs.Length < 2) issues.Add("Arena: esperados 2 TeamAIController; encontrados " + teamAIs.Length + ".");
             Require(follow, "Arena: FollowCamera ausente.", issues);
             Require(canvas, "Arena: Canvas ausente.", issues);
             Require(eventSystem, "Arena: EventSystem ausente.", issues);
@@ -83,6 +85,13 @@ namespace Quadra.EditorTools
                 CheckArray(so, "players", "Arena: lista de jogadores controláveis vazia.", issues);
                 CheckReference(so, "movementStick", "Arena: joystick não atribuído ao controlador.", issues);
                 CheckReference(so, "ball", "Arena: bola não atribuída ao controlador.", issues);
+            }
+
+            foreach (TeamAIController teamAI in teamAIs)
+            {
+                SerializedObject aiSo = new SerializedObject(teamAI);
+                CheckArray(aiSo, "players", "Arena: IA de equipe sem jogadores atribuídos.", issues);
+                CheckReference(aiSo, "ball", "Arena: IA de equipe sem referência à bola.", issues);
             }
 
             foreach (TeamFormationController formation in formations)
