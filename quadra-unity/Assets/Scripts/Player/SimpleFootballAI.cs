@@ -36,11 +36,13 @@ namespace Quadra
         private float nextActionTime;
         private bool hasTacticalOrder;
         private Vector3 tacticalSupportPoint;
+        private GoalkeeperAI[] goalkeepers;
 
         private void Awake()
         {
             if (!motor) motor = GetComponent<PlayerMotor>();
             if (!actions) actions = GetComponent<PlayerActions>();
+            goalkeepers = FindObjectsOfType<GoalkeeperAI>();
         }
 
         public void SetTacticalOrder(bool shouldChaseBall, Vector3 supportPoint)
@@ -164,11 +166,31 @@ namespace Quadra
             Vector3 bestTarget = attackGoalPosition;
             laneRisk = float.MaxValue;
             float bestScore = float.MaxValue;
+            GoalkeeperAI opposingKeeper = null;
+            float keeperGoalDistance = float.MaxValue;
+            if (goalkeepers != null)
+            {
+                for (int i = 0; i < goalkeepers.Length; i++)
+                {
+                    GoalkeeperAI keeper = goalkeepers[i];
+                    if (!keeper) continue;
+                    float distance = Vector3.Distance(keeper.transform.position, attackGoalPosition);
+                    if (distance < keeperGoalDistance)
+                    {
+                        keeperGoalDistance = distance;
+                        opposingKeeper = keeper;
+                    }
+                }
+            }
+
             for (int side = -1; side <= 1; side++)
             {
                 Vector3 candidate = attackGoalPosition + Vector3.right * (side * shotTargetOffset);
                 float risk = GetShotLaneRisk(candidate);
-                float score = risk * 2f + Mathf.Abs(side) * 0.12f;
+                float keeperCoverage = opposingKeeper
+                    ? Mathf.Max(0f, 1.45f - Mathf.Abs(candidate.x - opposingKeeper.transform.position.x))
+                    : 0f;
+                float score = risk * 2f + keeperCoverage * 1.05f + Mathf.Abs(side) * 0.12f;
                 if (score < bestScore)
                 {
                     bestScore = score;
