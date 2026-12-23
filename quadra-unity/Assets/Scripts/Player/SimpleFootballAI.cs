@@ -78,6 +78,20 @@ namespace Quadra
             goalkeepers = GetSharedGoalkeepers();
         }
 
+        public void ResetForKickoff()
+        {
+            hasTacticalOrder = false;
+            tacticalSupportPoint = transform.position;
+            nextActionTime = Time.time;
+            if (actions)
+            {
+                actions.EndShield();
+                actions.EndContain();
+                actions.EndSprint();
+                actions.CancelShotCharge();
+            }
+        }
+
         public void SetTacticalOrder(bool shouldChaseBall, Vector3 supportPoint)
         {
             hasTacticalOrder = true;
