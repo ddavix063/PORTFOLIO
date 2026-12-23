@@ -307,8 +307,26 @@ namespace Quadra.EditorTools
                 || !teamAI.Contains("ai.ResetForKickoff();")
                 || !simpleAI.Contains("public void ResetForKickoff()")
                 || !simpleAI.Contains("hasTacticalOrder = false;")
-                || !match.Contains("ResetTeamAI();"))
+                || !match.Contains("ResetTeamAI();")
+                || !match.Contains("ResetAfterBallOut()")
+                || !match.Contains("ResetAfterGoal()")
+                || !match.Contains("public void RestartMatch()"))
                 issues.Add("IA: reinício não limpa ordens táticas, pressão e transições das equipes.");
+            int ballOutStart = match.IndexOf("private IEnumerator ResetAfterBallOut()");
+            int goalStart = match.IndexOf("private IEnumerator ResetAfterGoal()");
+            int restartStart = match.IndexOf("public void RestartMatch()");
+            int teamResetMethod = match.IndexOf("private void ResetTeamAI()");
+            string ballOutReset = ballOutStart >= 0 && goalStart > ballOutStart
+                ? match.Substring(ballOutStart, goalStart - ballOutStart) : string.Empty;
+            string goalResetBlock = goalStart >= 0 && teamResetMethod > goalStart
+                ? match.Substring(goalStart, teamResetMethod - goalStart) : string.Empty;
+            int refreshStart = match.IndexOf("private void RefreshUI()", restartStart);
+            string restartBlock = restartStart >= 0 && refreshStart > restartStart
+                ? match.Substring(restartStart, refreshStart - restartStart) : string.Empty;
+            if (!ballOutReset.Contains("ResetTeamAI();")
+                || !goalResetBlock.Contains("ResetTeamAI();")
+                || !restartBlock.Contains("ResetTeamAI();"))
+                issues.Add("IA: nem todos os tipos de reinício limpam o estado tático das equipes.");
             if (!flow.Contains("private void OnDisable()")
                 || !flow.Contains("Time.timeScale = 1f;"))
                 issues.Add("Fluxo: encerramento/troca de cena não restaura a escala de tempo.");
