@@ -1200,6 +1200,30 @@ namespace Quadra.EditorTools
                     issues.Add("Projeto: controlador de volume não aplica, inicializa ou atualiza o volume geral.");
             }
 
+            const string qualitySettingsPath = "Assets/Scripts/UI/QualitySettingsController.cs";
+            if (!System.IO.File.Exists(qualitySettingsPath))
+                issues.Add("Projeto: QualitySettingsController.cs ausente.");
+            else
+            {
+                string qualitySource = System.IO.File.ReadAllText(qualitySettingsPath);
+                if (!qualitySource.Contains("QualitySettings.SetQualityLevel(level, true)")
+                    || !qualitySource.Contains("PlayerPrefs.Save()")
+                    || !qualitySource.Contains("cycleQualityButton.onClick.AddListener(CycleQuality)"))
+                    issues.Add("Projeto: controlador de qualidade não aplica, persiste ou conecta os perfis gráficos.");
+            }
+
+            QualitySettingsController qualitySettings = Object.FindObjectOfType<QualitySettingsController>();
+            Require(qualitySettings, "Menu: QualitySettingsController ausente.", issues);
+            if (qualitySettings)
+            {
+                SerializedObject qualitySo = new SerializedObject(qualitySettings);
+                CheckReference(qualitySo, "cycleQualityButton", "Menu: botão de qualidade não atribuído.", issues);
+                CheckReference(qualitySo, "qualityLabel", "Menu: rótulo de qualidade não atribuído.", issues);
+                Button qualityButton = qualitySo.FindProperty("cycleQualityButton")?.objectReferenceValue as Button;
+                if (qualityButton && qualityButton.onClick.GetPersistentEventCount() > 0)
+                    issues.Add("Menu: botão de qualidade deve ser controlado pelo QualitySettingsController, sem listeners persistentes duplicados.");
+            }
+
             AudioSettingsController audioSettings = Object.FindObjectOfType<AudioSettingsController>();
             Require(audioSettings, "Menu: AudioSettingsController ausente.", issues);
             if (audioSettings)
