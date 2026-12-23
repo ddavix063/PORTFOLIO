@@ -79,16 +79,12 @@ namespace Quadra.EditorTools
             PlayerActions[] playerActions = Object.FindObjectsOfType<PlayerActions>();
             if (playerActions.Length != 6)
                 issues.Add("Arena: esperados seis PlayerActions nos jogadores de linha; encontrados " + playerActions.Length + ".");
-            foreach (PlayerActions playerAction in playerActions)
+            string actionsSourcePath = "Assets/Scripts/Player/PlayerActions.cs";
+            if (System.IO.File.Exists(actionsSourcePath))
             {
-                string sourcePath = "Assets/Scripts/Player/PlayerActions.cs";
-                string source = System.IO.File.Exists(sourcePath)
-                    ? System.IO.File.ReadAllText(sourcePath) : string.Empty;
-                if (source.Contains("TrySteal(motor, opponentShielding ?"))
-                {
+                string actionsSource = System.IO.File.ReadAllText(actionsSourcePath);
+                if (actionsSource.Contains("TrySteal(motor, opponentShielding ?"))
                     issues.Add("Arena: disputa corporal aplica penalidade de proteção duplicada.");
-                    break;
-                }
             }
             Require(gamepad, "Arena: GamepadInputController ausente; suporte a controle físico não está conectado.", issues);
             if (gamepad)
