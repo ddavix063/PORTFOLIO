@@ -318,6 +318,9 @@ namespace Quadra.EditorTools
                 || !gamepad.Contains("if (!hasFocus) ReleaseHeldControls();")
                 || !gamepad.Contains("if (paused) ReleaseHeldControls();"))
                 issues.Add("Controles: gamepad não libera ações ao perder foco ou pausar o aplicativo.");
+            if (!gamepad.Contains("if (Time.timeScale <= 0f)")
+                || !gamepad.Contains("ReleaseHeldControls();\\n                return;"))
+                issues.Add("Controles: gamepad continua processando comandos durante pausa do jogo.");
             const string teamAiPath = "Assets/Scripts/Player/TeamAIController.cs";
             if (!System.IO.File.Exists(teamAiPath))
                 issues.Add("Projeto: TeamAIController ausente para validação tática.");
