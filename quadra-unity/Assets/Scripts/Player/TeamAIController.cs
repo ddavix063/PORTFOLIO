@@ -26,6 +26,7 @@ namespace Quadra
         [SerializeField, Range(0.1f, 1.2f)] private float interceptHorizon = 0.8f;
         [SerializeField, Range(0.05f, 0.3f)] private float interceptSampleStep = 0.1f;
         [SerializeField, Range(3f, 8f)] private float interceptSpeedEstimate = 5.2f;
+        [SerializeField, Range(0.1f, 1.2f)] private float looseBallDeceleration = 0.55f;
         [SerializeField, Range(0f, 2f)] private float looseBallSupportSpread = 1.15f;
         [Header("Pass Reception")]
         [SerializeField, Range(0.4f, 1.8f)] private float passReceptionHorizon = 1.25f;
@@ -453,7 +454,11 @@ namespace Quadra
             for (int sample = 1; sample <= samples; sample++)
             {
                 float time = Mathf.Min(sample * interceptSampleStep, interceptHorizon);
-                Vector3 candidate = ballPosition + horizontalVelocity * time;
+                // Approximate rolling resistance so the team targets where the ball
+                // is likely to be, not an unrealistic constant-velocity projection.
+                float travelFactor = (1f - Mathf.Exp(-looseBallDeceleration * time))
+                    / Mathf.Max(0.01f, looseBallDeceleration);
+                Vector3 candidate = ballPosition + horizontalVelocity * travelFactor;
                 candidate.x = Mathf.Clamp(candidate.x, -courtHalfExtents.x, courtHalfExtents.x);
                 candidate.z = Mathf.Clamp(candidate.z, -courtHalfExtents.y, courtHalfExtents.y);
 
