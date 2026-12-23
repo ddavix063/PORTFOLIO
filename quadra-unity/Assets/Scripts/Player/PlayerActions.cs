@@ -21,6 +21,8 @@ namespace Quadra
         private float nextFeintSide = 1f;
         public bool IsShielding { get; private set; }
         public bool IsSprinting => motor && motor.IsSprinting;
+        public bool HasPossession => ball && motor && ball.Owner == motor;
+        private float nextSlideTackleTime;
 
         private void Awake()
         {
@@ -58,13 +60,40 @@ namespace Quadra
             if (visualAnimator) visualAnimator.PlayKick();
         }
 
-        public void Shoot()
+        public void Shoot(bool finesse = false)
         {
             EndShield();
             EndSprint();
             if (!CanPlayBall()) return;
             Vector3 direction = motor.HasMoveInput ? motor.MoveDirection : transform.forward;
-            ShootInDirection(direction);
+            ShootInDirection(direction, finesse);
+        }
+
+        public void ThroughPass()
+        {
+            EndShield();
+            EndSprint();
+            if (!CanPlayBall()) return;
+            Vector3 direction = motor.HasMoveInput ? motor.MoveDirection : transform.forward;
+            direction.y = 0.015f;
+            ball.Kick(motor, direction, false, 1.12f);
+            PlayKickAnimation();
+        }
+
+        public void LobPass()
+        {
+            EndShield();
+            EndSprint();
+            if (!CanPlayBall()) return;
+            Vector3 direction = motor.HasMoveInput ? motor.MoveDirection : transform.forward;
+            ball.Kick(motor, direction, false, 1f, true);
+            PlayKickAnimation();
+        }
+
+        private void PlayKickAnimation()
+        {
+            PlayerVisualAnimator visualAnimator = GetComponent<PlayerVisualAnimator>();
+            if (visualAnimator) visualAnimator.PlayKick();
         }
 
         public void ShootAt(Vector3 target)
@@ -77,18 +106,46 @@ namespace Quadra
             ShootInDirection(direction);
         }
 
-        private void ShootInDirection(Vector3 direction)
+        private void ShootInDirection(Vector3 direction, bool finesse = false)
         {
             direction.y += shotAimHeight;
-            ball.Kick(motor, direction, true, shootingMultiplier);
-            PlayerVisualAnimator visualAnimator = GetComponent<PlayerVisualAnimator>();
-            if (visualAnimator) visualAnimator.PlayKick();
+            float curveSign = Vector3.Dot(Vector3.Cross(Vector3.up, direction.normalized), motor.transform.right) >= 0f ? 1f : -1f;
+            ball.Kick(motor, direction, true, shootingMultiplier, false, finesse, curveSign);
+            PlayKickAnimation();
         }
 
         public void SetTeamSkills(int controlRating, int shootingRating)
         {
             controlMultiplier = Mathf.Lerp(0.85f, 1.15f, Mathf.Clamp01(controlRating / 99f));
             shootingMultiplier = Mathf.Lerp(0.82f, 1.2f, Mathf.Clamp01(shootingRating / 99f));
+        }
+
+        public bool SlideTackle()
+        {
+            if (!ball || !motor || Time.time < nextSlideTackleTime || ball.Owner == motor) return false;
+            EndShield();
+            EndSprint();
+            Vector3 direction = motor.HasMoveInput ? motor.MoveDirection : motor.transform.forward;
+            if (!motor.BeginSlideLunge(direction)) return false;
+            nextSlideTackleTime = Time.time + 1.05f;
+            bool wonBall = ball.TrySteal(motor, tackleDistance * 1.28f);
+            if (wonBall)
+            {
+                PlayerVisualAnimator visualAnimator = GetComponent<PlayerVisualAnimator>();
+                if (visualAnimator) visualAnimator.PlayTackle();
+            }
+            return wonBall;
+        }
+
+        public void BeginContain()
+        {
+            if (!motor) return;
+            motor.SetContainMode(true);
+        }
+
+        public void EndContain()
+        {
+            if (motor) motor.SetContainMode(false);
         }
 
         public bool Tackle()
@@ -162,6 +219,7 @@ namespace Quadra
         {
             if (!ball || !motor || ball.Owner != motor) return;
             EndSprint();
+            EndContain();
             IsShielding = true;
             motor.SetShielding(true);
         }
