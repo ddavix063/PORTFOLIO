@@ -21,7 +21,11 @@ namespace Quadra
         [SerializeField, Min(1f)] private float diveSpeedMultiplier = 1.65f;
         [SerializeField, Range(10f, 80f)] private float diveLeanAngle = 48f;
         [SerializeField, Range(1f, 1.8f)] private float diveColliderRadiusMultiplier = 1.35f;
-        [SerializeField, Range(0f, 0.5f)] private float diveColliderReach = 0.2f;
+        [SerializeField, Range(0.25f, 1.5f)] private float saveReach = 0.72f;
+        [SerializeField, Range(0.2f, 1.2f)] private float saveDepth = 0.55f;
+        [SerializeField, Range(0.05f, 0.5f)] private float saveMinHeight = 0.12f;
+        [SerializeField, Range(1f, 2.2f)] private float saveMaxHeight = 1.75f;
+        [SerializeField, Range(0.1f, 1.5f)] private float saveCooldown = 0.45f;
 
         private Rigidbody body;
         private CapsuleCollider hitCollider;
@@ -31,6 +35,7 @@ namespace Quadra
         private float diveTimer;
         private float nextDiveTime;
         private float diveDirection;
+        private float nextSaveTime;
 
         private void Awake()
         {
@@ -91,6 +96,38 @@ namespace Quadra
                         predictedCrossingX = ballPosition.x + velocity.x * timeToGoal;
                         targetX = predictedCrossingX;
                         hasPredictedShot = true;
+                    }
+                }
+            }
+
+            if (hasPredictedShot)
+            {
+                Vector3 velocity = ball.Velocity;
+                float distanceToGoal = Mathf.Abs(goalLineZ - ballPosition.z);
+                float timeToGoal = distanceToGoal / Mathf.Max(Mathf.Abs(velocity.z), 0.01f);
+                float crossingHeight = ballPosition.y + velocity.y * timeToGoal
+                    - 0.5f * Mathf.Abs(Physics.gravity.y) * timeToGoal * timeToGoal;
+                float reachableKeeperX = Mathf.MoveTowards(body.position.x,
+                    Mathf.Clamp(predictedCrossingX, -maxLateralRange, maxLateralRange),
+                    movementSpeed * timeToGoal);
+                bool crossingInsideReach = Mathf.Abs(predictedCrossingX - reachableKeeperX) <= saveReach;
+                bool crossingAtReachableHeight = crossingHeight >= saveMinHeight
+                    && crossingHeight <= saveMaxHeight;
+
+                // Resolve the save at the goal plane, not from a distance: this
+                // avoids magnetically pulling the ball toward the goalkeeper.
+                if (Time.time >= nextSaveTime && distanceToGoal <= saveDepth
+                    && crossingInsideReach && crossingAtReachableHeight)
+                {
+                    Vector3 reboundNormal = protectsNegativeZ ? Vector3.forward : Vector3.back;
+                    float lateralDirection = Mathf.Sign(predictedCrossingX - body.position.x);
+                    if (Mathf.Abs(lateralDirection) < 0.01f)
+                        lateralDirection = Mathf.Sign(velocity.x);
+                    if (ball.DeflectFromGoalkeeper(reboundNormal, lateralDirection))
+                    {
+                        nextSaveTime = Time.time + saveCooldown;
+                        diveTimer = 0f;
+                        hasPredictedShot = false;
                     }
                 }
             }
