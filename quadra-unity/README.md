@@ -8,7 +8,7 @@ Partidas rápidas de futebol de rua com equipes fictícias, arenas compactas, co
 
 ## Estado atual
 
-**Protótipo de código e documentação — ainda não é uma build jogável.**
+**Base de protótipo Unity com gerador de cenas — ainda não é uma build testada ou instalável.**
 
 Já existem scripts-base para:
 - movimentação do atleta, joystick virtual e troca do jogador controlado;
@@ -17,7 +17,12 @@ Já existem scripts-base para:
 - placar, cronômetro, gols e reinício da partida;
 - câmera de acompanhamento;
 - dados de equipes e formações;
-- botões de passe, chute e troca por toque;\n- controlador inicial de menu, pausa e carregamento de cena;\n- manifesto de pacotes Unity (URP, TextMeshPro e UGUI).
+- botões de passe, chute e troca por toque;
+- controlador inicial de menu e carregamento de cena;
+- manifesto de pacotes Unity (URP, TextMeshPro e UGUI);
+- ferramenta do Editor que gera uma arena 3v3 provisória e menu com referências conectadas.
+- controlador inicial de menu, pausa e carregamento de cena;
+- manifesto de pacotes Unity (URP, TextMeshPro e UGUI).
 
 Documentação:
 - [Documento de visão e design](GAME_DESIGN.md)
@@ -42,7 +47,7 @@ Documentação:
 
 ## O que ainda não está pronto
 
-O repositório ainda não contém um projeto Unity completo gerado pelo Editor, cenas `.unity`, prefabs, modelos 3D finais, animações, áudio, telas completas de menu, seleção funcional de equipes/formações, multiplayer ou build instalável. Os scripts ainda precisam ser importados, ligados no Inspector, compilados e testados no Unity.
+O repositório contém scripts C#, manifesto de pacotes e uma ferramenta Editor que gera duas cenas de protótipo dentro do Unity. As cenas ainda precisam ser geradas e validadas no Editor; não há cenas `.unity` pré-geradas, prefabs finais, modelos 3D profissionais, animações ou áudio. Seleção de equipes/formações com aplicação de atributos, tática avançada, multiplayer e testes de compilação/dispositivo continuam pendentes.
 
 Para o passo a passo de montagem, leia [UNITY_SETUP.md](UNITY_SETUP.md). Para gerar uma build iOS é necessário o módulo iOS Build Support e um Mac com Xcode.
 
