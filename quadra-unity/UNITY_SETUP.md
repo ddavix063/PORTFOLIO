@@ -452,3 +452,8 @@ A tela Configurações também permite alternar entre os perfis cadastrados em P
 ## Otimização de inicialização da IA
 
 Os seis atletas controlados pela IA agora compartilham uma única busca pelos goleiros da cena, em vez de cada instância executar sua própria busca no Awake. O cache é limpo no início de cada sessão do Unity e reconstruído se todos os objetos armazenados deixarem de existir, evitando reter referências destruídas ao trocar de cena. É uma redução de trabalho de inicialização; o impacto em FPS deve ser medido no Profiler em dispositivo real.
+
+
+## Frame pacing em dispositivos móveis
+
+O gerador adiciona MobilePerformanceSettings ao fluxo do menu e da arena. Em iOS e Android, o componente desativa VSync e solicita 60 FPS como limite-alvo, com clamp configurável entre 30 e 120. Em outras plataformas, não altera o frame pacing. Isso define uma meta, não garante 60 FPS: resolução, GPU, temperatura, física e carga real precisam ser medidos no Profiler e em aparelhos físicos.
