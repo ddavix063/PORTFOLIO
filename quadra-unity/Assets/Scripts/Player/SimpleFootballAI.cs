@@ -22,6 +22,8 @@ namespace Quadra
         [SerializeField] private float maxLooseBallLead = 1.8f;
         [SerializeField, Min(0.5f)] private float teammateSeparationRadius = 1.35f;
         [SerializeField, Range(0f, 2f)] private float teammateSeparationWeight = 0.85f;
+        [SerializeField, Min(1f)] private float sprintStartDistance = 4.5f;
+        [SerializeField, Min(0.5f)] private float sprintStopDistance = 2.1f;
         private float nextActionTime;
         private bool hasTacticalOrder;
         private Vector3 tacticalSupportPoint;
@@ -177,6 +179,14 @@ namespace Quadra
             else
                 desiredDirection = Vector3.ClampMagnitude(separation, 1f);
             motor.SetWorldDirection(desiredDirection);
+
+            if (actions)
+            {
+                if (delta.magnitude >= sprintStartDistance && desiredDirection.sqrMagnitude > 0.02f)
+                    actions.BeginSprint();
+                else if (delta.magnitude <= sprintStopDistance || desiredDirection.sqrMagnitude <= 0.02f)
+                    actions.EndSprint();
+            }
 
             if (distanceToBall <= kickDistance && actions && Time.time >= nextActionTime)
             {
