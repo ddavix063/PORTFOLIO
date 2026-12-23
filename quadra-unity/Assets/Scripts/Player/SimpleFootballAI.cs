@@ -17,6 +17,8 @@ namespace Quadra
         [SerializeField] private float stopDistance = 0.7f;
         [SerializeField] private Vector3 attackGoalPosition;
         [SerializeField] private float shootingDecisionDistance = 6.5f;
+        [SerializeField] private float looseBallLeadTime = 0.18f;
+        [SerializeField] private float maxLooseBallLead = 1.8f;
         private float nextActionTime;
         private bool hasTacticalOrder;
         private Vector3 tacticalSupportPoint;
@@ -79,6 +81,21 @@ namespace Quadra
             return bestPlayer ? bestPlayer.transform.position : attackGoalPosition;
         }
 
+        private Vector3 GetBallChasePoint()
+        {
+            Vector3 point = ball.transform.position;
+            // When the ball is loose, run toward its short-term projected position
+            // instead of following its current position and arriving too late.
+            if (ball.Owner == null)
+            {
+                Vector3 horizontalVelocity = ball.Velocity;
+                horizontalVelocity.y = 0f;
+                Vector3 lead = horizontalVelocity * looseBallLeadTime;
+                point += Vector3.ClampMagnitude(lead, maxLooseBallLead);
+            }
+            return point;
+        }
+
         private void Update()
         {
             if (!motor || !ball) return;
@@ -88,9 +105,9 @@ namespace Quadra
             if (ball.Owner == motor)
                 target = attackGoalPosition;
             else if (hasTacticalOrder)
-                target = chaseBall ? ball.transform.position : tacticalSupportPoint;
+                target = chaseBall ? GetBallChasePoint() : tacticalSupportPoint;
             else if (chaseBall || distanceToBall < decisionRadius)
-                target = ball.transform.position;
+                target = GetBallChasePoint();
 
             Vector3 delta = target - transform.position;
             delta.y = 0f;
