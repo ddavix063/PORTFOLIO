@@ -190,7 +190,7 @@ Mapeamento contextual de gamepad inspirado no esquema clássico de futebol/EA SP
 - LT (L2): proteger a bola com a posse; postura compacta de contenção sem a posse.
 - RT (R2): correr enquanto pressionado; consome stamina.
 - RB (R1): modificador de chute colocado quando pressionado junto com B; ao defender, inicia a pressão de segundo jogador enquanto mantido (com tentativa inicial de disputa corporal).
-- Analógico direito: gesto/flick para finta; direção horizontal escolhe o lado do corte.
+- Analógico direito: gesto/flick para finta direcional no ataque; troca de jogador na direção inclinada na defesa.
 - Back/Select: finta alternativa.
 - Start/Options: pausar.
 
