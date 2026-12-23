@@ -32,7 +32,7 @@ O repositório já contém:
 - controlador visual que aplica a cor primária à camisa e a secundária ao shorts/pernas, preservando materiais de pele e calçado;
 - três formações táticas iniciais (1-1-1, 2-1 e 1-2), com posicionamento ancorado no lado correto da quadra;
 - controlador para aplicar as escolhas da pré-partida e as formações aos pontos de posicionamento;
-- botões táteis de passe, chute, desarme, proteção de bola, sprint por pressão contínua, finta e disputa física (CORPO), troca de jogador e pausa;
+- botões táteis de passe, chute, desarme, proteção de bola, sprint por pressão contínua, finta e disputa física (CORPO), troca de jogador com busca segura por atletas válidos, seleção direcional e pausa;
 - HUD móvel reorganizado em grade compacta, com placar e cronômetro separados, ajuste automático à safe area do aparelho e orientação padrão em paisagem;
 - validador estrutural que detecta áreas de toque sobrepostas ou fora dos limites seguros;
 - sistema de fôlego: sprint aumenta a velocidade enquanto há movimento, consome energia gradualmente, recupera automaticamente quando não está em sprint e bloqueia temporariamente a corrida ao esgotar; barra de energia no HUD;
@@ -63,7 +63,7 @@ Documentação:
 ## Próximo marco: vertical slice 3v3
 
 1. Gerar as cenas no Unity e corrigir eventuais erros de compilação.
-2. Validar seleção de equipes/formações e aplicação das escolhas na arena.
+2. Validar no Unity a seleção de equipes/formações, a aplicação dos atributos/paletas e a restauração do atleta controlado na revanche.
 3. Validar movimentação, posse, passe, chute, gols e reinício em uma partida completa.
 4. Gerar novamente as cenas e validar o HUD em diferentes telas de iPhone, incluindo safe area, áreas de toque e orientação paisagem.
 5. Substituir os atletas provisórios por modelos, rig e animações próprios.
