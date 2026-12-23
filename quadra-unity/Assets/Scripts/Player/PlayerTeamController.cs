@@ -1,0 +1,95 @@
+using UnityEngine;
+
+namespace Quadra
+{
+    /// <summary>
+    /// Assigns the touch controls and camera to one active outfield player.
+    /// Put this component on the team root and populate the player array in the Inspector.
+    /// </summary>
+    public class PlayerTeamController : MonoBehaviour
+    {
+        [SerializeField] private PlayerMotor[] players;
+        [SerializeField] private TouchStick movementStick;
+        [SerializeField] private TouchActionButton passButton;
+        [SerializeField] private TouchActionButton shootButton;
+        [SerializeField] private FollowCamera followCamera;
+        [SerializeField] private BallController ball;
+        [SerializeField] private int startingPlayerIndex;
+
+        private int activeIndex;
+
+        public PlayerMotor ActivePlayer =>
+            players != null && players.Length > 0 && activeIndex >= 0 && activeIndex < players.Length
+                ? players[activeIndex]
+                : null;
+
+        private void Start()
+        {
+            if (players == null || players.Length == 0)
+            {
+                Debug.LogError("QUADRA: PlayerTeamController precisa de pelo menos um jogador.", this);
+                enabled = false;
+                return;
+            }
+
+            activeIndex = Mathf.Clamp(startingPlayerIndex, 0, players.Length - 1);
+            AssignActivePlayer();
+        }
+
+        public void CyclePlayer()
+        {
+            if (players == null || players.Length < 2) return;
+            activeIndex = (activeIndex + 1) % players.Length;
+            AssignActivePlayer();
+        }
+
+        public void SelectNearestToBall()
+        {
+            if (!ball || players == null || players.Length == 0) return;
+
+            int bestIndex = activeIndex;
+            float bestDistance = float.MaxValue;
+            for (int i = 0; i < players.Length; i++)
+            {
+                if (!players[i]) continue;
+                float distance = (players[i].transform.position - ball.transform.position).sqrMagnitude;
+                if (distance < bestDistance)
+                {
+                    bestDistance = distance;
+                    bestIndex = i;
+                }
+            }
+
+            activeIndex = bestIndex;
+            AssignActivePlayer();
+        }
+
+        public void SelectPlayer(int index)
+        {
+            if (players == null || index < 0 || index >= players.Length || !players[index]) return;
+            activeIndex = index;
+            AssignActivePlayer();
+        }
+
+        private void AssignActivePlayer()
+        {
+            PlayerMotor active = ActivePlayer;
+            if (!active) return;
+
+            foreach (PlayerMotor player in players)
+            {
+                if (!player) continue;
+                bool isActive = player == active;
+                player.SetMovementStick(isActive ? movementStick : null);
+
+                SimpleFootballAI ai = player.GetComponent<SimpleFootballAI>();
+                if (ai) ai.enabled = !isActive;
+            }
+
+            PlayerActions actions = active.GetComponent<PlayerActions>();
+            if (passButton) passButton.SetPlayer(actions);
+            if (shootButton) shootButton.SetPlayer(actions);
+            if (followCamera) followCamera.SetTarget(active.transform);
+        }
+    }
+}
