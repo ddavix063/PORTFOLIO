@@ -1,48 +1,102 @@
 # AI Video Hunter
 
-Painel local-first para descobrir assuntos em alta, priorizar oportunidades, estruturar briefings e criar roteiros-base originais. Versão atual: **0.6.0**.
+Studio local-first de descoberta, planejamento, produção e distribuição de vídeos. Versão atual: **0.8.0**.
 
-## Funcionalidades
-- Radar de tendências com consulta ao feed público Google Trends RSS (Brasil), pelo backend local.
-- Cadastro manual de oportunidades e importação de uma tendência para o radar.
-- Índice heurístico de prioridade (não é previsão de viralização).
-- Pipeline: Radar → Briefing → Roteiro → Produção → Revisão → Concluído.
-- Geração local de briefing e esqueleto de roteiro.
-- Salvamento no navegador, filtro por etapa, exportação e importação validada de backup JSON.
-- Parser RSS isolado e coberto por testes automatizados nativos do Node.js.\n- Laboratório de ângulos: categoriza tendências e sugere abordagens originais de curiosidade, história, debate e explicação visual.\n- Fallback do radar: quando a fonte externa falha, o backend pode servir o último cache e sinaliza dados desatualizados.\n- Layout responsivo, sem dependências npm de terceiros.
+## O que está implementado
 
-## Executar no Windows
+### 1. Radar e inteligência editorial
+- Google Trends RSS Brasil via backend local, cache de 10 minutos e fallback com indicação de dados antigos.
+- Categorias e ângulos editoriais locais para transformar uma tendência em hipótese de conteúdo.
+- Pipeline, índice heurístico, briefing, roteiros-base e backup JSON.
+
+### 2. Roteiro com IA
+- Endpoint `POST /api/ai/script` compatível com APIs de chat no formato OpenAI Chat Completions.
+- Retorno estruturado em JSON: conceito, público, duração, cenas, narração, prompts visuais, legenda e hashtags.
+- A chave fica somente no backend, em `.env`.
+
+### 3. Geração e montagem de mídia
+- Adaptador `POST /api/media/generate` para provedores que implementem `/images/generations` e `/videos/generations` com autenticação Bearer.
+- Montagem vertical 1080x1920 em MP4 via FFmpeg, com cenas locais e narração opcional.
+- O adaptador de mídia é um contrato genérico; APIs proprietárias podem exigir um adaptador específico. A resposta do gerador é exibida para que o usuário baixe/organize os arquivos gerados antes da montagem.
+
+### 4. YouTube
+- Upload via YouTube Data API v3 com sessão resumable.
+- Privacidade padrão **privado**; o usuário escolhe privado, não listado ou público.
+- Requer token OAuth válido com escopo `youtube.upload`.
+
+### 5. TikTok
+- Envio de vídeo como **rascunho para a caixa de entrada** via Content Posting API.
+- Não tenta publicar diretamente no perfil sem as permissões e o fluxo de Direct Post aprovados.
+- Requer app TikTok for Developers configurado e token OAuth com escopo `video.upload`.
+
+## Instalação local (Windows)
 1. Instale Node.js 18 ou superior.
-2. Baixe/clique em **Code → Download ZIP** no GitHub e extraia a pasta.
-3. Abra o Prompt de Comando dentro da pasta `ai-video-hunter`.
-4. Execute `npm start`.
-5. Abra `http://127.0.0.1:8787` no navegador.
-6. No Radar, clique em **Buscar tendências do Brasil**.
+2. Instale FFmpeg e adicione `ffmpeg.exe` ao PATH do Windows (opcional, necessário para renderizar).
+3. Baixe o ZIP da branch `ai-video-hunter-mvp` e extraia.
+4. Entre na pasta `ai-video-hunter`.
+5. Copie `.env.example` para `.env` e preencha apenas os provedores que você configurou.
+6. Abra o CMD nessa pasta e execute `npm start`.
+7. Abra `http://127.0.0.1:8787`.
 
-Também é possível executar `node server.js` sem npm. Para validar o projeto, execute `npm run check` e `npm test` na pasta. Não abra apenas o arquivo HTML por duplo clique se quiser usar a busca de tendências: o navegador precisa acessar a API local servida pelo Node.
+Para validar: `npm run check` e `npm test`.
 
-## Backup e restauração
-- Use **Exportar backup** para salvar uma cópia JSON no computador.
-- Use **Importar backup** para restaurar um arquivo exportado pelo painel. A importação substitui a lista atual; faça backup antes.
-- Os dados continuam locais ao navegador. O backend não armazena projetos em nuvem.
+## Configuração dos provedores
 
-## API local
-- `GET /api/health` — estado do serviço.
-- `GET /api/trends?geo=BR` — tendências RSS do país indicado por código ISO de duas letras.
-- Cache de 10 minutos para reduzir chamadas ao feed, preservando o horário real da última atualização.\n- Se o feed ficar indisponível, o servidor pode entregar o último cache disponível e sinaliza que os dados estão desatualizados.\n- Parser ignora itens sem título ou URL HTTP(S) válida e limita a resposta a 25 itens.
+### IA
+Preencha:
+- `AI_BASE_URL`: base URL do provedor compatível com Chat Completions (sem a rota final).
+- `AI_API_KEY`: chave privada.
+- `AI_MODEL`: identificador do modelo.
 
-## Limites explícitos
-O feed mostra pesquisas em alta, não garante que um formato de vídeo viralizará. A integração ainda não coleta tendências do TikTok ou Pinterest, não baixa vídeos, não gera imagens/áudio/vídeo e não publica em redes sociais. O feed externo pode ficar indisponível ou alterar seu formato.
+O servidor chama `{AI_BASE_URL}/chat/completions`.
 
-## Próximas integrações reais
-1. Fontes adicionais de tendências por APIs/feeds autorizados.
-2. Análise de sinais e agrupamento por nicho/formato.
-3. Adaptadores para provedores de geração de mídia (com limites/custos documentados).
-4. YouTube Data API via OAuth.
-5. TikTok Content Posting API, sujeita a escopos, consentimento, revisão e regras vigentes.
+### Geração de imagem/vídeo
+Preencha:
+- `MEDIA_API_URL`
+- `MEDIA_API_KEY`
+- `MEDIA_MODEL` (opcional)
+
+O contrato espera `POST {MEDIA_API_URL}/images/generations` ou `/videos/generations`, Bearer token e JSON `{prompt, model}`. O formato de resposta é devolvido ao painel sem presumir que o arquivo já foi baixado. Provedores que usam filas, URLs assinadas ou formatos próprios precisam de um adaptador específico.
+
+### YouTube
+1. Crie um projeto no Google Cloud e ative YouTube Data API v3.
+2. Configure OAuth 2.0 e autorize a conta do canal com o escopo `https://www.googleapis.com/auth/youtube.upload`.
+3. Coloque o access token válido em `YOUTUBE_ACCESS_TOKEN` no `.env`.
+4. O upload inicia como privado por padrão. Access tokens expiram; atualize o token antes de usar novamente.
+
+Documentação oficial: https://developers.google.com/youtube/data/guides/using_resumable_upload_protocol
+
+### TikTok
+1. Registre um app no TikTok for Developers e adicione Content Posting API.
+2. Configure Login Kit e obtenha autorização do titular com o escopo `video.upload`.
+3. Coloque o access token válido em `TIKTOK_ACCESS_TOKEN` no `.env`.
+4. O envio implementado é para rascunho na caixa de entrada, para finalizar no TikTok.
+
+A disponibilidade depende da aprovação do app, dos escopos e das regras da plataforma. A API pode exigir auditoria e limites por conta.
+
+Documentação oficial: https://developers.tiktok.com/docs/en/content-posting-api-overview
+
+## APIs locais
+- `GET /api/health`
+- `GET /api/trends?geo=BR`
+- `GET /api/integrations/status` — informa apenas se cada variável está configurada; nunca revela segredos.
+- `POST /api/ai/script`
+- `POST /api/media/generate` — JSON: `{ "kind":"image|video", "prompt":"..." }`
+- `POST /api/render` — JSON: `{ "scenes":[{"file":"assets/scene.mp4","duration_seconds":5}], "voiceover":"assets/voice.mp3" }`
+- `POST /api/publish/youtube` — requer `{ "confirm":true, "file":"renders/final.mp4", "title":"..." }`.
+- `POST /api/publish/tiktok-draft` — requer `{ "confirm":true, "file":"renders/final.mp4" }`.
+
+Todos os caminhos de arquivo são restritos à pasta do projeto. Ações de publicação exigem confirmação explícita no painel.
+
+## Limites importantes
+- Não há credenciais de terceiros incluídas. Sem configurar provedores e tokens, os indicadores permanecem pendentes e as chamadas retornam erro de configuração.
+- O adaptador genérico de mídia não é compatível automaticamente com todos os fornecedores.
+- Não há fluxo OAuth interativo dentro do painel: os tokens precisam ser obtidos no console oficial e configurados localmente. Tokens expiram e precisam ser renovados.
+- A geração de mídia pode consumir créditos pagos. Este projeto não torna serviços pagos gratuitos.
+- A renderização exige FFmpeg instalado.
+- O upload para TikTok é rascunho; não é publicação automática.
+- O feed do Google Trends não representa tendências específicas de vídeos nem prevê viralização.
+- Os projetos permanecem no armazenamento local do navegador; exporte backups regularmente.
 
 ## Segurança e direitos
-Nunca inserir tokens, client secrets ou chaves de API no frontend ou no Git. Usar variáveis de ambiente no backend. Não raspar plataformas nem reutilizar vídeos, músicas, personagens ou roteiros de terceiros sem licença ou autorização. A publicação deve exigir revisão de direitos e conformidade.
-
-## Dados
-As oportunidades ficam no armazenamento local do navegador. Exporte o JSON regularmente para backup. Limpar os dados do navegador pode apagar o projeto local.
+Nunca commite `.env`, tokens, arquivos OAuth ou mídia gerada. Não use conteúdo de terceiros sem licença. Revise roteiro, fatos, direitos de imagem, trilha e metadados antes de publicar. Não habilite publicação pública automática sem revisar a peça.
