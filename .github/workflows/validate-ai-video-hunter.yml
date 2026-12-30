@@ -1,0 +1,21 @@
+name: Validate AI Video Hunter
+on:
+  push:
+    paths:
+      - "ai-video-hunter/**"
+      - ".github/workflows/validate-ai-video-hunter.yml"
+  pull_request:
+    paths:
+      - "ai-video-hunter/**"
+      - ".github/workflows/validate-ai-video-hunter.yml"
+jobs:
+  syntax:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Check JavaScript syntax
+        working-directory: ai-video-hunter
+        run: npm run check
