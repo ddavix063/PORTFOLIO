@@ -10,7 +10,7 @@ let trendsCache = { at: 0, geo: '', items: [] };
 const types = { '.html':'text/html; charset=utf-8', '.css':'text/css; charset=utf-8', '.js':'text/javascript; charset=utf-8', '.json':'application/json; charset=utf-8', '.md':'text/markdown; charset=utf-8' };
 
 async function trends(geo) {
-  if (trendsCache.geo===geo && Date.now()-trendsCache.at<CACHE_MS) return trendsCache.items;
+  if (trendsCache.geo===geo && Date.now()-trendsCache.at<CACHE_MS) return {items:trendsCache.items,updatedAt:new Date(trendsCache.at).toISOString(),stale:false};
   const url='https://trends.google.com/trending/rss?geo='+encodeURIComponent(geo);
   const response=await fetch(url,{headers:{'user-agent':'AI-Video-Hunter/0.3 (trend discovery; RSS client)','accept':'application/rss+xml, application/xml, text/xml'} ,signal:AbortSignal.timeout(12000)});
   if(!response.ok) throw new Error('A fonte de tendências respondeu HTTP '+response.status);
@@ -30,7 +30,7 @@ const server=http.createServer(async(req,res)=>{
   if(req.method==='GET' && url.pathname==='/api/trends') {
     const geo=(url.searchParams.get('geo')||'BR').toUpperCase();
     if(!/^[A-Z]{2}$/.test(geo)) return send(res,400,{error:'Use um código de país de duas letras, por exemplo BR.'});
-    try { return send(res,200,{geo,source:'Google Trends RSS',updatedAt:new Date().toISOString(),items:await trends(geo)}); }
+    try { const result=await trends(geo); return send(res,200,{geo,source:'Google Trends RSS',updatedAt:result.updatedAt,stale:result.stale,items:result.items}); }
     catch(error) { return send(res,502,{error:'Não foi possível consultar o feed de tendências agora.',detail:error.message}); }
   }
   if(req.method!=='GET' && req.method!=='HEAD') return send(res,405,{error:'Método não permitido.'});
