@@ -1,6 +1,6 @@
 # AI Video Hunter
 
-Studio local-first de descoberta, planejamento, produção e distribuição de vídeos. Versão atual: **0.9.0**.
+Studio local-first de descoberta, planejamento, produção e distribuição de vídeos. Versão atual: **0.10.0**.
 
 ## O que está implementado
 
@@ -35,17 +35,20 @@ Studio local-first de descoberta, planejamento, produção e distribuição de v
 - Requer app TikTok for Developers configurado e token OAuth com escopo `video.upload`.
 
 ## Instalação local (Windows)
-1. Instale Node.js 18 ou superior.
-2. Instale FFmpeg e adicione `ffmpeg.exe` ao PATH do Windows (opcional, necessário para renderizar).
-3. Baixe o ZIP da branch `ai-video-hunter-mvp` e extraia.
-4. Entre na pasta `ai-video-hunter`.
-5. Copie `.env.example` para `.env` e preencha apenas os provedores que você configurou.
-6. Abra o CMD nessa pasta e execute `npm start`.
-7. Abra `http://127.0.0.1:8787`.
+1. Instale Node.js LTS (18 ou superior) em https://nodejs.org/ e marque a opção de adicionar ao PATH.
+2. Baixe o ZIP da branch `ai-video-hunter-mvp` e extraia.
+3. Abra a pasta `ai-video-hunter`.
+4. Dê duplo clique em `INICIAR-WINDOWS.bat`. Na primeira execução ele cria `.env` a partir de `.env.example`, inicia o servidor e abre o painel.
+5. Para verificar o ambiente e executar os testes, clique com o botão direito em `VERIFICAR-AMBIENTE.ps1` e escolha executar com PowerShell. Se a política do Windows bloquear o script, use no PowerShell: `powershell -ExecutionPolicy Bypass -File .\\VERIFICAR-AMBIENTE.ps1`.
+6. O painel abre em `http://127.0.0.1:8787`. Para desligar, volte à janela preta e pressione Ctrl+C.
+
+O FFmpeg é opcional para abrir o painel, mas obrigatório para montar MP4. Instale uma distribuição confiável de FFmpeg e adicione a pasta `bin` ao PATH. O painel indicará se ele foi detectado.
 
 Para validar: `npm run check` e `npm test`. A CI valida sintaxe, parser RSS, motor editorial e contratos básicos das integrações.
 
 ## Configuração dos provedores
+
+Abra o arquivo `.env` com o Bloco de Notas. Nunca envie esse arquivo, nem publique seus tokens no GitHub ou em conversas. Preencha apenas as variáveis do serviço que você realmente configurou.
 
 ### IA
 Preencha:
@@ -91,7 +94,7 @@ Documentação oficial: https://developers.tiktok.com/docs/en/content-posting-ap
 - `POST /api/publish/youtube` — requer `{ "confirm":true, "file":"renders/final.mp4", "title":"..." }`.
 - `POST /api/publish/tiktok-draft` — requer `{ "confirm":true, "file":"renders/final.mp4" }`.
 
-Todos os caminhos de arquivo são restritos à pasta do projeto, inclusive após resolver links simbólicos. As entradas JSON têm limite de tamanho e validação básica. Ações de publicação exigem confirmação explícita no painel.
+O servidor aceita requisições de navegador apenas da própria origem local. Todos os caminhos de arquivo são restritos à pasta do projeto, inclusive após resolver links simbólicos. As entradas JSON têm limite de tamanho e validação básica. Ações de publicação exigem confirmação explícita no painel.
 
 ## Limites importantes
 - Não há credenciais de terceiros incluídas. Sem configurar provedores e tokens, os indicadores permanecem pendentes e as chamadas retornam erro de configuração.
