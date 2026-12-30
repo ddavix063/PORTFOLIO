@@ -27,11 +27,12 @@ async function mediaGenerate(kind,prompt){
 function runFfmpeg(args){return new Promise((resolve,reject)=>{const child=spawn(process.env.FFMPEG_PATH||'ffmpeg',args,{stdio:['ignore','ignore','pipe']});let err='';child.stderr.on('data',d=>err+=d);child.on('error',reject);child.on('close',code=>code===0?resolve():reject(new Error('FFmpeg falhou: '+err.slice(-1200))));});}
 async function renderVideo({scenes,output='renders/avh-render.mp4',voiceover}){
  if(!Array.isArray(scenes)||!scenes.length||scenes.length>30)throw new Error('Informe de 1 a 30 cenas.');
- const out=path.resolve(ROOT,output);if(!out.startsWith(path.join(ROOT,'renders')+path.sep))throw new Error('Destino de renderização inválido.');
- fs.mkdirSync(path.dirname(out),{recursive:true});
- const list=path.join(path.dirname(out),'concat-'+Date.now()+'.txt');
+ const renders=path.join(ROOT,'renders');if(fs.existsSync(renders)&&fs.lstatSync(renders).isSymbolicLink())throw new Error('A pasta renders não pode ser um link simbólico.');
+ fs.mkdirSync(renders,{recursive:true});const realRenders=fs.realpathSync(renders);
+ const out=path.resolve(ROOT,output);if(!out.startsWith(renders+path.sep)||!path.dirname(out).startsWith(renders))throw new Error('Destino de renderização inválido.');
+ const list=path.join(realRenders,'concat-'+Date.now()+'.txt');
  const lines=[];
- for(const scene of scenes){let p;try{p=projectFile(scene.file);}catch{throw new Error('Arquivo de cena não encontrado ou fora do projeto: '+scene.file);}const duration=Math.max(1,Math.min(30,Number(scene.duration_seconds)||5));lines.push("file '"+p.replace(/'/g,"'\\''")+"'","duration "+duration);}
+ for(const scene of scenes){let p;try{p=projectFile(scene.file);}catch{throw new Error('Arquivo de cena não encontrado ou fora do projeto: '+scene.file);}const duration=Math.max(1,Math.min(30,Number(scene.duration_seconds)||5));if(/[\\r\\n]/.test(p))throw new Error('Caminho de cena inválido.');const escaped=p.replace(/\\\\/g,'/').replace(/'/g,"'\\\\''");lines.push("file '"+escaped+"'","duration "+duration);}
  lines.push(lines[lines.length-2]);fs.writeFileSync(list,lines.join('\n'));
  try{const args=['-y','-f','concat','-safe','0','-i',list];if(voiceover){let v;try{v=projectFile(voiceover);}catch{throw new Error('Narração não encontrada ou fora do projeto.');}args.push('-i',v,'-map','0:v:0','-map','1:a:0','-shortest');}args.push('-vf','scale=1080:1920:force_original_aspect_ratio=decrease,pad=1080:1920:(ow-iw)/2:(oh-ih)/2,format=yuv420p','-r','30','-c:v','libx264','-preset','veryfast','-crf','23','-movflags','+faststart',out);await runFfmpeg(args);return {file:path.relative(ROOT,out),bytes:fs.statSync(out).size};}finally{fs.rmSync(list,{force:true});}
 }
@@ -41,7 +42,7 @@ async function youtubeUpload({file,title,description='',privacy='private'}){
  const size=fs.statSync(p).size;const meta={snippet:{title:String(title||'Vídeo novo').slice(0,100),description:String(description).slice(0,5000),categoryId:'22'},status:{privacyStatus:['private','unlisted','public'].includes(privacy)?privacy:'private'}};
  const init=await fetch('https://www.googleapis.com/upload/youtube/v3/videos?uploadType=resumable&part=snippet,status',{method:'POST',headers:{authorization:'Bearer '+process.env.YOUTUBE_ACCESS_TOKEN,'content-type':'application/json; charset=UTF-8','x-upload-content-length':String(size),'x-upload-content-type':'video/mp4'},body:JSON.stringify(meta)});
  if(!init.ok)throw new Error('YouTube não iniciou o upload: HTTP '+init.status+' '+(await init.text()).slice(0,500));
- const location=init.headers.get('location');if(!location)throw new Error('YouTube não retornou URL de upload.');
+ const location=init.headers.get('location');if(!location||!location.startsWith('https://www.googleapis.com/'))throw new Error('YouTube não retornou uma URL de upload válida.');
  const upload=await fetch(location,{method:'PUT',headers:{authorization:'Bearer '+process.env.YOUTUBE_ACCESS_TOKEN,'content-type':'video/mp4','content-length':String(size)},body:fs.readFileSync(p)});
  const data=await upload.json();if(!upload.ok)throw new Error('Upload YouTube falhou: '+JSON.stringify(data).slice(0,700));return {platform:'youtube',videoId:data.id,url:'https://youtube.com/watch?v='+data.id,privacy};
 }
@@ -51,7 +52,7 @@ async function tiktokDraft({file}){
  const size=fs.statSync(p).size,chunk=Math.min(size,10*1024*1024),count=Math.ceil(size/chunk);
  const init=await fetch('https://open.tiktokapis.com/v2/post/publish/inbox/video/init/',{method:'POST',headers:{authorization:'Bearer '+process.env.TIKTOK_ACCESS_TOKEN,'content-type':'application/json; charset=UTF-8'},body:JSON.stringify({source_info:{source:'FILE_UPLOAD',video_size:size,chunk_size:chunk,total_chunk_count:count}})});
  const data=await init.json();if(!init.ok||data.error?.code!=='ok')throw new Error('TikTok não iniciou o envio: '+JSON.stringify(data.error||data).slice(0,700));
- const uploadUrl=data.data?.upload_url;if(!uploadUrl)throw new Error('TikTok não retornou URL de envio.');
+ const uploadUrl=data.data?.upload_url;if(!uploadUrl||!uploadUrl.startsWith('https://'))throw new Error('TikTok não retornou uma URL HTTPS de envio válida.');
  const fd=fs.openSync(p,'r');try{for(let i=0;i<count;i++){const length=Math.min(chunk,size-i*chunk),buffer=Buffer.alloc(length);fs.readSync(fd,buffer,0,length,i*chunk);const response=await fetch(uploadUrl,{method:'PUT',headers:{'content-type':'video/mp4','content-length':String(length),'content-range':'bytes '+(i*chunk)+'-'+(i*chunk+length-1)+'/'+size},body:buffer});if(!response.ok)throw new Error('Falha no envio do bloco '+(i+1)+': HTTP '+response.status);}}finally{fs.closeSync(fd);}
  return {platform:'tiktok',publishId:data.data?.publish_id,status:'uploaded_to_inbox',message:'Enviado como rascunho para finalizar no TikTok.'};
 }
