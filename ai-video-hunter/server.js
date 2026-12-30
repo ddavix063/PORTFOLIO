@@ -2,6 +2,7 @@ const http = require('node:http');
 const fs = require('node:fs');
 const path = require('node:path');
 const { parseRss } = require('./trend-parser');
+const integrations = require('./integrations');
 
 const ROOT = __dirname;
 const PORT = Number(process.env.PORT || 8787);
@@ -33,6 +34,7 @@ function send(res,status,data) {
 }
 const server=http.createServer(async(req,res)=>{
   const url=new URL(req.url,'http://localhost');
+  try { const handled=await integrations.handle(req,res,url); if(handled!==false)return; } catch(error) { return send(res,500,{error:'Falha na integração.',detail:error.message}); }
   if(req.method==='GET' && url.pathname==='/api/health') return send(res,200,{ok:true,service:'AI Video Hunter API',version:'0.6'});
   if(req.method==='GET' && url.pathname==='/api/trends') {
     const geo=(url.searchParams.get('geo')||'BR').toUpperCase();
