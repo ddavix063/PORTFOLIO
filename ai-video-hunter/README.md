@@ -20,7 +20,7 @@ Studio local-first de descoberta, planejamento, produção e distribuição de v
 - A chave fica somente no backend, em `.env`.
 
 ### 3. Geração e montagem de mídia
-- Adaptador `POST /api/media/generate` para provedores que implementem `/images/generations` e `/videos/generations` com autenticação Bearer.
+- Adaptador `POST /api/media/generate` para provedores genéricos e integração nativa com Cloudflare Workers AI (`@cf/black-forest-labs/flux-1-schnell`). Na integração Cloudflare, imagens são salvas em `assets/generated/`; esse provedor não gera vídeos.
 - Montagem vertical 1080x1920 em MP4 via FFmpeg, com cenas locais e narração opcional.
 - O adaptador de mídia é um contrato genérico; APIs proprietárias podem exigir um adaptador específico. A resposta do gerador é exibida para que o usuário baixe/organize os arquivos gerados antes da montagem.
 
@@ -58,13 +58,19 @@ Preencha:
 
 O servidor chama `{AI_BASE_URL}/chat/completions`.
 
-### Geração de imagem/vídeo
-Preencha:
-- `MEDIA_API_URL`
-- `MEDIA_API_KEY`
-- `MEDIA_MODEL` (opcional)
+### Geração de imagens com Cloudflare Workers AI (opção recomendada)
+Defina no `.env` local:
+- `MEDIA_PROVIDER=cloudflare-workers-ai`
+- `CLOUDFLARE_ACCOUNT_ID`: Account ID da sua conta Cloudflare.
+- `CLOUDFLARE_API_TOKEN`: token criado no painel Workers AI com permissões Workers AI Read e Workers AI Edit.
+- `MEDIA_MODEL=@cf/black-forest-labs/flux-1-schnell` (modelo padrão).
 
-O contrato espera `POST {MEDIA_API_URL}/images/generations` ou `/videos/generations`, Bearer token e JSON `{prompt, model}`. O formato de resposta é devolvido ao painel sem presumir que o arquivo já foi baixado. Provedores que usam filas, URLs assinadas ou formatos próprios precisam de um adaptador específico.
+O Hunter chama a REST API oficial do Workers AI e salva o PNG/JPEG retornado em `assets/generated/`. A resposta mostra o caminho relativo do arquivo. O modelo FLUX.1 Schnell é somente texto-para-imagem; ao solicitar vídeo, o app retorna uma mensagem clara de que outro provedor é necessário. A franquia gratuita documentada é de 10.000 Neurons por dia; limites e disponibilidade por modelo podem mudar. Consulte https://developers.cloudflare.com/workers-ai/platform/pricing/.
+
+Para obter Account ID e token: abra https://dash.cloudflare.com/, entre em Workers AI, escolha Use REST API, crie um Workers AI API Token e copie também o Account ID. Nunca cole o token em conversas ou no GitHub; coloque-o apenas no `.env` local.
+
+### Provedor genérico alternativo
+Se usar outro serviço compatível, deixe `MEDIA_PROVIDER` diferente de `cloudflare-workers-ai` e preencha `MEDIA_API_URL`, `MEDIA_API_KEY` e, opcionalmente, `MEDIA_MODEL`. O contrato genérico espera `/images/generations` ou `/videos/generations`, Bearer token e JSON `{prompt, model}`.
 
 ### YouTube
 1. Crie um projeto no Google Cloud e ative YouTube Data API v3.
