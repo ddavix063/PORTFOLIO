@@ -1,12 +1,12 @@
 {
   "name": "ai-video-hunter",
-  "version": "0.6.0",
+  "version": "0.7.0",
   "private": true,
-  "description": "Painel local-first de descoberta e planejamento de conteúdo",
+  "description": "Local-first AI video discovery, production and publishing studio",
   "scripts": {
     "start": "node server.js",
-    "check": "node --check server.js && node --check app.js && node --check trend-parser.js",
-    "test": "node --test trend-parser.test.js"
+    "check": "node --check server.js && node --check app.js && node --check trend-parser.js && node --check integrations.js",
+    "test": "node --test trend-parser.test.js integrations.test.js"
   },
   "engines": {
     "node": ">=18"
