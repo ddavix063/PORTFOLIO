@@ -1,4 +1,4 @@
-const KEY='avh-project-v2';let ideas=[];try{ideas=JSON.parse(localStorage.getItem(KEY)||'[]');if(!Array.isArray(ideas))ideas=[]}catch{ideas=[]}
+const KEY='avh-project-v2';let ideas=[];try{const current=localStorage.getItem(KEY);if(current){ideas=JSON.parse(current)||[]}else{const legacy=JSON.parse(localStorage.getItem('avh-ideas-v1')||'[]');ideas=Array.isArray(legacy)?legacy.map((x,i)=>({id:crypto.randomUUID(),name:x.name||'Ideia importada '+(i+1),source:x.source||'',format:'Outro',platform:'TikTok + YouTube Shorts',hook:3,series:3,notes:x.notes||'',stage:x.status==='Revisar'?'Revisão':'Radar',createdAt:new Date().toISOString(),brief:'',script:''})):[];if(ideas.length)localStorage.setItem(KEY,JSON.stringify(ideas))}if(!Array.isArray(ideas))ideas=[]}catch{ideas=[]}
 const $=s=>document.querySelector(s);const stages=['Radar','Briefing','Roteiro','Produção','Revisão','Concluído'];
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function score(x){return Math.round(((Number(x.hook)+Number(x.series)+3)/13)*100)}
