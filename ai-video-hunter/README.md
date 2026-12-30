@@ -1,6 +1,6 @@
 # AI Video Hunter
 
-Painel local-first para descobrir assuntos em alta, priorizar oportunidades, estruturar briefings e criar roteiros-base originais. Versão atual: **0.5.0**.
+Painel local-first para descobrir assuntos em alta, priorizar oportunidades, estruturar briefings e criar roteiros-base originais. Versão atual: **0.6.0**.
 
 ## Funcionalidades
 - Radar de tendências com consulta ao feed público Google Trends RSS (Brasil), pelo backend local.
@@ -9,7 +9,7 @@ Painel local-first para descobrir assuntos em alta, priorizar oportunidades, est
 - Pipeline: Radar → Briefing → Roteiro → Produção → Revisão → Concluído.
 - Geração local de briefing e esqueleto de roteiro.
 - Salvamento no navegador, filtro por etapa, exportação e importação validada de backup JSON.
-- Parser RSS isolado e coberto por testes automatizados nativos do Node.js.\n- Layout responsivo, sem dependências npm de terceiros.
+- Parser RSS isolado e coberto por testes automatizados nativos do Node.js.\n- Laboratório de ângulos: categoriza tendências e sugere abordagens originais de curiosidade, história, debate e explicação visual.\n- Fallback do radar: quando a fonte externa falha, o backend pode servir o último cache e sinaliza dados desatualizados.\n- Layout responsivo, sem dependências npm de terceiros.
 
 ## Executar no Windows
 1. Instale Node.js 18 ou superior.
