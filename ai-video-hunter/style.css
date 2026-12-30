@@ -4,3 +4,5 @@
 .backup-actions{display:flex;gap:8px;flex-wrap:wrap}.backup-actions button{white-space:nowrap}
 
 .angle-lab{margin-top:24px;padding-top:18px;border-top:1px solid var(--line)}.angle-lab h3{font-size:16px;margin:4px 0}.angle-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}.category-strip{grid-column:1/-1;display:flex;gap:7px;flex-wrap:wrap}.angle-card{background:#0d1112;border:1px solid var(--line);border-radius:10px;padding:14px;min-width:0}.angle-meta{display:flex;justify-content:space-between;color:var(--yellow);font-size:10px}.angle-card h4{font-size:14px;margin:10px 0}.angle-option{border-top:1px solid var(--line);padding:9px 0}.angle-option p{font-size:12px;margin:5px 0;color:#e8eeee}.angle-option small{font-size:11px;line-height:1.5;display:block}.angle-card button{margin-top:8px}@media(max-width:850px){.angle-grid{grid-template-columns:1fr}}
+
+.publish-form{display:grid;gap:12px;margin:16px 0}.confirm-line{display:flex;align-items:center;gap:9px;font-size:12px}.confirm-line input{width:auto}.publish-form .studio-actions{margin-top:4px}
