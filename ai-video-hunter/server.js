@@ -10,15 +10,22 @@ let trendsCache = { at: 0, geo: '', items: [] };
 const types = { '.html':'text/html; charset=utf-8', '.css':'text/css; charset=utf-8', '.js':'text/javascript; charset=utf-8', '.json':'application/json; charset=utf-8', '.md':'text/markdown; charset=utf-8' };
 
 async function trends(geo) {
-  if (trendsCache.geo===geo && Date.now()-trendsCache.at<CACHE_MS) return {items:trendsCache.items,updatedAt:new Date(trendsCache.at).toISOString(),stale:false};
+  if(trendsCache.geo===geo && Date.now()-trendsCache.at<CACHE_MS) {
+    return {items:trendsCache.items,updatedAt:new Date(trendsCache.at).toISOString(),stale:false};
+  }
   const url='https://trends.google.com/trending/rss?geo='+encodeURIComponent(geo);
-  const response=await fetch(url,{headers:{'user-agent':'AI-Video-Hunter/0.3 (trend discovery; RSS client)','accept':'application/rss+xml, application/xml, text/xml'} ,signal:AbortSignal.timeout(12000)});
-  if(!response.ok) throw new Error('A fonte de tendências respondeu HTTP '+response.status);
-  const xml=await response.text();
-  const items=parseRss(xml);
-  if(!items.length) throw new Error('A fonte respondeu, mas não foi possível interpretar os itens RSS.');
-  trendsCache={at:Date.now(),geo,items};
-  return items;
+  try {
+    const response=await fetch(url,{headers:{'user-agent':'AI-Video-Hunter/0.6 (trend discovery; RSS client)','accept':'application/rss+xml, application/xml, text/xml'},signal:AbortSignal.timeout(12000)});
+    if(!response.ok) throw new Error('A fonte de tendências respondeu HTTP '+response.status);
+    const xml=await response.text();
+    const items=parseRss(xml);
+    if(!items.length) throw new Error('A fonte respondeu, mas não foi possível interpretar os itens RSS.');
+    trendsCache={at:Date.now(),geo,items};
+    return {items,updatedAt:new Date(trendsCache.at).toISOString(),stale:false};
+  } catch(error) {
+    if(trendsCache.geo===geo && trendsCache.items.length) return {items:trendsCache.items,updatedAt:new Date(trendsCache.at).toISOString(),stale:true};
+    throw error;
+  }
 }
 function send(res,status,data) {
   res.writeHead(status,{'content-type':'application/json; charset=utf-8','cache-control':'no-store','x-content-type-options':'nosniff'});
@@ -26,7 +33,7 @@ function send(res,status,data) {
 }
 const server=http.createServer(async(req,res)=>{
   const url=new URL(req.url,'http://localhost');
-  if(req.method==='GET' && url.pathname==='/api/health') return send(res,200,{ok:true,service:'AI Video Hunter API',version:'0.5'});
+  if(req.method==='GET' && url.pathname==='/api/health') return send(res,200,{ok:true,service:'AI Video Hunter API',version:'0.6'});
   if(req.method==='GET' && url.pathname==='/api/trends') {
     const geo=(url.searchParams.get('geo')||'BR').toUpperCase();
     if(!/^[A-Z]{2}$/.test(geo)) return send(res,400,{error:'Use um código de país de duas letras, por exemplo BR.'});
