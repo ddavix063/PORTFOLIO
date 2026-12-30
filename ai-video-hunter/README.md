@@ -1,6 +1,6 @@
 # AI Video Hunter
 
-Painel local-first para descobrir assuntos em alta, priorizar oportunidades, estruturar briefings e criar roteiros-base originais.
+Painel local-first para descobrir assuntos em alta, priorizar oportunidades, estruturar briefings e criar roteiros-base originais. Versão atual: **0.5.0**.
 
 ## Funcionalidades
 - Radar de tendências com consulta ao feed público Google Trends RSS (Brasil), pelo backend local.
@@ -9,7 +9,7 @@ Painel local-first para descobrir assuntos em alta, priorizar oportunidades, est
 - Pipeline: Radar → Briefing → Roteiro → Produção → Revisão → Concluído.
 - Geração local de briefing e esqueleto de roteiro.
 - Salvamento no navegador, filtro por etapa, exportação e importação validada de backup JSON.
-- Layout responsivo, sem dependências npm de terceiros.
+- Parser RSS isolado e coberto por testes automatizados nativos do Node.js.\n- Layout responsivo, sem dependências npm de terceiros.
 
 ## Executar no Windows
 1. Instale Node.js 18 ou superior.
@@ -19,7 +19,7 @@ Painel local-first para descobrir assuntos em alta, priorizar oportunidades, est
 5. Abra `http://127.0.0.1:8787` no navegador.
 6. No Radar, clique em **Buscar tendências do Brasil**.
 
-Também é possível executar `node server.js` sem npm. Não abra apenas o arquivo HTML por duplo clique se quiser usar a busca de tendências: o navegador precisa acessar a API local servida pelo Node.
+Também é possível executar `node server.js` sem npm. Para validar o projeto, execute `npm run check` e `npm test` na pasta. Não abra apenas o arquivo HTML por duplo clique se quiser usar a busca de tendências: o navegador precisa acessar a API local servida pelo Node.
 
 ## Backup e restauração
 - Use **Exportar backup** para salvar uma cópia JSON no computador.
@@ -29,7 +29,7 @@ Também é possível executar `node server.js` sem npm. Não abra apenas o arqui
 ## API local
 - `GET /api/health` — estado do serviço.
 - `GET /api/trends?geo=BR` — tendências RSS do país indicado por código ISO de duas letras.
-- Cache de 10 minutos para reduzir chamadas ao feed.
+- Cache de 10 minutos para reduzir chamadas ao feed.\n- Parser ignora itens sem título ou URL HTTP(S) válida e limita a resposta a 25 itens.
 
 ## Limites explícitos
 O feed mostra pesquisas em alta, não garante que um formato de vídeo viralizará. A integração ainda não coleta tendências do TikTok ou Pinterest, não baixa vídeos, não gera imagens/áudio/vídeo e não publica em redes sociais. O feed externo pode ficar indisponível ou alterar seu formato.
