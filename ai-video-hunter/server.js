@@ -37,7 +37,7 @@ const server=http.createServer(async(req,res)=>{
   const origin=req.headers.origin;
   if(origin){try{if(new URL(origin).host!==req.headers.host)return send(res,403,{error:'Origem não autorizada para este servidor local.'});}catch{return send(res,403,{error:'Origem inválida.'});}}
   try { const handled=await integrations.handle(req,res,url); if(handled!==false)return; } catch(error) { return send(res,error.statusCode||502,{error:'Falha na integração.',detail:error.message}); }
-  if(req.method==='GET' && url.pathname==='/api/health') return send(res,200,{ok:true,service:'AI Video Hunter API',version:'0.9'});
+  if(req.method==='GET' && url.pathname==='/api/health') return send(res,200,{ok:true,service:'AI Video Hunter API',version:'0.10'});
   if(req.method==='GET' && url.pathname==='/api/trends') {
     const geo=(url.searchParams.get('geo')||'BR').toUpperCase();
     if(!/^[A-Z]{2}$/.test(geo)) return send(res,400,{error:'Use um código de país de duas letras, por exemplo BR.'});
