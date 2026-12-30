@@ -1,0 +1,8 @@
+{
+  "name": "ai-video-hunter",
+  "version": "0.3.0",
+  "private": true,
+  "description": "Painel local-first de descoberta e planejamento de conteúdo",
+  "scripts": { "start": "node server.js", "check": "node --check server.js && node --check app.js" },
+  "engines": { "node": ">=18" }
+}
