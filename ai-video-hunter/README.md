@@ -8,7 +8,7 @@ Painel local-first para descobrir assuntos em alta, priorizar oportunidades, est
 - Índice heurístico de prioridade (não é previsão de viralização).
 - Pipeline: Radar → Briefing → Roteiro → Produção → Revisão → Concluído.
 - Geração local de briefing e esqueleto de roteiro.
-- Salvamento no navegador, filtro por etapa e exportação JSON.
+- Salvamento no navegador, filtro por etapa, exportação e importação validada de backup JSON.
 - Layout responsivo, sem dependências npm de terceiros.
 
 ## Executar no Windows
@@ -20,6 +20,11 @@ Painel local-first para descobrir assuntos em alta, priorizar oportunidades, est
 6. No Radar, clique em **Buscar tendências do Brasil**.
 
 Também é possível executar `node server.js` sem npm. Não abra apenas o arquivo HTML por duplo clique se quiser usar a busca de tendências: o navegador precisa acessar a API local servida pelo Node.
+
+## Backup e restauração
+- Use **Exportar backup** para salvar uma cópia JSON no computador.
+- Use **Importar backup** para restaurar um arquivo exportado pelo painel. A importação substitui a lista atual; faça backup antes.
+- Os dados continuam locais ao navegador. O backend não armazena projetos em nuvem.
 
 ## API local
 - `GET /api/health` — estado do serviço.
