@@ -35,7 +35,7 @@ function send(res,status,data) {
 const server=http.createServer(async(req,res)=>{
   const url=new URL(req.url,'http://localhost');
   try { const handled=await integrations.handle(req,res,url); if(handled!==false)return; } catch(error) { return send(res,500,{error:'Falha na integração.',detail:error.message}); }
-  if(req.method==='GET' && url.pathname==='/api/health') return send(res,200,{ok:true,service:'AI Video Hunter API',version:'0.6'});
+  if(req.method==='GET' && url.pathname==='/api/health') return send(res,200,{ok:true,service:'AI Video Hunter API',version:'0.8'});
   if(req.method==='GET' && url.pathname==='/api/trends') {
     const geo=(url.searchParams.get('geo')||'BR').toUpperCase();
     if(!/^[A-Z]{2}$/.test(geo)) return send(res,400,{error:'Use um código de país de duas letras, por exemplo BR.'});
