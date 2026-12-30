@@ -19,3 +19,6 @@ jobs:
       - name: Check JavaScript syntax
         working-directory: ai-video-hunter
         run: npm run check
+      - name: Run automated tests
+        working-directory: ai-video-hunter
+        run: npm test
