@@ -1,6 +1,6 @@
 # AI Video Hunter
 
-Studio local-first de descoberta, planejamento, produção e distribuição de vídeos. Versão atual: **0.8.0**.
+Studio local-first de descoberta, planejamento, produção e distribuição de vídeos. Versão atual: **0.9.0**.
 
 ## O que está implementado
 
@@ -8,6 +8,11 @@ Studio local-first de descoberta, planejamento, produção e distribuição de v
 - Google Trends RSS Brasil via backend local, cache de 10 minutos e fallback com indicação de dados antigos.
 - Categorias e ângulos editoriais locais para transformar uma tendência em hipótese de conteúdo.
 - Pipeline, índice heurístico, briefing, roteiros-base e backup JSON.
+
+### Motor editorial isolado e testado
+- `angle-engine.js` é compartilhado entre navegador e Node e testado separadamente.
+- Classificação ampliada em português e quatro ângulos editoriais por assunto.
+- Pontuação heurística explicável, sem prometer viralização.
 
 ### 2. Roteiro com IA
 - Endpoint `POST /api/ai/script` compatível com APIs de chat no formato OpenAI Chat Completions.
@@ -38,7 +43,7 @@ Studio local-first de descoberta, planejamento, produção e distribuição de v
 6. Abra o CMD nessa pasta e execute `npm start`.
 7. Abra `http://127.0.0.1:8787`.
 
-Para validar: `npm run check` e `npm test`.
+Para validar: `npm run check` e `npm test`. A CI valida sintaxe, parser RSS, motor editorial e contratos básicos das integrações.
 
 ## Configuração dos provedores
 
@@ -86,7 +91,7 @@ Documentação oficial: https://developers.tiktok.com/docs/en/content-posting-ap
 - `POST /api/publish/youtube` — requer `{ "confirm":true, "file":"renders/final.mp4", "title":"..." }`.
 - `POST /api/publish/tiktok-draft` — requer `{ "confirm":true, "file":"renders/final.mp4" }`.
 
-Todos os caminhos de arquivo são restritos à pasta do projeto. Ações de publicação exigem confirmação explícita no painel.
+Todos os caminhos de arquivo são restritos à pasta do projeto, inclusive após resolver links simbólicos. As entradas JSON têm limite de tamanho e validação básica. Ações de publicação exigem confirmação explícita no painel.
 
 ## Limites importantes
 - Não há credenciais de terceiros incluídas. Sem configurar provedores e tokens, os indicadores permanecem pendentes e as chamadas retornam erro de configuração.
