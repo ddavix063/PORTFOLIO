@@ -1,12 +1,14 @@
 const fs=require('node:fs');
 const path=require('node:path');
-const {spawn}=require('node:child_process');
+const {spawn,spawnSync}=require('node:child_process');
 const ROOT=__dirname;
 function loadEnv(){const p=path.join(ROOT,'.env');if(!fs.existsSync(p))return;for(const line of fs.readFileSync(p,'utf8').split(/\r?\n/)){const m=line.match(/^\s*([A-Z0-9_]+)\s*=\s*(.*)\s*$/);if(m&&!process.env[m[1]])process.env[m[1]]=m[2].replace(/^["']|["']$/g,'');}}
 loadEnv();
 function json(res,status,data){res.writeHead(status,{'content-type':'application/json; charset=utf-8','cache-control':'no-store'});res.end(JSON.stringify(data));}
-async function body(req,limit=2*1024*1024){let raw='';for await(const chunk of req){raw+=chunk;if(raw.length>limit)throw new Error('Corpo da solicitação excede o limite.');}return raw?JSON.parse(raw):{};}
-function requireEnv(keys){const missing=keys.filter(k=>!process.env[k]);if(missing.length)throw new Error('Configure no arquivo .env: '+missing.join(', '));}
+async function body(req,limit=2*1024*1024){let raw='';for await(const chunk of req){raw+=chunk;if(Buffer.byteLength(raw)>limit){const e=new Error('Corpo da solicitação excede o limite.');e.statusCode=413;throw e;}}try{return raw?JSON.parse(raw):{};}catch{const e=new Error('JSON inválido no corpo da solicitação.');e.statusCode=400;throw e;}}
+function requireEnv(keys){const missing=keys.filter(k=>!process.env[k]);if(missing.length){const e=new Error('Configure no arquivo .env: '+missing.join(', '));e.statusCode=503;throw e;}}
+function projectFile(relative){if(typeof relative!=='string'||!relative.trim())throw new Error('Informe um caminho de arquivo válido.');const full=path.resolve(ROOT,relative);if(!full.startsWith(ROOT+path.sep))throw new Error('Caminho fora da pasta do projeto.');const real=fs.realpathSync(full);if(!real.startsWith(fs.realpathSync(ROOT)+path.sep))throw new Error('O arquivo aponta para fora da pasta do projeto.');return real;}
+function ffmpegAvailable(){const bin=process.env.FFMPEG_PATH||'ffmpeg';const result=spawnSync(bin,['-version'],{stdio:'ignore',timeout:3000});return !result.error&&result.status===0;}
 async function aiGenerate(input){
  requireEnv(['AI_BASE_URL','AI_API_KEY','AI_MODEL']);
  const base=process.env.AI_BASE_URL.replace(/\/+$/,'');
@@ -29,13 +31,13 @@ async function renderVideo({scenes,output='renders/avh-render.mp4',voiceover}){
  fs.mkdirSync(path.dirname(out),{recursive:true});
  const list=path.join(path.dirname(out),'concat-'+Date.now()+'.txt');
  const lines=[];
- for(const scene of scenes){const p=path.resolve(ROOT,scene.file||'');if(!p.startsWith(ROOT+path.sep)||!fs.existsSync(p))throw new Error('Arquivo de cena não encontrado: '+scene.file);const duration=Math.max(1,Math.min(30,Number(scene.duration_seconds)||5));lines.push("file '"+p.replace(/'/g,"'\\''")+"'","duration "+duration);}
+ for(const scene of scenes){let p;try{p=projectFile(scene.file);}catch{throw new Error('Arquivo de cena não encontrado ou fora do projeto: '+scene.file);}const duration=Math.max(1,Math.min(30,Number(scene.duration_seconds)||5));lines.push("file '"+p.replace(/'/g,"'\\''")+"'","duration "+duration);}
  lines.push(lines[lines.length-2]);fs.writeFileSync(list,lines.join('\n'));
- try{const args=['-y','-f','concat','-safe','0','-i',list];if(voiceover){const v=path.resolve(ROOT,voiceover);if(!v.startsWith(ROOT+path.sep)||!fs.existsSync(v))throw new Error('Narração não encontrada.');args.push('-i',v,'-map','0:v:0','-map','1:a:0','-shortest');}args.push('-vf','scale=1080:1920:force_original_aspect_ratio=decrease,pad=1080:1920:(ow-iw)/2:(oh-ih)/2,format=yuv420p','-r','30','-c:v','libx264','-preset','veryfast','-crf','23','-movflags','+faststart',out);await runFfmpeg(args);return {file:path.relative(ROOT,out),bytes:fs.statSync(out).size};}finally{fs.rmSync(list,{force:true});}
+ try{const args=['-y','-f','concat','-safe','0','-i',list];if(voiceover){let v;try{v=projectFile(voiceover);}catch{throw new Error('Narração não encontrada ou fora do projeto.');}args.push('-i',v,'-map','0:v:0','-map','1:a:0','-shortest');}args.push('-vf','scale=1080:1920:force_original_aspect_ratio=decrease,pad=1080:1920:(ow-iw)/2:(oh-ih)/2,format=yuv420p','-r','30','-c:v','libx264','-preset','veryfast','-crf','23','-movflags','+faststart',out);await runFfmpeg(args);return {file:path.relative(ROOT,out),bytes:fs.statSync(out).size};}finally{fs.rmSync(list,{force:true});}
 }
 async function youtubeUpload({file,title,description='',privacy='private'}){
  requireEnv(['YOUTUBE_ACCESS_TOKEN']);
- const p=path.resolve(ROOT,file);if(!p.startsWith(ROOT+path.sep)||!fs.existsSync(p))throw new Error('Arquivo de vídeo não encontrado.');
+ const p=projectFile(file);
  const size=fs.statSync(p).size;const meta={snippet:{title:String(title||'Vídeo novo').slice(0,100),description:String(description).slice(0,5000),categoryId:'22'},status:{privacyStatus:['private','unlisted','public'].includes(privacy)?privacy:'private'}};
  const init=await fetch('https://www.googleapis.com/upload/youtube/v3/videos?uploadType=resumable&part=snippet,status',{method:'POST',headers:{authorization:'Bearer '+process.env.YOUTUBE_ACCESS_TOKEN,'content-type':'application/json; charset=UTF-8','x-upload-content-length':String(size),'x-upload-content-type':'video/mp4'},body:JSON.stringify(meta)});
  if(!init.ok)throw new Error('YouTube não iniciou o upload: HTTP '+init.status+' '+(await init.text()).slice(0,500));
@@ -45,7 +47,7 @@ async function youtubeUpload({file,title,description='',privacy='private'}){
 }
 async function tiktokDraft({file}){
  requireEnv(['TIKTOK_ACCESS_TOKEN']);
- const p=path.resolve(ROOT,file);if(!p.startsWith(ROOT+path.sep)||!fs.existsSync(p))throw new Error('Arquivo de vídeo não encontrado.');
+ const p=projectFile(file);
  const size=fs.statSync(p).size,chunk=Math.min(size,10*1024*1024),count=Math.ceil(size/chunk);
  const init=await fetch('https://open.tiktokapis.com/v2/post/publish/inbox/video/init/',{method:'POST',headers:{authorization:'Bearer '+process.env.TIKTOK_ACCESS_TOKEN,'content-type':'application/json; charset=UTF-8'},body:JSON.stringify({source_info:{source:'FILE_UPLOAD',video_size:size,chunk_size:chunk,total_chunk_count:count}})});
  const data=await init.json();if(!init.ok||data.error?.code!=='ok')throw new Error('TikTok não iniciou o envio: '+JSON.stringify(data.error||data).slice(0,700));
@@ -54,9 +56,9 @@ async function tiktokDraft({file}){
  return {platform:'tiktok',publishId:data.data?.publish_id,status:'uploaded_to_inbox',message:'Enviado como rascunho para finalizar no TikTok.'};
 }
 async function handle(req,res,url){
- if(req.method==='GET'&&url.pathname==='/api/integrations/status')return json(res,200,{ai:!!(process.env.AI_BASE_URL&&process.env.AI_API_KEY&&process.env.AI_MODEL),media:!!(process.env.MEDIA_API_URL&&process.env.MEDIA_API_KEY),youtube:!!process.env.YOUTUBE_ACCESS_TOKEN,tiktok:!!process.env.TIKTOK_ACCESS_TOKEN,ffmpeg:!!process.env.FFMPEG_PATH});
- if(req.method==='POST'&&url.pathname==='/api/ai/script'){const input=await body(req);return json(res,200,{ok:true,script:await aiGenerate(input)});}
- if(req.method==='POST'&&url.pathname==='/api/media/generate'){const input=await body(req);if(!['image','video'].includes(input.kind))return json(res,400,{error:'kind deve ser image ou video'});return json(res,200,{ok:true,result:await mediaGenerate(input.kind,input.prompt)});}
+ if(req.method==='GET'&&url.pathname==='/api/integrations/status')return json(res,200,{ai:!!(process.env.AI_BASE_URL&&process.env.AI_API_KEY&&process.env.AI_MODEL),media:!!(process.env.MEDIA_API_URL&&process.env.MEDIA_API_KEY),youtube:!!process.env.YOUTUBE_ACCESS_TOKEN,tiktok:!!process.env.TIKTOK_ACCESS_TOKEN,ffmpeg:ffmpegAvailable()});
+ if(req.method==='POST'&&url.pathname==='/api/ai/script'){const input=await body(req);if(!input||typeof input!=='object'||Array.isArray(input))return json(res,400,{error:'Envie um objeto JSON.'});if(typeof input.topic!=='string'||!input.topic.trim()||input.topic.length>300)return json(res,400,{error:'Informe um tema com até 300 caracteres.'});return json(res,200,{ok:true,script:await aiGenerate(input)});}
+ if(req.method==='POST'&&url.pathname==='/api/media/generate'){const input=await body(req);if(!['image','video'].includes(input.kind))return json(res,400,{error:'kind deve ser image ou video'});if(typeof input.prompt!=='string'||!input.prompt.trim()||input.prompt.length>6000)return json(res,400,{error:'Prompt obrigatório, com até 6000 caracteres.'});return json(res,200,{ok:true,result:await mediaGenerate(input.kind,input.prompt.trim())});}
  if(req.method==='POST'&&url.pathname==='/api/render'){const input=await body(req);return json(res,200,{ok:true,...await renderVideo(input)});}
  if(req.method==='POST'&&url.pathname==='/api/publish/youtube'){const input=await body(req);if(!input.confirm)return json(res,400,{error:'Confirme explicitamente o envio.'});return json(res,200,{ok:true,...await youtubeUpload(input)});}
  if(req.method==='POST'&&url.pathname==='/api/publish/tiktok-draft'){const input=await body(req);if(!input.confirm)return json(res,400,{error:'Confirme explicitamente o envio.'});return json(res,200,{ok:true,...await tiktokDraft(input)});}
