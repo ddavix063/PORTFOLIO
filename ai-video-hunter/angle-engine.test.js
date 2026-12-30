@@ -1,0 +1,5 @@
+const test=require('node:test');const assert=require('node:assert/strict');const {categoryFor,anglesFor,rankSignals,normalize}=require('./angle-engine');
+test('classifies common trend categories in Portuguese',()=>{assert.equal(categoryFor('Futebol e Copa'), 'Esportes');assert.equal(categoryFor('Inteligência artificial'), 'Tecnologia');assert.equal(categoryFor('Receita de bolo'), 'Comida');assert.equal(categoryFor('Tema sem categoria'), 'Cultura e assuntos gerais');});
+test('creates four original editorial angles and rejects empty input',()=>{assert.equal(anglesFor('Novo assunto').length,4);assert.equal(anglesFor('')[0],undefined);assert.match(anglesFor('Novo assunto')[0].hook,/Novo assunto/);});
+test('normalizes and bounds untrusted titles',()=>{assert.equal(normalize('  teste   de título  '),'teste de título');assert.equal(normalize('<img src=x>'),'<img src=x>');assert.equal(normalize('x'.repeat(300)).length,180);});
+test('returns an explainable bounded score',()=>{const score=rankSignals({volume:'100000',publishedAt:new Date().toISOString(),category:'Tecnologia',source:'Google Trends'});assert.ok(score>=0&&score<=100);});

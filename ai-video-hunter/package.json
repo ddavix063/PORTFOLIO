@@ -1,0 +1,14 @@
+{
+  "name": "ai-video-hunter",
+  "version": "0.10.0",
+  "private": true,
+  "description": "Local-first AI video discovery, production and publishing studio",
+  "scripts": {
+    "start": "node server.js",
+    "check": "node --check server.js && node --check app.js && node --check trend-parser.js && node --check integrations.js && node --check angle-engine.js",
+    "test": "node --test trend-parser.test.js integrations.test.js angle-engine.test.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
